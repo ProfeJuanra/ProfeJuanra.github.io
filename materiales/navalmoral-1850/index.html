@@ -1185,7 +1185,7 @@ function buildTrees(){
   // Árboles del pueblo y su entorno inmediato: orgánicos (normal/alta) y sencillos solo en calidad básica
   const cerca=near.filter(t=>Math.hypot(t.x-60,t.z)<380),resto=near.filter(t=>Math.hypot(t.x-60,t.z)>=380);
   mk(resto,1,true);const n0=scene.children.length;mk(cerca,1,true);ORG.lumps=scene.children.slice(n0);mk(far,0,false);
-  arbolesOrganicos(cerca);console.log('ORGCOUNT',cerca.length,JSON.stringify(cerca.reduce((a,t)=>(a[t.type]=(a[t.type]||0)+1,a),{})));
+  arbolesOrganicos(cerca);
   // haystacks on the threshing floors
   // Almiares: perfil redondeado e irregular (torno + ruido) con textura de paja en canvas
   const pajaC=document.createElement('canvas');pajaC.width=pajaC.height=128;{const g=pajaC.getContext('2d');g.fillStyle='#cdb468';g.fillRect(0,0,128,128);for(let i=0;i<900;i++){const v=150+Math.random()*90|0;g.strokeStyle=`rgba(${v},${v*.85|0},${v*.5|0},.7)`;g.beginPath();const x=Math.random()*128,y=Math.random()*128;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*6,y+8+Math.random()*14);g.stroke();}}
