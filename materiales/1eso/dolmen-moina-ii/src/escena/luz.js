@@ -39,7 +39,7 @@
     cielo.renderOrder = -10;
     cielo.name = 'cielo';
     scene.add(cielo);
-    scene.fog = new THREE.Fog(0xd9e2e6, 300, 2600);
+    scene.fog = new THREE.FogExp2(0xd9e2e6, 0.0006);   // niebla exponencial
 
     const dirSol = new THREE.Vector3(), centro = new THREE.Vector3(), ultimo = new THREE.Vector3(1e9, 0, 0);
     function colocarSol(forzar) {

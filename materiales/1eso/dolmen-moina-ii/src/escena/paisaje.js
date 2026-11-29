@@ -78,7 +78,7 @@
     }
     // una lancha de granito aflorando junto al dolmen: posible cantera de las losas [DED]
     for (let i = 0; i < 9; i++) bolos.push([-17 + r() * 7, 13 + r() * 6, 0.5 + r() * 1.1, r() * 6, true]);
-    const imB = new THREE.InstancedMesh(gP, new THREE.MeshLambertMaterial({ map: V.texGranito() }), bolos.length);
+    const imB = new THREE.InstancedMesh(gP, V.matGranito(ctx.calidad), bolos.length);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), e = new THREE.Euler();
     bolos.forEach(([x, y, k, g, plana], i) => {
       q.setFromEuler(e.set(0, g, 0));
@@ -100,8 +100,13 @@
       return copa;
     }
     const gTronco = new THREE.CylinderGeometry(0.18, 0.32, 1, 6); gTronco.translate(0, 0.5, 0);
-    function bosque(lista, nombre, nivel) {
+    function bosque(todos, nombre, nivel) {
       const grupo = new THREE.Group(); grupo.name = nombre;
+      // Árboles cercanos al dolmen: orgánicos (calidad alta); el resto, sencillos
+      const organico = !baja && V.arbolesOrganicos && !/arboles=simples/.test(location.search);
+      const cercanos = organico ? todos.filter(a => Math.hypot(a.x, a.y) < V.RADIO_ARBOLES) : [];
+      const lista = organico ? todos.filter(a => Math.hypot(a.x, a.y) >= V.RADIO_ARBOLES) : todos;
+      if (cercanos.length) V.arbolesOrganicos(cercanos, V.alturaNatural, true).forEach(o => grupo.add(o));
       const tipos = { roble: [arbolGeo('roble'), 0x5f7a38], encina: [arbolGeo('encina'), 0x4b5f33] };
       for (const t in tipos) {
         const de = lista.filter(a => a.t === t);

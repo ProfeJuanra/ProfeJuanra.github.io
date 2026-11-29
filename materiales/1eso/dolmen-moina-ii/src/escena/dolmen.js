@@ -76,7 +76,7 @@
     const sombra = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = !baja; c.receiveShadow = true; } }); return o; };
 
     // ---------- Materiales ----------
-    const matGranito = mat(new THREE.MeshLambertMaterial({ map: V.texGranito(), side: THREE.DoubleSide }));
+    const matGranito = mat(V.matGranito(ctx.calidad, { side: THREE.DoubleSide }));
     const matMonzo = mat(new THREE.MeshLambertMaterial({ map: V.texturaCanvas(128, 128, (g, w, h) => V.pintarGranito(g, w, h, '#b3a294', 5)), side: THREE.DoubleSide }));
     const texTumulo = V.texturaCanvas(512, 512, (g, w, h) => {   // piedras de granito (90 %), cuarcita rojiza y cuarzo blanco con tierra gris y anaranjada [DOC]
       const q = V.semilla(61);
@@ -92,7 +92,23 @@
       }
     });
     texTumulo.wrapS = texTumulo.wrapT = THREE.RepeatWrapping;
-    const matTumulo = mat(new THREE.MeshLambertMaterial({ map: texTumulo, vertexColors: true, side: THREE.DoubleSide }));
+    // Relieve del túmulo: las mismas piedras (misma semilla) como cantos abombados sobre la tierra
+    const relTumulo = V.texturaCanvas(512, 512, (g, w, h) => {
+      const q = V.semilla(61);
+      g.fillStyle = '#3a3a3a'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 260; i++) { q(); q(); q(); q(); q(); q(); }
+      for (let i = 0; i < 1100; i++) {
+        const x = q() * w, y = q() * h, rr = 4 + q() * 12, c = q(); q(); if (c >= 0.9 && c < 0.95) q(); const k = 0.6 + q() * 0.3, rot = q() * 3;
+        const gr = g.createRadialGradient(x - rr * 0.2, y - rr * 0.2, 0, x, y, rr);
+        gr.addColorStop(0, '#f0f0f0'); gr.addColorStop(0.7, '#a0a0a0'); gr.addColorStop(1, '#505050');
+        g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rr, rr * k, rot, 0, 7); g.fill();
+      }
+    });
+    relTumulo.wrapS = relTumulo.wrapT = THREE.RepeatWrapping;
+    relTumulo.encoding = THREE.LinearEncoding;
+    const matTumulo = mat(baja
+      ? new THREE.MeshLambertMaterial({ map: texTumulo, vertexColors: true, side: THREE.DoubleSide })
+      : new THREE.MeshStandardMaterial({ map: texTumulo, bumpMap: relTumulo, bumpScale: 0.06, roughnessMap: relTumulo, roughness: 1, vertexColors: true, side: THREE.DoubleSide }));
 
     // ---------- Superficie del túmulo (una malla que cambia con el momento) ----------
     const P0 = baja ? 0.5 : 0.3, X0 = -20, X1 = 16, Y0 = -16, Y1 = 20;

@@ -110,6 +110,24 @@ window.MOINA = window.MOINA || {};
     if (!granito) granito = V.texturaCanvas(256, 256, (g, w, h) => V.pintarGranito(g, w, h, '#a49d91', 11), [1, 1]);
     return granito;
   };
+  // Relieve y rugosidad del granito: el mismo dibujo en gris, con cristales y grietas más marcados
+  let reliGranito = null;
+  V.relieveGranito = function () {
+    if (reliGranito) return reliGranito;
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d'); g.drawImage(V.texGranito().image, 0, 0);
+    const d = g.getImageData(0, 0, 256, 256), a = d.data;
+    for (let i = 0; i < a.length; i += 4) { const v = Math.min(255, Math.max(0, (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11 - 128) * 1.8 + 128)); a[i] = a[i + 1] = a[i + 2] = v; }
+    g.putImageData(d, 0, 0);
+    for (let i = 0; i < 40; i++) { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1; g.beginPath(); let x = Math.random() * 256, y = Math.random() * 256; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (Math.random() - .5) * 30; y += (Math.random() - .5) * 30; g.lineTo(x, y); } g.stroke(); }
+    reliGranito = new THREE.CanvasTexture(c); reliGranito.wrapS = reliGranito.wrapT = THREE.RepeatWrapping;
+    return reliGranito;
+  };
+  // Material de granito con relieve y rugosidad (calidad alta) o sencillo (calidad baja)
+  V.matGranito = function (calidad, extra) {
+    if (calidad === 'baja') return new THREE.MeshLambertMaterial(Object.assign({ map: V.texGranito() }, extra || {}));
+    return new THREE.MeshStandardMaterial(Object.assign({ map: V.texGranito(), bumpMap: V.relieveGranito(), bumpScale: 0.03, roughnessMap: V.relieveGranito(), roughness: 0.95, metalness: 0 }, extra || {}));
+  };
 
   // Losa irregular de granito (caja deformada con ruido). La base queda en y = 0.
   V.losa = function (ancho, alto, grueso, semilla, estrechar) {
