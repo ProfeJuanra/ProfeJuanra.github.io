@@ -98,7 +98,7 @@
         a.mC.material = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
         a.puntos.forEach((pt, i) => {
           q.setFromAxisAngle(Y, (pt.x * 7 + pt.y * 3) % 6.28);
-          m4.compose(p.set(pt.x, V.alturaSuelo(pt.x, pt.y) - 0.05, -pt.y), q, s.setScalar(pt.s));
+          m4.compose(p.set(pt.x, V.alturaSuelo(pt.x, pt.y) - 0.05, -pt.y), q, s.setScalar(pt.detallado ? 0 : pt.s));   // los cercanos ya son orgánicos
           a.mT.setMatrixAt(i, m4); a.mC.setMatrixAt(i, m4);
         });
         a.mT.instanceMatrix.needsUpdate = a.mC.instanceMatrix.needsUpdate = true;
@@ -216,5 +216,7 @@
     // Una encina aislada que da sombra cerca del poblado: hipótesis (manchas 4 y 9 = posibles huellas de árbol)
     arboleda(ctx, [{ x: -30, y: 33, s: 1.1 }], { tronco: [0.32, 2.0], copa: [3.4, 2.5, 3.4], colorTronco: 0x6a5642, colorCopa: 0x66773f, etiqueta: 'Encina aislada', especie: 'encina' })
       .forEach(m => { m.userData.nivel = N.HIP; });
+    // Árboles orgánicos en el entorno cercano (sustituyen a los sencillos)
+    if (V.construirArbolesOrganicos) V.construirArbolesOrganicos(ctx);
   };
 })(window.VALDE);
