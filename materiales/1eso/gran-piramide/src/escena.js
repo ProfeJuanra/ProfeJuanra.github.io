@@ -292,7 +292,7 @@
     // ---------- Cielo, luz y suelo ----------
     const { cielo, uniforms: uCielo } = crearCielo();
     scene.add(cielo);
-    scene.fog = new THREE.Fog('#dbe6ec', 1400, 4800);
+    scene.fog = new THREE.FogExp2('#dbe6ec', 0.00028);   // niebla exponencial
     const hemi = new THREE.HemisphereLight('#dfefff', '#c9a66b', 0.5);
     scene.add(hemi);
     const sol = new THREE.DirectionalLight('#fff3dc', 1.6);
@@ -492,19 +492,49 @@
     const silueta = new THREE.LineSegments(new THREE.EdgesGeometry(geoPiramide(A, H)), new THREE.LineBasicMaterial({ color: '#5b4a2a' }));
     silueta.visible = false; scene.add(silueta);
 
-    // ---------- Persona a escala (1,65 m) ----------
+    // ---------- Persona a escala (1,65 m): cuerpo orgánico ----------
+    // Extremidades con CatmullRomCurve3 + TubeGeometry de radio variable; tronco, cabeza y
+    // faldellín de lino (shendyt) con LatheGeometry de perfil suave; texturas en canvas.
     const persona = new THREE.Group();
-    const piel = new THREE.MeshStandardMaterial({ color: '#8d5a3b', roughness: 0.8 });
-    const lino = new THREE.MeshStandardMaterial({ color: '#f5f1e6', roughness: 0.9 });
-    const piernas = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.8, 10), piel); piernas.position.y = 0.4;
-    const falda = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.42, 12), lino); falda.position.y = 0.92;
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.18, 0.5, 12), piel); torso.position.y = 1.36;
-    const cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), piel); cabeza.position.y = 1.53;
-    const brazoI = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.6, 8), piel); brazoI.position.set(-0.26, 1.3, 0);
-    const brazoD = brazoI.clone(); brazoD.position.x = 0.26;
-    const pelo = new THREE.Mesh(new THREE.SphereGeometry(0.125, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#1b1410' }));
-    pelo.position.y = 1.54;
-    persona.add(piernas, falda, torso, cabeza, brazoI, brazoD, pelo);
+    function texCanvas(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+    const pielCol = texCanvas(64, 64, (g, w, h) => { g.fillStyle = '#8d5a3b'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(120,70,45,.25)' : 'rgba(160,110,80,.2)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
+    pielCol.encoding = THREE.sRGBEncoding;
+    const pielRug = texCanvas(64, 64, (g, w, h) => { g.fillStyle = '#b0b0b0'; g.fillRect(0, 0, w, h); for (let i = 0; i < 600; i++) { const v = 140 + Math.random() * 80 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * w, Math.random() * h, 1, 1); } });
+    const linoCol = texCanvas(64, 64, (g, w, h) => { g.fillStyle = '#efe8d8'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(150,135,105,.35)'; for (let x = 0; x < w; x += 2) { g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, h); g.stroke(); } for (let y = 0; y < h; y += 3) { g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, y, w, 1); } });
+    linoCol.encoding = THREE.sRGBEncoding; linoCol.repeat.set(6, 3);
+    const linoRel = texCanvas(64, 64, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 4) { g.fillStyle = '#5a5a5a'; g.fillRect(x, 0, 1, h); } for (let y = 0; y < h; y += 2) { g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(0, y, w, 1); } });
+    linoRel.repeat.set(6, 3);
+    const piel = new THREE.MeshStandardMaterial({ map: pielCol, roughnessMap: pielRug, roughness: 0.75 });
+    const lino = new THREE.MeshStandardMaterial({ map: linoCol, bumpMap: linoRel, bumpScale: 0.004, roughness: 0.95, side: THREE.DoubleSide });
+    const peloMat = new THREE.MeshStandardMaterial({ color: '#0b0806', roughness: 0.85 });
+    // Tubo de radio variable a lo largo de una curva suave
+    function miembro(pts, r0, r1) {
+      const curva = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+      const segs = 14, lados = 10, g = new THREE.TubeGeometry(curva, segs, 1, lados, false);
+      const pa = g.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3();
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs; curva.getPointAt(t, c);
+        const r = r0 + (r1 - r0) * t + 0.012 * Math.sin(t * Math.PI);   // ensancha en gemelo y antebrazo
+        for (let k = 0; k <= lados; k++) { const n = i * (lados + 1) + k; v.fromBufferAttribute(pa, n).sub(c).multiplyScalar(r).add(c); pa.setXYZ(n, v.x, v.y, v.z); }
+      }
+      g.computeVertexNormals();
+      return new THREE.Mesh(g, piel);
+    }
+    function torno(perfil, mat, escZ) {
+      const g = new THREE.LatheGeometry(perfil.map(([r, y]) => new THREE.Vector2(r, y)), 20);
+      const m = new THREE.Mesh(g, mat); m.scale.z = escZ || 1; return m;
+    }
+    for (const lado of [-1, 1]) {
+      persona.add(miembro([[0.095 * lado, 0.9, 0], [0.1 * lado, 0.68, 0.01], [0.095 * lado, 0.47, 0.02], [0.09 * lado, 0.25, -0.01], [0.085 * lado, 0.08, -0.02]], 0.078, 0.042));
+      persona.add(miembro([[0.085 * lado, 0.1, -0.03], [0.087 * lado, 0.035, 0.03], [0.09 * lado, 0.022, 0.13], [0.092 * lado, 0.02, 0.16]], 0.042, 0.018));      // pie
+      persona.add(miembro([[0.16 * lado, 1.4, 0], [0.205 * lado, 1.36, -0.005], [0.235 * lado, 1.22, -0.02], [0.25 * lado, 1.09, 0.01], [0.24 * lado, 0.96, 0.06], [0.228 * lado, 0.86, 0.085], [0.222 * lado, 0.79, 0.09]], 0.058, 0.02));   // brazo y mano
+    }
+    persona.add(torno([[0.01, 0.86], [0.15, 0.9], [0.165, 1.0], [0.15, 1.12], [0.17, 1.28], [0.2, 1.37], [0.17, 1.43], [0.06, 1.46], [0.01, 1.47]], piel, 0.62));   // tronco
+    persona.add(torno([[0.168, 0.98], [0.175, 0.9], [0.19, 0.8], [0.21, 0.7], [0.225, 0.62]], lino, 0.7));                                                      // faldellín
+    persona.add(miembro([[0, 1.4, 0], [0, 1.5, 0.01], [0, 1.58, 0.015]], 0.052, 0.046));                                                                         // cuello
+    const cabeza = torno([[0.001, 1.52], [0.07, 1.54], [0.095, 1.59], [0.1, 1.64], [0.088, 1.7], [0.05, 1.735], [0.001, 1.745]], piel, 1.12); persona.add(cabeza);
+    persona.add(torno([[0.103, 1.63], [0.105, 1.67], [0.092, 1.715], [0.055, 1.745], [0.001, 1.755]], peloMat, 1.14));                                         // pelo corto
+    persona.scale.setScalar(1.65 / 1.755);
     persona.traverse(o => { o.castShadow = sombras; });
     persona.position.set(A + 6, 0, -A - 6);
     scene.add(persona);
