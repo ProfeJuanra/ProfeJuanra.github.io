@@ -56,6 +56,34 @@ claros y cercanos, con rigor histórico.
 - Contador de visitas GoatCounter (sin cookies). No añadir seguimiento con cookies.
 - El repositorio es público: no subir datos del alumnado ni nada privado.
 
+## Estilo gráfico de las reconstrucciones 3D (instrucción del profesor)
+Siempre que se cree o mejore una reconstrucción, evitar por completo el aspecto geométrico
+o low-poly y aplicar estas técnicas procedimentales:
+1. **Geometría orgánica (personajes y plantas).** Nada de esferas o conos simples para copas
+   o cuerpos. Troncos retorcidos, ramas fractales y extremidades articuladas con
+   `CatmullRomCurve3` + `TubeGeometry` de radio variable y transiciones suaves. Hojas
+   individuales (cientos) con `InstancedMesh`, rotación aleatoria y vértices deformados con
+   ruido Simplex.
+2. **Arquitectura con relieve.** Nada de cubos lisos: profundidad real (vanos y marcos
+   hundidos, tejas escalonadas, vigas salientes) y bordes algo irregulares desplazando
+   vértices con ruido.
+3. **Texturas procedimentales en `<canvas>`** en memoria: mapa de color, `roughnessMap` y
+   `bumpMap` de piedra, madera, piel, tela, barro… con rugosidad y variación de color.
+4. **Iluminación atmosférica:** `PCFSoftShadowMap`, `FogExp2`, luz hemisférica y cielo en
+   degradado con iluminación realista.
+
+Cómo aplicarlo sin romper lo demás:
+- **El rigor manda sobre el adorno.** Cada elemento debe corresponder a la época y a las
+  fuentes: una cabaña calcolítica no lleva ventanas ni tejas; la teja árabe y los marcos sí
+  caben en Navalmoral hacia 1850. Lo añadido para dar realismo se marca como hipótesis en la
+  capa de evidencia y no puede contradecir lo documentado.
+- **Rendimiento:** la web se usa en Chromebooks y móviles. El detalle (hojas, hierba,
+  sombras, relieve) se gradúa con la calidad («baja» en móviles) y se usa siempre
+  `InstancedMesh`; se mide el tiempo por fotograma antes de subir nada.
+- Se pueden combinar con modelos generados con Blender por guion (`herramientas/`) y con
+  la luz ambiental cocinada en colores de vértice, como en el poblado de Valdecañas.
+- Las texturas fotográficas libres (CC0) ya usadas pueden mantenerse junto a las de canvas.
+
 ## Notas
 - `materiales/navalmoral-1850/index.html` — paseo 3D «Navalmoral de la Mata hacia
   1850», un solo archivo HTML (three.js 0.160 desde jsDelivr). Antes era un artifact
