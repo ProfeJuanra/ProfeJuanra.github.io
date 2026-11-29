@@ -500,8 +500,16 @@ function addHouse(A,B,n,d,o){
   const U=(L+2*so)/1.6,V=(d/2+ov)/cp/1.6,rc=o.rc,uo=R()*4;
   const sag=Math.min(.08,.01+L*.006)*(.4+R()*.8),mid=(P,Q,sg)=>[(P[0]+Q[0])/2,(P[1]+Q[1])/2-sg,(P[2]+Q[2])/2];
   const Em=mid(E0,E1,sag),Fm=mid(F0,F1,sag),Km=mid(K0,K1,0),nF=[-n[0]*sp,cp,-n[1]*sp],nB=[n[0]*sp,cp,n[1]*sp];
-  G.roof.quad(E0,Em,Km,K0,[uo,0,uo+U/2,V],rc,nF);G.roof.quad(Em,E1,K1,Km,[uo+U/2,0,uo+U,V],rc,nF);
-  G.roof.quad(F0,Fm,Km,K1,[uo,0,uo+U/2,V],rc,nB);G.roof.quad(Fm,F1,K0,Km,[uo+U/2,0,uo+U,V],rc,nB);
+  // Teja árabe en hiladas escalonadas: cada hilada monta sobre la de abajo y deja un pequeño escalón con sombra
+  const NF=Math.max(3,Math.min(14,Math.round(V*1.6/.42))),lip=.045,rcL=kc(rc,.62);
+  const lerp3=(P,Q,k)=>[P[0]+(Q[0]-P[0])*k,P[1]+(Q[1]-P[1])*k,P[2]+(Q[2]-P[2])*k];
+  const filas=(a,b,c,d,uv,nrm)=>{for(let k=0;k<NF;k++){const k0=k/NF,k1=(k+1)/NF,a0=lerp3(a,d,k0),b0=lerp3(b,c,k0),a1=lerp3(a,d,k1),b1=lerp3(b,c,k1);
+      const j=(R()-.5)*.012,aL=[a0[0]+nrm[0]*lip,a0[1]+nrm[1]*lip+j,a0[2]+nrm[2]*lip],bL=[b0[0]+nrm[0]*lip,b0[1]+nrm[1]*lip-j,b0[2]+nrm[2]*lip];
+      const v0=uv[1]+(uv[3]-uv[1])*k0,v1=uv[1]+(uv[3]-uv[1])*k1;
+      G.roof.quad(aL,bL,b1,a1,[uv[0],v0,uv[2],v1],rc,nrm);
+      G.roof.quad(a0,b0,bL,aL,[uv[0],v0,uv[2],v0+.03],rcL,nrm);}};
+  filas(E0,Em,Km,K0,[uo,0,uo+U/2,V],nF);filas(Em,E1,K1,Km,[uo+U/2,0,uo+U,V],nF);
+  filas(F0,Fm,Km,K1,[uo,0,uo+U/2,V],nB);filas(Fm,F1,K0,Km,[uo+U/2,0,uo+U,V],nB);
   const dk=[rc[0]*.55,rc[1]*.5,rc[2]*.5];
   G.roof.quad([E0[0],E0[1]-.1,E0[2]],[E1[0],E1[1]-.1,E1[2]],E1,E0,[0,0,U,.06],dk,[-n[0],0,-n[1]]);
   G.roof.quad([F0[0],F0[1]-.1,F0[2]],[F1[0],F1[1]-.1,F1[2]],F1,F0,[0,0,U,.06],dk,[n[0],0,n[1]]);
@@ -526,6 +534,13 @@ function addHouse(A,B,n,d,o){
   const at=(s,off)=>[A[0]+t[0]*s-n[0]*off,A[1]+t[1]*s-n[1]*off];
   const rect=(g,s,w,y0,h,uv,col,off=.06)=>{const a=at(s,off),b=at(s+w,off);g.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y0+h,b[1]],[a[0],y0+h,a[1]],uv,col,[out[0],0,out[1]]);};
   const gAt=s=>groundY(...at(s,0));
+  // Vanos con profundidad: jambas y dintel de muro encalado que sobresalen 14 cm, así la carpintería queda hundida;
+  // alféizar de piedra bajo las ventanas. Bordes algo irregulares (hipótesis verosímil para la arquitectura popular).
+  const vo=-((t[0]*n[1]-t[1]*n[0])>0?1:-1),prof=.14,VV=x=>vo>0?[0,x]:[-x,0];
+  const marco=(s,w,y0,h,col,alfeizar)=>{const F=frameT(...at(s+w/2,0),t),hw=w/2,[q0,q1]=VV(prof),e=()=>(R()-.5)*.025;
+    lbox(G.cal,F,-hw-.1+e(),-hw,q0,q1,y0,y0+h+.1,col,1);lbox(G.cal,F,hw,hw+.1+e(),q0,q1,y0,y0+h+.1,col,1);
+    lbox(G.cal,F,-hw-.1,hw+.1,q0,q1,y0+h,y0+h+.12+e(),col,1);
+    if(alfeizar){const [r0,r1]=VV(prof+.05);lbox(G.stone,F,-hw-.14,hw+.14,r0,r1,y0-.07,y0+.01,o.sc,1);}};
   if(o.kind==='pajar'){
     const w=Math.min(2.4,L-1.4),s0=rr(.6,Math.max(.7,L-w-.6)),gy=gAt(s0+w/2);
     rect(G.porton,s0,w,gy-.05,Math.min(2.35,o.h-.4),[0,0,1,1],[.9+R()*.2,.9,.9]);
@@ -541,6 +556,7 @@ function addHouse(A,B,n,d,o){
     rect(G.cal,sd-.2,dw+.4,gyd+.7,dh-.5,[0,0,.4,.4],o.paint,.045);
   }
   rect(G.door,sd,dw,gyd-.05,dh,[dkind*.25,0,dkind*.25+.25,1],W1);
+  if(!o.portada)marco(sd,dw,gyd-.05,dh,o.paint||wc,false);
   {const dc=at(sd+dw/2,0);DOORS.push({x:dc[0],z:dc[1],t,o:out,w:dw,kind:o.kind});}
   // windows
   const slots=[];const nW=Math.max(1,Math.min(4,Math.floor((L-1.5)/2.4)));
@@ -549,6 +565,7 @@ function addHouse(A,B,n,d,o){
   for(const s of slots.slice(0,nW)){const gy=gAt(s+.32);
     if(o.paint)rect(G.cal,s-.14,.92,gy+1.06,1.02,[0,0,.4,.4],o.paint,.045);
     rect(G.win,s,.64,gy+1.2,.74,[wk*.5,0,wk*.5+.5,1],W1);
+    marco(s,.64,gy+1.2,.74,o.paint||wc,true);
     if(o.kind==='alta'){rect(G.ashlar,s-.32,1.28,gy+3.7,1.6,[0,0,1,1.3],W1,.045);rect(G.win,s-.1,.84,gy+3.9,1.2,[wk*.5,0,wk*.5+.5,1],W1);rect(G.ashlar,s-.22,1.08,gy+1.02,1.1,[0,0,.9,.9],W1,.045);}
   }
   if(o.kind==='alta'){ // balcony over the door
@@ -1135,7 +1152,7 @@ function applyQuality(){
   if(LIFE.tufts)LIFE.tufts.count=hi?LIFE.tuftN:Math.floor(LIFE.tuftN*(lo?.25:.45));
   for(const t of TREES)t.m.count=lo&&t.far?Math.floor(t.n*.4):t.n;
   if(FX.smoke)FX.smoke.geometry.setDrawRange(0,lo?Math.floor(FX.smokeN/2):FX.smokeN);
-  fog.far=lo?1400:1900;
+  fog.density=lo?.0012:.0009;
   updateEnv(true);setHour(curHour);
   const b=document.querySelector('#btnQ');if(b)b.textContent='Calidad: '+QN[q];
 }
@@ -1208,7 +1225,7 @@ function buildSky(){
   sun=new THREE.DirectionalLight(0xffffff,2.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
   const sc=sun.shadow.camera;sc.left=-95;sc.right=95;sc.top=95;sc.bottom=-95;sc.near=1;sc.far=700;sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
   scene.add(sun);scene.add(sun.target);
-  fog=new THREE.Fog(0xd8dccf,160,1900);scene.fog=fog;
+  fog=new THREE.FogExp2(0xd8dccf,.0009);scene.fog=fog;   // niebla exponencial
 }
 const sunDir=new THREE.Vector3();
 let curHour=10.5;
