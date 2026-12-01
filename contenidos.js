@@ -294,10 +294,19 @@ const MATERIAS = {
       ]},
     ]},
     { titulo: "Construcción del Estado liberal", bloque: "1833–1874",
+    materiales: [
+      { tipo: "pdf", titulo: "Infografía: el reinado de Isabel II (1833-1868)",
+        descripcion: "Regencias, Década Moderada, Bienio Progresista y crisis final, de un vistazo.",
+        vista: "img/materiales/infografia-isabel-ii.jpg",
+        enlace: "https://classroom.google.com/c/ODg0MjE1MjQ2MTgw/m/MjU2MjY2NTcyNzZa/details" },
+    ],
     apartados: [
       { titulo: "Temas PAU", materiales: [
       ]},
       { titulo: "Comentarios de fuente histórica", materiales: [
+        { tipo: "pdf", titulo: "Comentario 3. Constitución de 1837",
+          descripcion: "Comentario resuelto de la Constitución progresista de 1837.",
+          enlace: "https://classroom.google.com/c/ODg0MjE1MjQ2MTgw/m/MjU2MjQ1MDQ5MDZa/details" },
       ]},
     ]},
     { titulo: "La Restauración", bloque: "1874–1931",
