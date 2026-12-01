@@ -302,6 +302,9 @@ const MATERIAS = {
     ],
     apartados: [
       { titulo: "Temas PAU", materiales: [
+        { tipo: "pdf", titulo: "Temas: las guerras carlistas y las regencias (1833-1843)",
+          descripcion: "Los dos temas juntos en un mismo material de Classroom.",
+          enlace: "https://classroom.google.com/c/ODg0MjE1MjQ2MTgw/m/MjU2MTE2NTA4MDla/details" },
       ]},
       { titulo: "Comentarios de fuente histórica", materiales: [
         { tipo: "pdf", titulo: "Comentario 3. Constitución de 1837",
