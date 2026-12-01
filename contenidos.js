@@ -302,13 +302,19 @@ const MATERIAS = {
     ],
     apartados: [
       { titulo: "Temas PAU", materiales: [
-        { tipo: "pdf", titulo: "Temas: las guerras carlistas y las regencias (1833-1843)",
-          descripcion: "Los dos temas juntos en un mismo material de Classroom.",
+        { tipo: "pdf", titulo: "Tema 4. Las regencias de María Cristina y de Espartero (1833-1843)",
+          descripcion: "Liberales y absolutistas durante la minoría de edad de Isabel II.",
+          vista: "img/materiales/tema-regencias.jpg",
+          enlace: "https://classroom.google.com/c/ODg0MjE1MjQ2MTgw/m/MjU2MTE2NTA4MDla/details" },
+        { tipo: "pdf", titulo: "Tema 5. La Primera Guerra Carlista (1833-1840)",
+          descripcion: "Causas, desarrollo y consecuencias. Está en el mismo material de Classroom que el tema 4.",
+          vista: "img/materiales/tema-primera-guerra-carlista.jpg",
           enlace: "https://classroom.google.com/c/ODg0MjE1MjQ2MTgw/m/MjU2MTE2NTA4MDla/details" },
       ]},
       { titulo: "Comentarios de fuente histórica", materiales: [
         { tipo: "pdf", titulo: "Comentario 3. Constitución de 1837",
           descripcion: "Comentario resuelto de la Constitución progresista de 1837.",
+          vista: "img/materiales/comentario-constitucion-1837.jpg",
           enlace: "https://classroom.google.com/c/ODg0MjE1MjQ2MTgw/m/MjU2MjQ1MDQ5MDZa/details" },
       ]},
     ]},
