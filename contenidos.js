@@ -294,12 +294,6 @@ const MATERIAS = {
       ]},
     ]},
     { titulo: "Construcción del Estado liberal", bloque: "1833–1874",
-    materiales: [
-      { tipo: "pdf", titulo: "Infografía: la construcción del Estado liberal. Isabel II (1833-1868)",
-        descripcion: "Partidos, regencias y etapas del reinado de un vistazo, hasta la Gloriosa.",
-        vista: "img/materiales/infografia-isabel-ii.jpg",
-        enlace: "materiales/historia-espana/infografia-isabel-ii.pdf" },
-    ],
     apartados: [
       { titulo: "Temas PAU", materiales: [
       ]},
