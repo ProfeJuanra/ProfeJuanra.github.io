@@ -23,7 +23,7 @@ window.PUNTOS = [
     texto: 'Sin el revestimiento se ve el núcleo: más de 200 hiladas de bloques de caliza local, por eso hoy parece una escalera gigante. La pirámide ha perdido además la punta: mide unos 8 m menos que al terminarse.',
     facil: 'Hoy se ven los bloques de dentro, como una escalera gigante. Ha perdido la punta.' },
 
-  { n: 4, id: 'restos', titulo: 'Restos del revestimiento', pos: [0, 3, -118], modo: 'fuera', estado: 'hoy', nivel: 'Medido', dato: 'angulo',
+  { n: 4, id: 'restos', foto: 'keops-24', titulo: 'Restos del revestimiento', pos: [0, 3, -118], modo: 'fuera', estado: 'hoy', nivel: 'Medido', dato: 'angulo',
     texto: 'En la base de la cara norte quedan algunos bloques del revestimiento original. Sobre ellos se ha medido el ángulo de las caras y se comprueba lo bien ajustados que estaban.',
     facil: 'Abajo, en la cara norte, quedan algunas piedras blancas del revestimiento.' },
 
@@ -35,7 +35,7 @@ window.PUNTOS = [
     texto: 'La flecha del suelo marca el norte. Cada cara mira casi exactamente a un punto cardinal: la entrada está en la cara norte.',
     facil: 'La flecha marca el norte. Cada cara mira a un punto cardinal.' },
 
-  { n: 7, id: 'entrada', titulo: 'Entrada original', pos: [7.3, 19, -103], modo: 'ambos', estado: 'ambos', nivel: 'Medido',
+  { n: 7, id: 'entrada', foto: 'keops-27', titulo: 'Entrada original', pos: [7.3, 19, -103], modo: 'ambos', estado: 'ambos', nivel: 'Medido',
     texto: 'La entrada original está en la cara norte, a unos 17 m de altura y un poco desplazada hacia el este. Encima tiene grandes bloques colocados en forma de V. Hoy los visitantes entran por un túnel más bajo, que según la tradición mandó abrir el califa al-Mamún en el siglo IX buscando tesoros.',
     fuentes: ['egiptoprofundo', 'egiptologia'],
     facil: 'La puerta está en la cara norte, a unos 17 metros de altura. Hoy se entra por un túnel que abrieron buscando tesoros, hace unos 1200 años.' },
@@ -106,7 +106,7 @@ window.PUNTOS = [
     texto: 'Hueco de al menos 30 m detectado en 2017 con partículas llamadas muones. Su existencia está comprobada, pero su forma, su posición exacta y su función son DESCONOCIDAS. Aquí se dibuja solo como una zona aproximada.',
     facil: 'En 2017 se descubrió un hueco escondido. No sabemos qué forma tiene ni para qué servía.' },
 
-  { n: 16, id: 'corredor', titulo: 'Corredor de la cara norte (2023)', pos: [7.3, 27, -90], modo: 'dentro', estado: 'ambos', nivel: 'Medido', dato: 'corredor',
+  { n: 16, id: 'corredor', foto: 'keops-27', titulo: 'Corredor de la cara norte (2023)', pos: [7.3, 27, -90], modo: 'dentro', estado: 'ambos', nivel: 'Medido', dato: 'corredor',
     texto: 'Corredor de unos 9 m confirmado en 2023 detrás de los bloques en V que hay sobre la entrada. Se vio con un endoscopio. Su función no se conoce.',
     facil: 'Es un pasillo escondido encima de la entrada. Se encontró en 2023.' },
 ];
