@@ -9,6 +9,7 @@
   · nivel: "Medido"      → se ha medido sobre la propia pirámide
            "Estimación"  → cálculo o cifra aproximada de los especialistas
            "Documentado" → lo dicen fuentes escritas o arqueológicas
+           "Hipótesis"   → explicación probable, pero no comprobada
   · texto:  versión normal
   · facil:  versión de lectura fácil (frases cortas y cifras redondeadas)
   · fuentes: claves de la lista FUENTES (al final del archivo)
@@ -38,9 +39,21 @@ window.PIRAMIDE = {
 
     { id: 'base', titulo: 'Lado de la base', nivel: 'Medido',
       valor: '230,3 m de media (440 codos)',
-      texto: 'Cada lado de la base mide unos 230,3 m. Medidos uno a uno (norte 230,26 m, sur 230,45 m, este 230,39 m y oeste 230,36 m), entre el más largo y el más corto hay menos de 20 cm. La base ocupa unas 5,3 hectáreas, como siete campos de fútbol.',
-      facil: 'Cada lado mide unos 230 metros. La base es tan grande como siete campos de fútbol.',
-      fuentes: ['cole1925', 'lehner1997', 'kuiper2011'] },
+      texto: 'Cada lado de la base mide unos 230,3 m. Medidos uno a uno (norte 230,26 m, sur 230,45 m, este 230,39 m y oeste 230,36 m), entre el más largo y el más corto hay menos de 20 cm. La base está nivelada con un error de unos 2 cm, y las esquinas se apartan del ángulo recto como mucho 3 minutos de arco. Ocupa unas 5,3 hectáreas, como siete campos de fútbol.',
+      facil: 'Cada lado mide unos 230 metros. La base es tan grande como siete campos de fútbol. Está casi perfectamente plana.',
+      fuentes: ['cole1925', 'lehner1997', 'kuiper2011', 'egiptologia'] },
+
+    { id: 'caras', titulo: '¿Cuatro caras… u ocho?', nivel: 'Medido',
+      valor: 'Cada cara está hundida unos 95 cm en el centro',
+      texto: 'Las caras no son del todo planas: cada una está ligeramente hundida hacia dentro a lo largo de su eje central, unos 95 cm en la base. Por eso se dice que la pirámide tiene ocho caras, aunque a simple vista casi no se aprecia. No se sabe con seguridad por qué se hizo así.',
+      facil: 'Cada cara está un poco hundida en el centro, casi un metro. Por eso se dice que tiene ocho caras. Desde el suelo casi no se nota.',
+      fuentes: ['egiptologia'] },
+
+    { id: 'hiladas', titulo: 'Hiladas de piedra', nivel: 'Medido',
+      valor: '203 hiladas hoy · unas 210-220 al terminarse',
+      texto: 'Hoy se pueden contar 203 hiladas (filas horizontales de bloques). Al terminarse tendría entre 210 y 220, porque ha perdido las de arriba y el piramidión.',
+      facil: 'Hoy tiene 203 filas de piedras. Al principio tenía unas 215.',
+      fuentes: ['egiptologia'] },
 
     { id: 'angulo', titulo: 'Ángulo de las caras', nivel: 'Medido',
       valor: '51° 50′ 40″ (unos 52°)',
@@ -50,9 +63,9 @@ window.PIRAMIDE = {
 
     { id: 'orientacion', titulo: 'Orientación', nivel: 'Medido',
       valor: 'Hacia los puntos cardinales, con un error de 3-4 minutos de arco',
-      texto: 'Cada cara mira a un punto cardinal: norte, sur, este y oeste. El error medio es de solo 3 o 4 minutos de arco (menos de una décima de grado). Probablemente se orientaron observando las estrellas o el Sol.',
+      texto: 'Cada cara mira a un punto cardinal: norte, sur, este y oeste. El error medio es de solo 3 o 4 minutos de arco (menos de una décima de grado), y en ningún lado pasa de unos 5 minutos. Probablemente se orientaron observando las estrellas o el Sol.',
       facil: 'Cada cara mira a un punto cardinal: norte, sur, este y oeste. Casi no tiene error.',
-      fuentes: ['petrie1883', 'cole1925', 'nell2014'] },
+      fuentes: ['petrie1883', 'cole1925', 'nell2014', 'egiptologia'] },
 
     { id: 'bloques', titulo: 'Bloques y peso', nivel: 'Estimación',
       valor: 'Unos 2,3 millones de bloques · unas 2,5 t de media',
@@ -73,10 +86,10 @@ window.PIRAMIDE = {
       fuentes: ['herodoto', 'tallet2017'] },
 
     { id: 'construccion', titulo: '¿Cómo se construyó?', nivel: 'Hipótesis',
-      valor: 'Probablemente con rampas que crecían con la pirámide',
-      texto: 'Todavía no hay una respuesta del todo segura. La explicación más aceptada es que se levantó una gran rampa de ladrillo, tierra y arena alrededor de la pirámide, que se iba haciendo más alta y más larga a medida que subía la obra. Los bloques se arrastraban rampa arriba sobre trineos, con ayuda de rodillos y palancas.',
-      facil: 'No se sabe del todo cómo la hicieron. Lo más probable es que usaran una rampa de tierra que crecía con la pirámide. Subían los bloques arrastrándolos en trineos.',
-      fuentes: ['kuiper2011'] },
+      valor: 'Con rampas, pero no se sabe de qué tipo',
+      texto: 'Todavía no hay una respuesta segura y los especialistas no se ponen de acuerdo. Hipótesis 1: una gran rampa de ladrillo, tierra y arena que se iba haciendo más alta y más larga a medida que subía la obra; los bloques se arrastraban sobre trineos, con ayuda de rodillos y palancas. Hipótesis 2: según otros autores, una rampa de tierra tan alta se derrumbaría a partir de unos 15-35 m, así que proponen rampas escalonadas apoyadas en las propias caras, por las que se subían los bloques con trineos, bueyes, palancas y plataformas.',
+      facil: 'No se sabe del todo cómo la hicieron. Unos creen que usaron una gran rampa de tierra que crecía con la pirámide. Otros creen que usaron rampas en forma de escalera pegadas a las caras. Subían los bloques en trineos.',
+      fuentes: ['kuiper2011', 'egiptologia'] },
 
     { id: 'trabajadores', titulo: 'Mano de obra', nivel: 'Estimación',
       valor: 'Entre unos miles y 20 000-30 000 personas',
@@ -86,9 +99,9 @@ window.PIRAMIDE = {
 
     { id: 'camara-rey', titulo: 'Cámara del Rey', nivel: 'Medido',
       valor: 'Unos 10,5 × 5,2 m y 5,8 m de alto',
-      texto: 'Es una sala de granito rojo de unos 10,5 por 5,2 m (20 por 10 codos) y 5,8 m de alto, con un sarcófago de granito vacío. Encima tiene cinco cámaras bajas que reparten el enorme peso de la piedra.',
-      facil: 'Es una sala de granito rojo, del tamaño de un aula. Dentro hay un sarcófago vacío.',
-      fuentes: ['petrie1883', 'lehner1997'] },
+      texto: 'Es una sala de granito rojo de unos 10,5 por 5,2 m (20 por 10 codos) y 5,8 m de alto. Encima tiene cinco cámaras bajas que reparten el enorme peso de la piedra. Para cubrir esta cámara y la de la Reina se usaron unas 90 vigas de caliza y granito, de entre 30 y 70 toneladas cada una. El sarcófago de granito apareció vacío, sin momia ni ajuar: probablemente la tumba ya se saqueó en época de los faraones.',
+      facil: 'Es una sala de granito rojo, del tamaño de un aula. El techo tiene vigas de piedra enormes. Dentro hay un sarcófago vacío: los ladrones se llevaron todo hace miles de años.',
+      fuentes: ['petrie1883', 'lehner1997', 'egiptologia', 'egiptoprofundo'] },
 
     { id: 'galeria', titulo: 'Gran Galería', nivel: 'Medido',
       valor: 'Unos 46,7 m de largo y 8,6 m de alto',
@@ -107,6 +120,12 @@ window.PIRAMIDE = {
       texto: 'En 2023 se confirmó un corredor de unos 9 m de largo y unos 2 m de ancho y de alto, detrás de los grandes bloques en forma de V que hay sobre la entrada original. Se vio por dentro con una cámara diminuta (endoscopio). Su función no se conoce; una hipótesis es que repartía el peso de la piedra.',
       facil: 'En 2023 se encontró un pasillo escondido encima de la entrada. Mide 9 metros. Se vio con una cámara muy pequeña.',
       fuentes: ['procureur2023', 'mta2023'] },
+
+    { id: 'barca', titulo: 'La barca de Keops', nivel: 'Documentado',
+      valor: '7 fosas para barcas · una barca de 1224 piezas',
+      texto: 'Alrededor de la pirámide hay siete fosas excavadas en la roca con forma de barca. Dos aparecieron intactas y selladas, con barcas de madera desmontadas dentro. Una se reconstruyó pieza a pieza (1224 piezas) y se expuso en un museo junto a la cara sur desde 1982; en 2021 se trasladó al Gran Museo Egipcio. No se sabe para qué servían: quizá eran barcas simbólicas para el viaje del rey en el más allá.',
+      facil: 'Junto a la pirámide se enterraron barcas de madera desmontadas. Una tenía 1224 piezas y se volvió a montar. Quizá eran para el viaje del faraón al más allá.',
+      fuentes: ['egiptoprofundo', 'egiptologia'] },
   ],
 
   // Sección «¿Quién la construyó?»
@@ -153,6 +172,10 @@ window.PIRAMIDE = {
                      url: 'https://gizamedia.rc.fas.harvard.edu/images/MFA-images/Giza/GizaImage/full/library/hawass_pyramid_builders.pdf' },
     nova:          { cita: 'PBS NOVA, «Who Built the Pyramids?», entrevistas a Mark Lehner y Zahi Hawass.',
                      url: 'https://www.pbs.org/wgbh/nova/article/who-built-the-pyramids/' },
+    egiptoprofundo: { cita: 'Adrada, J. «La Gran Pirámide de Keops». Egipto Profundo (web divulgativa; textos y fotografías con licencia CC BY-NC-ND 4.0).',
+                     url: 'https://egiptoprofundo.org/lugaresarqueologicos/guiza/la-gran-piramide-de-keops/' },
+    egiptologia:   { cita: 'Riva Gómez, J. de la (2021). «Estudio sobre la pirámide de Keops, la Gran Pirámide». Amigos de la Egiptología, 25 de enero de 2021 (modificado el 7 de mayo de 2021).',
+                     url: 'https://egiptologia.com/estudio-sobre-la-piramide-de-keops-la-gran-piramide/' },
     gizaproject:   { cita: 'Giza Project, Universidad de Harvard: fotografías, planos y documentos de las excavaciones de Giza.',
                      url: 'https://giza.fas.harvard.edu/' },
   },

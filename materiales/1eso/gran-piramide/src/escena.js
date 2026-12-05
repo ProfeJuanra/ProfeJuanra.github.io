@@ -124,16 +124,26 @@
   }
 
   // ---------- Geometrías ----------
-  // Pirámide de caras lisas (sin base), con UV en metros para que la textura no se estire
-  function geoPiramide(a, h, escalaUV) {
-    const k = escalaUV || 1, inclinada = Math.hypot(a, h);
+  // Pirámide de caras lisas (sin base), con UV en metros para que la textura no se estire.
+  // «hundido» (opcional): cuánto se mete hacia dentro el centro de cada cara en la base.
+  // En Keops son unos 0,95 m (las «ocho caras»), y va a 0 en la cúspide.
+  function geoPiramide(a, h, escalaUV, hundido) {
+    const k = escalaUV || 1, inclinada = Math.hypot(a, h), d = hundido || 0;
     const caras = [
       [[-a, 0, -a], [a, 0, -a]], [[a, 0, -a], [a, 0, a]], [[a, 0, a], [-a, 0, a]], [[-a, 0, a], [-a, 0, -a]],
     ];
     const v = [], uv = [];
     for (const [p, q] of caras) {
-      v.push(...p, 0, h, 0, ...q);
-      uv.push(0, 0, a * k, inclinada * k, 2 * a * k, 0);
+      if (!d) {
+        v.push(...p, 0, h, 0, ...q);
+        uv.push(0, 0, a * k, inclinada * k, 2 * a * k, 0);
+        continue;
+      }
+      // punto medio de la arista de la base, empujado hacia el centro
+      const mx = (p[0] + q[0]) / 2, mz = (p[2] + q[2]) / 2, l = Math.hypot(mx, mz);
+      const m = [mx - mx / l * d, 0, mz - mz / l * d];
+      v.push(...p, 0, h, 0, ...m, ...m, 0, h, 0, ...q);
+      uv.push(0, 0, a * k, inclinada * k, a * k, 0, a * k, 0, a * k, inclinada * k, 2 * a * k, 0);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
@@ -342,7 +352,7 @@
 
     // ---------- Pirámide recién terminada ----------
     const completa = new THREE.Group();
-    const cuerpo = new THREE.Mesh(geoPiramide(A, H), matCaliza);
+    const cuerpo = new THREE.Mesh(geoPiramide(A, H, 1, 0.95), matCaliza);   // caras hundidas 0,95 m
     cuerpo.castShadow = sombras; cuerpo.receiveShadow = sombras;
     completa.add(cuerpo);
     const H_PIR = 2.6;                     // piramidión dibujado: tamaño desconocido
@@ -401,6 +411,29 @@
     completa.add(reinasCompletas);
     hoy.add(reinasHoy);
 
+    // Pirámide de culto (G1-d), junto a la esquina sureste: unos 22 m de lado.
+    // Hoy solo quedan los cimientos. Posición aproximada.
+    const culto = new THREE.Mesh(geoPiramide(10.9, 13.8), matCaliza);
+    culto.position.set(A + 24, 0, A - 20); culto.castShadow = culto.receiveShadow = sombras;
+    completa.add(culto);
+    const cultoHoy = new THREE.Mesh(geoNucleo({ a: 10.9, h: 13.8, hTotal: 1.2, hiladas: 2, retranqueo: 0.4, semilla: 77, desgaste: 1.5 }), matNucleo);
+    cultoHoy.position.copy(culto.position); cultoHoy.receiveShadow = sombras;
+    hoy.add(cultoHoy);
+
+    // Templo funerario (cara este): solo se conocen sus cimientos y el suelo de basalto negro.
+    // Se dibuja su planta, no su alzado (que se desconoce en gran parte). Medidas aproximadas.
+    const matBasalto = new THREE.MeshStandardMaterial({ color: '#2b2a2c', roughness: 0.55 });
+    const templo = new THREE.Mesh(new THREE.BoxGeometry(32, 0.6, 50), matBasalto);
+    templo.position.set(A + 18, 0.3, 0); templo.receiveShadow = sombras;
+    scene.add(templo);
+
+    // Fosas de las barcas en la cara sur (las dos que aparecieron selladas). Unos 32 m de largo.
+    const matFosa = new THREE.MeshStandardMaterial({ color: '#5a4630', roughness: 1 });
+    [-32, 32].forEach(x => {
+      const f = new THREE.Mesh(new THREE.BoxGeometry(32, 0.25, 5.5), matFosa);
+      f.position.set(x, 0.13, A + 18); f.receiveShadow = sombras; scene.add(f);
+    });
+
     // Kefrén (al suroeste) y Micerino (más al suroeste): construidas después de Keops
     const posteriores = new THREE.Group();
     const AK = 215 / 2, HK = 143.5, HK_HOY = 136.4;
@@ -428,6 +461,7 @@
     const matGranito = plano('#b0302a');
     const matRoca = plano('#6e4f2c');
     const matNuevo = plano('#0f9a6e');
+    const matCanal = plano('#3fa3e0');
 
     const ENTRADA = [X, 17, -(A - 17 / TAN)];
     const FONDO = [X, -30, -7.5];
@@ -461,6 +495,30 @@
     const remate = dosAguas(7.5, 12, 3.2, matCaliInt);         // techo de grandes bloques a dos aguas
     remate.rotation.y = Math.PI / 2; remate.position.set(3.1, 43 + 5.82 + 1.6 + 4 * 2.4 + 0.6, 7.6);
     interior.add(remate);
+    // Canales («de ventilación»): de verdad miden unos 20 cm de lado; aquí se dibujan más
+    // gruesos para que se vean. Ángulos aproximados: norte ≈ 32,5°, sur ≈ 45° (Cámara del Rey)
+    // y ≈ 39,5° (Cámara de la Reina, que no llegan al exterior).
+    const canal = (x, y0, z0, sentido, grados, largo) => {
+      const r = grados * Math.PI / 180;
+      interior.add(tramo([x, y0, z0], [x, y0 + largo * Math.sin(r), z0 + sentido * largo * Math.cos(r)], 0.8, 0.8, matCanal));
+    };
+    // Cámara del Rey: hasta la cara de la pirámide
+    const hastaCara = (y0, z0, sentido, grados) => {
+      const t = Math.tan(grados * Math.PI / 180);
+      const d = (A - y0 / TAN - sentido * z0) / (1 + t / TAN);   // avance horizontal hasta la cara
+      return d / Math.cos(grados * Math.PI / 180);
+    };
+    canal(3.1, 44, 7.6 - 2.615, -1, 32.5, hastaCara(44, 7.6 - 2.615, -1, 32.5));
+    canal(3.1, 44, 7.6 + 2.615, 1, 45, hastaCara(44, 7.6 + 2.615, 1, 45));
+    // Cámara de la Reina: un tramo horizontal corto y luego en cuesta; se cortan dentro de la pirámide
+    interior.add(tramo([4.4, 22.6, -2.615], [4.4, 22.6, -4.6], 0.8, 0.8, matCanal));
+    interior.add(tramo([4.4, 22.6, 2.615], [4.4, 22.6, 4.6], 0.8, 0.8, matCanal));
+    canal(4.4, 22.6, -4.6, -1, 39.5, 60);
+    canal(4.4, 22.6, 4.6, 1, 39.5, 60);
+    // «El pozo»: une el comienzo de la Gran Galería con el pasillo descendente.
+    // Trazado irregular y APROXIMADO (pasa por una pequeña gruta a la altura de la base).
+    const POZO = [[X - 1.6, 21.6, -40.8], [X - 2, 8, -39.5], [X - 2.4, 1.5, -36.5], [X - 1.4, -20.8, -26]];
+    for (let i = 0; i < POZO.length - 1; i++) interior.add(tramo(POZO[i], POZO[i + 1], 1.0, 1.0, matPasillo));
     // Corredor de la cara norte (2023): unos 9 m, sección 2 × 2 m
     const corredor = tramo([X, 24, -(A - 24 / TAN) + 3], [X, 24, -(A - 24 / TAN) + 12], 2, 2, matNuevo);
     interior.add(corredor);

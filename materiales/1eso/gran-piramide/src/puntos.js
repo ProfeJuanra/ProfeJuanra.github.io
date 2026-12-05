@@ -35,12 +35,17 @@ window.PUNTOS = [
     facil: 'La flecha marca el norte. Cada cara mira a un punto cardinal.' },
 
   { n: 7, id: 'entrada', titulo: 'Entrada original', pos: [7.3, 19, -103], modo: 'ambos', estado: 'ambos', nivel: 'Medido',
-    texto: 'La entrada original está en la cara norte, a unos 17 m de altura y un poco desplazada hacia el este. Encima tiene grandes bloques colocados en forma de V. Hoy los visitantes entran por un túnel más bajo, abierto por saqueadores.',
-    facil: 'La puerta está en la cara norte, a unos 17 metros de altura.' },
+    texto: 'La entrada original está en la cara norte, a unos 17 m de altura y un poco desplazada hacia el este. Encima tiene grandes bloques colocados en forma de V. Hoy los visitantes entran por un túnel más bajo, que según la tradición mandó abrir el califa al-Mamún en el siglo IX buscando tesoros.',
+    fuentes: ['egiptoprofundo', 'egiptologia'],
+    facil: 'La puerta está en la cara norte, a unos 17 metros de altura. Hoy se entra por un túnel que abrieron buscando tesoros, hace unos 1200 años.' },
 
   { n: 8, id: 'persona', titulo: 'Una persona a escala', pos: [122, 3, -122], modo: 'ambos', estado: 'ambos', nivel: 'Medido', dato: 'altura',
     texto: 'Junto a la esquina noreste hay una persona de 1,65 m. Pulsa «Escala humana» para acercarte: la pirámide medía casi 90 veces su altura.',
     facil: 'Aquí hay una persona. La pirámide es casi 90 veces más alta que ella.' },
+
+  { n: 0, id: 'caras', titulo: '¿Ocho caras?', pos: [-60, 40, -A_P + 30], modo: 'fuera', estado: 'completa', nivel: 'Medido', dato: 'caras',
+    texto: 'Cada cara está un poco hundida en su centro (unos 95 cm en la base), así que en realidad la pirámide tiene ocho caras. En el modelo está dibujado, pero a esta escala casi no se nota, igual que en la realidad.',
+    facil: 'Cada cara está un poco hundida en el centro. Por eso se dice que tiene ocho caras.' },
 
   // --------- Contexto de Giza ---------
   { n: 17, id: 'reinas', titulo: 'Pirámides de las reinas', pos: [A_P + 62, 34, 17.5], modo: 'fuera', estado: 'ambos', nivel: 'Medido', fuentes: ['lehner1997'],
@@ -50,6 +55,18 @@ window.PUNTOS = [
   { n: 18, id: 'posteriores', titulo: 'Kefrén y Micerino, posteriores', pos: [-328, 150, 344], modo: 'fuera', estado: 'hoy', nivel: 'Documentado', fuentes: ['lehner1997', 'nova'],
     texto: 'Las otras dos grandes pirámides de Giza se construyeron después: la de Kefrén, hijo de Keops, y la de Micerino. Por eso no aparecen en la vista «Recién terminada». Kefrén conserva parte del revestimiento en la punta, y Micerino tenía las hiladas de abajo de granito rojo de Asuán. Posiciones y medidas aproximadas.',
     facil: 'Estas dos pirámides se hicieron más tarde, por eso no salen en la vista «Recién terminada».' },
+
+  { n: 0, id: 'templo', titulo: 'Templo funerario', pos: [A_P + 18, 4, 0], modo: 'fuera', estado: 'ambos', nivel: 'Documentado', fuentes: ['egiptoprofundo', 'egiptologia'],
+    texto: 'Junto a la cara este estaba el templo donde se hacía el culto al faraón muerto. Solo quedan los cimientos y parte del suelo de basalto negro, que es lo que se dibuja aquí. Desde él bajaba una calzada hasta un templo en el valle, unido al Nilo por un canal; de los dos casi no queda nada.',
+    facil: 'Aquí estaba el templo para honrar al faraón muerto. Solo queda el suelo de piedra negra.' },
+
+  { n: 0, id: 'culto', titulo: 'Pirámide de culto', pos: [A_P + 24, 17, A_P - 20], modo: 'fuera', estado: 'ambos', nivel: 'Documentado', fuentes: ['egiptologia', 'lehner1997'],
+    texto: 'Junto a la esquina sureste había una cuarta pirámide pequeña, de unos 22 m de lado, más pequeña que las de las reinas. Era la pirámide de culto del rey; su función exacta se discute. Hoy solo quedan los cimientos. Su posición en el modelo es aproximada.',
+    facil: 'Esta pirámide pequeña era para el culto al rey. Hoy solo quedan los cimientos.' },
+
+  { n: 0, id: 'barca', titulo: 'Las fosas de las barcas', pos: [0, 4, A_P + 18], modo: 'fuera', estado: 'ambos', nivel: 'Documentado', dato: 'barca',
+    texto: 'Alrededor de la pirámide hay siete fosas con forma de barca. Las dos de la cara sur, que se dibujan aquí, aparecieron selladas y con barcas de madera desmontadas dentro. Una se volvió a montar (1224 piezas) y hoy está en el Gran Museo Egipcio.',
+    facil: 'Aquí se enterraron dos barcas de madera desmontadas. Una se volvió a montar.' },
 
   // --------- Interior ---------
   { n: 9, id: 'descendente', titulo: 'Pasillo descendente', pos: [7.3, -6, -56], modo: 'dentro', estado: 'ambos', nivel: 'Medido',
@@ -64,17 +81,25 @@ window.PUNTOS = [
     texto: 'Sale del pasillo descendente y sube con la misma pendiente. Tras el entierro se cerró con grandes bloques de granito, que aún siguen en su sitio.',
     facil: 'Este pasillo sube hacia las cámaras. Se cerró con bloques de granito.' },
 
+  { n: 0, id: 'pozo', titulo: '«El pozo»', pos: [5.3, 4, -38], modo: 'dentro', estado: 'ambos', nivel: 'Medido', fuentes: ['egiptologia', 'lehner1997'],
+    texto: 'Conducto estrecho y casi vertical que une el comienzo de la Gran Galería con el pasillo descendente, pasando por una pequeña gruta. Quizá sirvió para que los obreros que cerraron el pasillo ascendente pudieran salir. Su trazado en el modelo es aproximado.',
+    facil: 'Es un conducto casi vertical que une la Gran Galería con el pasillo de abajo.' },
+
   { n: 12, id: 'reina', titulo: 'Cámara de la Reina', pos: [4.4, 25, 0], modo: 'dentro', estado: 'ambos', nivel: 'Medido',
     texto: 'Sala de caliza con techo a dos aguas, justo en el eje de la pirámide. Su nombre es moderno y engaña: no era la tumba de una reina. Su función no se conoce con seguridad.',
     facil: 'Se llama Cámara de la Reina, pero no era de una reina. No sabemos para qué servía.' },
+
+  { n: 0, id: 'canales', titulo: 'Los «canales de ventilación»', pos: [3.1, 62, -20], modo: 'dentro', estado: 'ambos', nivel: 'Medido', fuentes: ['egiptoprofundo', 'egiptologia'],
+    texto: 'De las paredes norte y sur de la Cámara del Rey y de la Cámara de la Reina salen cuatro conductos muy estrechos (unos 20 cm de lado). Los de la Cámara del Rey llegan al exterior; los de la Reina se cortan dentro de la pirámide. Se les llama «de ventilación», pero su función no se conoce: quizá tenían un sentido religioso, hacia las estrellas. Aquí se dibujan más gruesos para que se vean.',
+    facil: 'Son cuatro conductos muy estrechos que salen de las dos cámaras. No sabemos para qué servían.' },
 
   { n: 13, id: 'galeria', titulo: 'Gran Galería', pos: [7.3, 37, -21], modo: 'dentro', estado: 'ambos', nivel: 'Medido', dato: 'galeria',
     texto: 'Gran pasillo en cuesta, mucho más alto que los demás, con techo de falsa bóveda. Pudo servir para guardar los bloques que cerraron el pasillo ascendente.',
     facil: 'Es un pasillo en cuesta muy alto que sube hacia la cámara del rey.' },
 
   { n: 14, id: 'rey', titulo: 'Cámara del Rey', pos: [3.1, 50, 7.6], modo: 'dentro', estado: 'ambos', nivel: 'Medido', dato: 'camara-rey',
-    texto: 'Cámara funeraria de granito rojo de Asuán, con el sarcófago vacío de Keops. Encima hay cinco cámaras bajas que reparten el peso. En ellas aparecieron marcas de los obreros con el nombre del rey.',
-    facil: 'Es la sala del sarcófago del rey. Es de granito rojo.' },
+    texto: 'Cámara funeraria de granito rojo de Asuán. El sarcófago de granito apareció vacío, sin momia ni ajuar, y desplazado hacia el oeste: la tumba probablemente se saqueó ya en época de los faraones. Encima hay cinco cámaras bajas que reparten el peso. En ellas aparecieron marcas de los obreros con el nombre del rey.',
+    facil: 'Es la sala del sarcófago del rey. Es de granito rojo. El sarcófago estaba vacío: lo saquearon hace miles de años.' },
 
   { n: 15, id: 'vacio', titulo: 'El Gran Vacío (hallazgo de 2017)', pos: [7.3, 52, -20], modo: 'dentro', estado: 'ambos', nivel: 'Hipótesis', dato: 'vacio',
     texto: 'Hueco de al menos 30 m detectado en 2017 con partículas llamadas muones. Su existencia está comprobada, pero su forma, su posición exacta y su función son DESCONOCIDAS. Aquí se dibuja solo como una zona aproximada.',
