@@ -299,7 +299,7 @@
     const grupos = [
       ['Zona de Menfis', e => e.zona === 'menfis'],
       ['Delta y costa', e => ['avaris', 'alejandria'].includes(e.id)],
-      ['Egipto Medio', e => ['amarna', 'abidos'].includes(e.id)],
+      ['Egipto Medio', e => ['meidum', 'amarna', 'abidos'].includes(e.id)],
       ['Zona de Tebas', e => e.zona === 'tebas'],
       ['Sur y Nubia', e => ['asuan', 'abu-simbel'].includes(e.id)],
       ['Mar Rojo', e => e.id === 'wadi-el-jarf'],

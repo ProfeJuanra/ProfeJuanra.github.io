@@ -11,6 +11,7 @@
     'Medido':      { icono: '📏', clase: 'medido',      ayuda: 'Se ha medido sobre la propia pirámide.' },
     'Estimación':  { icono: '≈',  clase: 'estimacion',  ayuda: 'Cálculo aproximado de los especialistas.' },
     'Documentado': { icono: '📜', clase: 'documentado', ayuda: 'Lo prueban textos o hallazgos arqueológicos.' },
+    'Hipótesis':   { icono: '?',  clase: 'hipotesis',   ayuda: 'Explicación probable, pero no comprobada.' },
   };
   const claves = Object.keys(P.FUENTES);
   const numFuente = id => claves.indexOf(id) + 1;

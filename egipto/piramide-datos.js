@@ -26,9 +26,9 @@ window.PIRAMIDE = {
 
     { id: 'fecha', titulo: 'Fecha', nivel: 'Estimación',
       valor: 'Hacia 2589-2566 a. C. (reinado de Keops)',
-      texto: 'Se construyó durante el reinado de Keops, hacia 2589-2566 a. C. según la cronología de la Universidad de Oxford. Otras cronologías adelantan o retrasan estas fechas unas décadas: en el Imperio Antiguo no hay fechas exactas.',
+      texto: 'Se construyó durante el reinado de Keops, hacia 2589-2566 a. C. según la cronología de la Universidad de Oxford. La Enciclopedia Británica sitúa toda la IV dinastía hacia 2575-2465 a. C. Cada cronología adelanta o retrasa las fechas unas décadas: en el Imperio Antiguo no hay fechas exactas.',
       facil: 'Se construyó hace unos 4500 años, hacia el año 2570 antes de Cristo. La fecha exacta no se sabe.',
-      fuentes: ['shaw2000'] },
+      fuentes: ['shaw2000', 'kuiper2011'] },
 
     { id: 'altura', titulo: 'Altura', nivel: 'Estimación',
       valor: '146,6 m al terminarse · unos 138,5 m hoy',
@@ -38,9 +38,9 @@ window.PIRAMIDE = {
 
     { id: 'base', titulo: 'Lado de la base', nivel: 'Medido',
       valor: '230,3 m de media (440 codos)',
-      texto: 'Cada lado de la base mide unos 230,3 m, y los cuatro lados son casi exactamente iguales. La base ocupa más de 5 hectáreas, como siete campos de fútbol.',
+      texto: 'Cada lado de la base mide unos 230,3 m. Medidos uno a uno (norte 230,26 m, sur 230,45 m, este 230,39 m y oeste 230,36 m), entre el más largo y el más corto hay menos de 20 cm. La base ocupa unas 5,3 hectáreas, como siete campos de fútbol.',
       facil: 'Cada lado mide unos 230 metros. La base es tan grande como siete campos de fútbol.',
-      fuentes: ['cole1925', 'lehner1997'] },
+      fuentes: ['cole1925', 'lehner1997', 'kuiper2011'] },
 
     { id: 'angulo', titulo: 'Ángulo de las caras', nivel: 'Medido',
       valor: '51° 50′ 40″ (unos 52°)',
@@ -56,9 +56,9 @@ window.PIRAMIDE = {
 
     { id: 'bloques', titulo: 'Bloques y peso', nivel: 'Estimación',
       valor: 'Unos 2,3 millones de bloques · unas 2,5 t de media',
-      texto: 'Se calcula que tiene unos 2,3 millones de bloques de piedra, de unas 2,5 toneladas de media, aunque los hay mucho más pequeños y mucho más grandes. En total pesaría unos 6 millones de toneladas.',
+      texto: 'Se calcula que tiene unos 2,3 millones de bloques de piedra, de unas 2,5 toneladas de media, aunque los hay mucho más pequeños y mucho más grandes. En total pesaría entre 5,75 y 6 millones de toneladas, según las fuentes.',
       facil: 'Tiene más de 2 millones de bloques de piedra. Cada uno pesa como dos coches.',
-      fuentes: ['lehner1997'] },
+      fuentes: ['lehner1997', 'kuiper2011'] },
 
     { id: 'materiales', titulo: 'Materiales y procedencia', nivel: 'Documentado',
       valor: 'Caliza de Giza, caliza fina de Tura y granito de Asuán',
@@ -72,11 +72,17 @@ window.PIRAMIDE = {
       facil: 'Tardaron unos 20 años en construirla.',
       fuentes: ['herodoto', 'tallet2017'] },
 
+    { id: 'construccion', titulo: '¿Cómo se construyó?', nivel: 'Hipótesis',
+      valor: 'Probablemente con rampas que crecían con la pirámide',
+      texto: 'Todavía no hay una respuesta del todo segura. La explicación más aceptada es que se levantó una gran rampa de ladrillo, tierra y arena alrededor de la pirámide, que se iba haciendo más alta y más larga a medida que subía la obra. Los bloques se arrastraban rampa arriba sobre trineos, con ayuda de rodillos y palancas.',
+      facil: 'No se sabe del todo cómo la hicieron. Lo más probable es que usaran una rampa de tierra que crecía con la pirámide. Subían los bloques arrastrándolos en trineos.',
+      fuentes: ['kuiper2011'] },
+
     { id: 'trabajadores', titulo: 'Mano de obra', nivel: 'Estimación',
       valor: 'Entre unos miles y 20 000-30 000 personas',
-      texto: 'Los especialistas calculan que trabajaron desde unos miles de obreros fijos hasta unas 20 000 o 30 000 personas en los momentos de más trabajo, por turnos. Es mucho menos que los 100 000 hombres de los que hablaba Heródoto 2000 años después.',
-      facil: 'Trabajaron miles de personas, por turnos. No eran 100 000, como se creía antes.',
-      fuentes: ['nova', 'herodoto'] },
+      texto: 'Los especialistas calculan que trabajaron desde unos miles de obreros fijos hasta unas 20 000 o 30 000 personas en los momentos de más trabajo, por turnos. Heródoto, 2000 años después, hablaba de 100 000 hombres. Algunos autores la consideran posible si se cuentan todos los campesinos que iban por turnos durante la crecida del Nilo, cuando no había trabajo en el campo.',
+      facil: 'Trabajaron miles de personas, por turnos. Muchos eran campesinos que iban cuando el Nilo inundaba los campos.',
+      fuentes: ['nova', 'herodoto', 'kuiper2011'] },
 
     { id: 'camara-rey', titulo: 'Cámara del Rey', nivel: 'Medido',
       valor: 'Unos 10,5 × 5,2 m y 5,8 m de alto',
@@ -130,6 +136,7 @@ window.PIRAMIDE = {
     cole1925:      { cita: 'Cole, J. H. (1925). Determination of the Exact Size and Orientation of the Great Pyramid of Giza. Survey of Egypt, Paper n.º 39. El Cairo.' },
     nell2014:      { cita: 'Nell, E. y Ruggles, C. (2014). «The orientations of the Giza pyramids and associated structures». Journal of Astronomical History and Heritage, 17(3).',
                      url: 'https://arxiv.org/abs/1302.5622' },
+    kuiper2011:    { cita: 'Kuiper, K. (ed.) (2011). Ancient Egypt: From Prehistory to the Islamic Conquest. Nueva York: Britannica Educational Publishing (Encyclopædia Britannica) y Rosen Educational Services. ISBN 978-1-61530-210-9. Págs. 40, 42-47 y 153-155.' },
     shaw2000:      { cita: 'Shaw, I. (ed.) (2000). The Oxford History of Ancient Egypt. Oxford: Oxford University Press.' },
     herodoto:      { cita: 'Heródoto, Historia, libro II, 124 (siglo V a. C.).' },
     tallet2017:    { cita: 'Tallet, P. (2017). Les papyrus de la mer Rouge I. Le «journal de Merer». El Cairo: Instituto Francés de Arqueología Oriental (IFAO).' },
