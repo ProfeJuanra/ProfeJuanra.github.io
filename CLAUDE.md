@@ -42,6 +42,9 @@ claros y cercanos, con rigor histórico.
 - `mesopotamia.html` — 1.º ESO: pirámide social de Mesopotamia (ilustración IA con logo en `img/mesopotamia/`).
 - `materiales/1eso/gran-piramide/` — reconstrucción 3D de la Gran Pirámide (three.js r147 local),
   usa los datos de `egipto/piramide-datos.js`. Fotos propias para comparar en `img/egipto/`.
+  Galería «Por dentro y por fuera» (`egipto/galeria-piramide.js`, `egipto/galeria.js`) con fotos
+  de Juan Adrada / Egipto Profundo en `img/egipto/adrada/` (CC BY-NC-ND 4.0: sin modificar, con crédito);
+  algunas salen también en los paneles del 3D (campo `foto` de `puntos.js`).
 
 ## Convenciones
 - Las páginas cargan `estilo.css`, `contenidos.js` y `comun.js` con `?v=Date.now()`

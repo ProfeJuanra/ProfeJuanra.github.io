@@ -92,6 +92,14 @@ document.write('<link rel="stylesheet" href="estilo.css?v=' + v0 + '"><link rel=
     <div id="comparar-fotos" class="comparar"></div>
   </section>
 
+  <!-- Galería de fotos (egipto/galeria-piramide.js) -->
+  <section class="seccion" id="galeria" aria-labelledby="t-galeria" hidden>
+    <div class="etiqueta">Observa las fuentes</div>
+    <h2 id="t-galeria">Por dentro y por fuera de la pirámide</h2>
+    <p class="nota-mapa">Así es hoy la Gran Pirámide. Pulsa una foto para verla en grande y compárala con la reconstrucción 3D.</p>
+    <div id="galeria-piramide"></div>
+  </section>
+
   <!-- ===================== RETO DEL ESCRIBA ===================== -->
   <section class="seccion" aria-labelledby="t-reto">
     <div class="etiqueta">Comprueba lo que has aprendido</div>
@@ -129,7 +137,7 @@ document.write('<link rel="stylesheet" href="estilo.css?v=' + v0 + '"><link rel=
 <script>/* Carga siempre la versión más reciente de los contenidos */
 var v = Date.now();
 document.write('<script src="contenidos.js?v=' + v + '"><\/script><script src="comun.js?v=' + v + '"><\/script>');
-['pagina', 'enclaves', 'mapa-geo', 'mapa', 'piramide-datos', 'ficha', 'reto', 'fotos'].forEach(function (s) {
+['pagina', 'enclaves', 'mapa-geo', 'mapa', 'piramide-datos', 'ficha', 'reto', 'fotos', 'galeria-piramide', 'galeria'].forEach(function (s) {
   document.write('<script src="egipto/' + s + '.js?v=' + v + '"><\/script>');
 });
 </script>

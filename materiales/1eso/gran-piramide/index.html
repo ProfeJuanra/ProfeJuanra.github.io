@@ -58,6 +58,7 @@
   <h2 id="panel-titulo" tabindex="-1"></h2>
   <p id="panel-nivel" class="nivel"></p>
   <p id="panel-texto"></p>
+  <figure id="panel-foto" class="panel-foto" hidden></figure>
   <div id="panel-dato" class="panel-dato"></div>
 </aside>
 
@@ -79,7 +80,7 @@
 (function () {
   var v = Date.now();
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'src/estilo.css?v=' + v; document.head.appendChild(css);
-  ['src/vendor/three.min.js', 'src/vendor/OrbitControls.js', '../../../egipto/piramide-datos.js', 'src/puntos.js', 'src/escena.js', 'src/main.js'].forEach(function (s) {
+  ['src/vendor/three.min.js', 'src/vendor/OrbitControls.js', '../../../egipto/piramide-datos.js', '../../../egipto/galeria-piramide.js', 'src/puntos.js', 'src/escena.js', 'src/main.js'].forEach(function (s) {
     document.write('<script src="' + s + (s.indexOf('vendor') < 0 ? '?v=' + v : '') + '"><\/script>');
   });
 })();

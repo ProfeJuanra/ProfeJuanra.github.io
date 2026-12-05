@@ -106,3 +106,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .marca{width:30px;height:30px;left:-15px;top:-15px;font-size:.8rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+.panel-foto{margin:10px 0 0}
+.panel-foto img{display:block;width:100%;height:auto;border-radius:8px}
+.panel-foto figcaption{font-size:.72rem;color:var(--suave);margin-top:4px}
+.panel-foto a{color:inherit}

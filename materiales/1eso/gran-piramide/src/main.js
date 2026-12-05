@@ -201,6 +201,16 @@
       const F = window.PIRAMIDE.FUENTES;
       datoCaja.append(el('p', { class: 'dato-fuentes solo', text: 'Fuentes: ' + p.fuentes.map(f => corta(F[f].cita)).join(' · ') }));
     }
+    // Foto real (galería de egipto/galeria-piramide.js, CC BY-NC-ND: sin modificar)
+    const fig = $('#panel-foto'); fig.textContent = '';
+    const G = window.GALERIA_PIRAMIDE, fo = p.foto && G && G.fotos.find(x => x.foto === p.foto);
+    fig.hidden = !fo;
+    if (fo) {
+      const ruta = '../../../' + G.carpeta + fo.foto;
+      fig.append(
+        el('a', { href: ruta + '.jpg', target: '_blank', rel: 'noopener', title: 'Ver la foto en grande' }, el('img', { src: ruta + '-mini.jpg', alt: fo.alt, width: '450', height: '338' })),
+        el('figcaption', {}, 'Así es hoy. ', el('a', { href: G.creditoUrl, target: '_blank', rel: 'noopener', text: G.credito.replace('Fotos', 'Foto') }), ', ', el('a', { href: G.licenciaUrl, target: '_blank', rel: 'noopener license', text: G.licencia })));
+    }
     panel.hidden = false;
     if (mover) $('#panel-titulo').focus({ preventScroll: true });
   }

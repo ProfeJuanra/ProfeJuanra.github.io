@@ -7,6 +7,7 @@
   · estado: "completa", "hoy" o "ambos" (en qué versión de la pirámide se ve)
   · nivel: "Medido", "Estimación", "Documentado" o "Hipótesis"
   · dato (opcional): id del dato de egipto/piramide-datos.js que se enseña debajo
+  · foto (opcional): foto real de egipto/galeria-piramide.js (sin extensión)
 */
 const A_P = 230.33 / 2;   // mitad del lado de la base de Keops
 window.PUNTOS = [
@@ -18,7 +19,7 @@ window.PUNTOS = [
     texto: 'Al terminarse, toda la pirámide estaba cubierta por bloques de caliza fina de Tura, cortados con el ángulo exacto de las caras y pulidos. Las caras eran lisas y brillaban al sol. Casi todo este revestimiento se arrancó siglos después para aprovechar la piedra.',
     facil: 'Por fuera tenía piedras blancas y lisas. Brillaba al sol. Después se llevaron casi todas esas piedras.' },
 
-  { n: 3, id: 'nucleo', titulo: 'El núcleo escalonado', pos: [62, 66, 18], modo: 'fuera', estado: 'hoy', nivel: 'Medido', dato: 'bloques',
+  { n: 3, id: 'nucleo', foto: 'keops-08', titulo: 'El núcleo escalonado', pos: [62, 66, 18], modo: 'fuera', estado: 'hoy', nivel: 'Medido', dato: 'bloques',
     texto: 'Sin el revestimiento se ve el núcleo: más de 200 hiladas de bloques de caliza local, por eso hoy parece una escalera gigante. La pirámide ha perdido además la punta: mide unos 8 m menos que al terminarse.',
     facil: 'Hoy se ven los bloques de dentro, como una escalera gigante. Ha perdido la punta.' },
 
@@ -73,7 +74,7 @@ window.PUNTOS = [
     texto: 'Desde la entrada, un pasillo estrecho baja en línea recta con una pendiente de unos 26°. Atraviesa la pirámide y se hunde en la roca hasta unos 30 m bajo la base.',
     facil: 'Es un pasillo estrecho que baja hasta debajo de la pirámide.' },
 
-  { n: 10, id: 'subterranea', titulo: 'Cámara subterránea', pos: [1, -26, 5.6], modo: 'dentro', estado: 'ambos', nivel: 'Medido',
+  { n: 10, id: 'subterranea', foto: 'keops-18', titulo: 'Cámara subterránea', pos: [1, -26, 5.6], modo: 'dentro', estado: 'ambos', nivel: 'Medido',
     texto: 'Sala excavada en la roca, a unos 30 m bajo la base. Está sin terminar: el suelo es irregular. Quizá el plan cambió durante la obra y se decidió poner la cámara funeraria más arriba.',
     facil: 'Es una sala excavada en la roca, debajo de la pirámide. No se terminó.' },
 
@@ -85,11 +86,11 @@ window.PUNTOS = [
     texto: 'Conducto estrecho y casi vertical que une el comienzo de la Gran Galería con el pasillo descendente, pasando por una pequeña gruta. Quizá sirvió para que los obreros que cerraron el pasillo ascendente pudieran salir. Su trazado en el modelo es aproximado.',
     facil: 'Es un conducto casi vertical que une la Gran Galería con el pasillo de abajo.' },
 
-  { n: 12, id: 'reina', titulo: 'Cámara de la Reina', pos: [4.4, 25, 0], modo: 'dentro', estado: 'ambos', nivel: 'Medido',
+  { n: 12, id: 'reina', foto: 'keops-16', titulo: 'Cámara de la Reina', pos: [4.4, 25, 0], modo: 'dentro', estado: 'ambos', nivel: 'Medido',
     texto: 'Sala de caliza con techo a dos aguas, justo en el eje de la pirámide. Su nombre es moderno y engaña: no era la tumba de una reina. Su función no se conoce con seguridad.',
     facil: 'Se llama Cámara de la Reina, pero no era de una reina. No sabemos para qué servía.' },
 
-  { n: 0, id: 'canales', titulo: 'Los «canales de ventilación»', pos: [3.1, 62, -20], modo: 'dentro', estado: 'ambos', nivel: 'Medido', fuentes: ['egiptoprofundo', 'egiptologia'],
+  { n: 0, id: 'canales', foto: 'keops-09', titulo: 'Los «canales de ventilación»', pos: [3.1, 62, -20], modo: 'dentro', estado: 'ambos', nivel: 'Medido', fuentes: ['egiptoprofundo', 'egiptologia'],
     texto: 'De las paredes norte y sur de la Cámara del Rey y de la Cámara de la Reina salen cuatro conductos muy estrechos (unos 20 cm de lado). Los de la Cámara del Rey llegan al exterior; los de la Reina se cortan dentro de la pirámide. Se les llama «de ventilación», pero su función no se conoce: quizá tenían un sentido religioso, hacia las estrellas. Aquí se dibujan más gruesos para que se vean.',
     facil: 'Son cuatro conductos muy estrechos que salen de las dos cámaras. No sabemos para qué servían.' },
 
@@ -97,7 +98,7 @@ window.PUNTOS = [
     texto: 'Gran pasillo en cuesta, mucho más alto que los demás, con techo de falsa bóveda. Pudo servir para guardar los bloques que cerraron el pasillo ascendente.',
     facil: 'Es un pasillo en cuesta muy alto que sube hacia la cámara del rey.' },
 
-  { n: 14, id: 'rey', titulo: 'Cámara del Rey', pos: [3.1, 50, 7.6], modo: 'dentro', estado: 'ambos', nivel: 'Medido', dato: 'camara-rey',
+  { n: 14, id: 'rey', foto: 'keops-11', titulo: 'Cámara del Rey', pos: [3.1, 50, 7.6], modo: 'dentro', estado: 'ambos', nivel: 'Medido', dato: 'camara-rey',
     texto: 'Cámara funeraria de granito rojo de Asuán. El sarcófago de granito apareció vacío, sin momia ni ajuar, y desplazado hacia el oeste: la tumba probablemente se saqueó ya en época de los faraones. Encima hay cinco cámaras bajas que reparten el peso. En ellas aparecieron marcas de los obreros con el nombre del rey.',
     facil: 'Es la sala del sarcófago del rey. Es de granito rojo. El sarcófago estaba vacío: lo saquearon hace miles de años.' },
 

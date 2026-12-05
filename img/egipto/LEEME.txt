@@ -1,3 +1,7 @@
 Fotos propias de la Gran Pirámide para el bloque «La pirámide hoy / Reconstrucción» de egipto.html.
 Cada foto en dos formatos con el mismo nombre (ancho máximo 1600 px): nombre.webp y nombre.jpg.
 Después se añade la pareja en egipto/fotos.js (lista FOTOS_PIRAMIDE).
+
+Carpeta adrada/: fotos de Juan Adrada (Egipto Profundo), licencia CC BY-NC-ND 4.0.
+Se usan SIN MODIFICAR (no recortar, retocar ni añadir logos) y siempre con el crédito.
+Solo se han hecho copias pequeñas (-mini) para las miniaturas. Lista y pies: egipto/galeria-piramide.js
