@@ -94,6 +94,11 @@ Cómo aplicarlo sin romper lo demás:
   guijarros y los árboles completos solo existen alrededor de quien pasea (`detalleCercano`,
   `ORG.cerca`). **No añadir llamadas a `R()`** antes de `buildTown`: cambiaría el pueblo entero;
   para detalles nuevos, usar otro generador (`mulberry(...)`, `hash`).
+- `materiales/1eso/poblado-valdecanas/` — las personas, los animales y los objetos son mallas propias
+  (`assets/modelos/*.bin`, guiones en `herramientas/modelos/`, ver `LEEME.md`), que lee `src/escena/modelos.js`
+  (`V.pieza`, `V.copias`, `V.persona`). El suelo es `V.materialSuelo`; la hierba y los árboles se reparten alrededor
+  de la cámara (`hierba.js`, `arboles.js`). La sombra de contacto (`imagen.js`) solo existe en calidad alta. Si el
+  equipo va lento, `main.js` baja la nitidez por pasos (`ctx.alivio`). La ubicación exacta del yacimiento no se da.
 - Los commits recientes se hicieron subiendo archivos desde la web de GitHub
   («Add files via upload»).
 - Claude Code sube los cambios **directamente a `main`**, sin ramas de trabajo ni

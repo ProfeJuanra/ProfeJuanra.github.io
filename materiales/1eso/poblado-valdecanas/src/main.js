@@ -1,5 +1,5 @@
 // Arranque: renderizador, cámara, construcción de la escena y bucle de dibujo.
-(function (V) {
+(async function (V) {
   'use strict';
 
   function hayWebGL() {
@@ -17,24 +17,27 @@
   if (qCal === 'baja' || qCal === 'alta') calidad = qCal;   // ?calidad=baja fuerza el modo ligero
 
   const contenedor = document.getElementById('escena');
-  const renderer = new THREE.WebGLRenderer({ antialias: calidad !== 'baja', logarithmicDepthBuffer: true });
+  const modelos = V.pedirModelos();   // personas, animales y objetos: se van descargando mientras se construye el terreno
+  const renderer = new THREE.WebGLRenderer({ antialias: calidad !== 'baja', logarithmicDepthBuffer: calidad !== 'baja' });   // en básica, profundidad normal: el equipo descarta antes lo tapado
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, calidad === 'baja' ? 1.25 : 1.5));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;   // luz más natural, sin colores quemados
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = calidad !== 'baja';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled = true;
   contenedor.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 9000);
+  const camera = new THREE.PerspectiveCamera(50, 1, calidad === 'baja' ? 0.15 : 0.1, 9000);
   camera.position.set(42, 34, 58);
 
-  const ctx = V.ctx = { scene, renderer, camera, calidad, movil, horaInicial: 10.5 };
+  const ctx = V.ctx = { scene, renderer, camera, calidad, movil, horaInicial: 9 };
 
   let pendiente = true;
   ctx.pedirRender = function () { pendiente = true; };
+  ctx.antesDeDibujar = [];   // reparten el detalle alrededor de la cámara antes de cada dibujo
+  ctx.prepararVista = function () { ctx.antesDeDibujar.forEach(f => f()); };
   ctx.animadores = [];   // funciones (dt) que necesitan dibujo continuo
 
   function ajustar() {
@@ -48,8 +51,13 @@
 
   // Construcción por fases
   V.plano = window.VALDE.plano;
-  const fases = ['construirTerreno', 'construirVegetacion', 'construirLuz', 'construirEstructuras', 'construirCabanas', 'construirVida', 'construirDolmen', 'construirInterfaz', 'construirEvidencia', 'construirComparacion'];
-  for (const f of fases) if (typeof V[f] === 'function') V[f](ctx);
+  const fases = ['construirTerreno', 'construirVegetacion', 'construirLuz', 'construirEstructuras', 'construirCabanas', 'construirVida', 'construirDolmen', 'construirBosque', 'construirHierba', 'construirImagen', 'construirInterfaz', 'construirEvidencia', 'construirComparacion'];
+  V.anisotropia = Math.min(calidad === 'baja' ? 1 : 4, renderer.capabilities.getMaxAnisotropy());
+  V.alCargarTextura = ctx.pedirRender;
+  for (const f of fases) {
+    if (f === 'construirEstructuras') await modelos;
+    if (typeof V[f] === 'function') V[f](ctx);
+  }
 
   // Controles orbitales por defecto (la interfaz puede sustituirlos)
   if (!ctx.controles) {
@@ -88,17 +96,36 @@
 
   ajustar();
   const reloj = new THREE.Clock();
+  // Si el equipo va justo, se aligera la imagen por pasos (nitidez, sombra de contacto) en vez de ir a tirones
+  const NITIDEZ = calidad === 'baja' ? [1.25, 1, 0.8] : [1.5, 1, 1, 0.75], LENTO = 0.05;   // menos de 20 imágenes por segundo
+  let suma = 0, cuenta = 0, seguidos = 0, turno = 0;
+  ctx.alivio = 0;
+  function vigilar(dt, dibujado) {
+    if (!dibujado || document.hidden) { seguidos = suma = cuenta = 0; return; }
+    if (++seguidos < 6) return;   // los primeros fotogramas compilan y cargan: no cuentan
+    suma += dt; if (++cuenta < 24 && !(suma > 3 && cuenta > 3)) return;
+    const lento = suma / cuenta > LENTO; suma = cuenta = 0;
+    if (!lento || ctx.alivio >= NITIDEZ.length - 1) return;
+    ctx.alivio++; seguidos = 0;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, NITIDEZ[ctx.alivio]));
+    ajustar();
+  }
   function bucle() {
     requestAnimationFrame(bucle);
-    const dt = Math.min(reloj.getDelta(), 0.1);
+    const real = reloj.getDelta(), dt = Math.min(real, 0.1);
     let mover = false;
     if (ctx.orbita && ctx.orbita.enabled) mover = ctx.orbita.update() || mover;
     for (const a of ctx.animadores) mover = a(dt) || mover;
     if (pendiente || mover) {
-      if (ctx.renderizar) ctx.renderizar(); else renderer.render(scene, camera);
+      // las sombras de lo que se mueve despacio (gente, fuego) se rehacen uno de cada tres fotogramas
+      renderer.shadowMap.autoUpdate = pendiente || turno++ % 3 === 0;
       pendiente = false;
+      ctx.prepararVista();
+      if (ctx.renderizar) ctx.renderizar(); else renderer.render(scene, camera);
+      renderer.shadowMap.autoUpdate = true;
       ctx.trasRender && ctx.trasRender();
-    }
+      vigilar(real, true);
+    } else vigilar(real, false);
   }
   bucle();
   const carga = document.getElementById('cargando');

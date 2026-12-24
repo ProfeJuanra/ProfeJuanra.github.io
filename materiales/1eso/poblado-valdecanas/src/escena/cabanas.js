@@ -57,9 +57,10 @@
     const extra = alta ? { roughness: 0.95, metalness: 0 } : {};
     matPared = new M(Object.assign({ map: texPared, side: THREE.DoubleSide }, extra));
     matTecho = new M(Object.assign({ map: texPaja, side: THREE.DoubleSide }, extra));
-    matMadera = new M(Object.assign({ color: 0x8a7058, flatShading: true }, extra));
+    matMadera = new M(Object.assign({ color: 0xffffff }, extra));
     matTecho.color.set(0xf3e2bd);              // carrizo algo más cálido que la foto original
-    matPared.color.setScalar(1.2);             // las paredes quedan a la sombra del alero: se aclaran un poco
+    matPared.color.setRGB(1.75, 1.72, 1.66);             // las paredes quedan a la sombra del alero: se aclaran un poco
+    matMadera.color.setRGB(1.9, 1.75, 1.6);     // madera descortezada y seca
     // Barro de las paredes: 1 baldosa cada 2 m; carrizo: 1 baldosa por faldón; corteza en los postes
     V.ponerFoto(ctx, matPared, 'map', 'barro.jpg', [1, 1]);
     V.ponerFoto(ctx, matTecho, 'map', 'paja.jpg', [1, 1]);
@@ -175,7 +176,8 @@
 
     ctx.scene.add(grupo);
     const puerta = contorno(c, Math.PI / 2, 1.2);
-    ctx.cabanas = (ctx.cabanas || []).concat({ id: c.id, c, hSuelo, hBase, puerta, grupo });
+    ctx.cabanas = (ctx.cabanas || []).concat({ id: c.id, c, hSuelo, hBase, hAlero, puerta, grupo });
+    if (ctx.calidad === 'baja') grupo.add(V.pajaCubierta(ctx, { c }, { y: hCab + 0.17, largo: Lr, cae: 1.05 }, { vuelo: 0.42, y: hAlero - 0.14 }));
   }
 
   /*
@@ -215,7 +217,10 @@
         // Ocultar la cabaña de código y poner el modelo en su lugar (misma capa para la comparación 2008)
         cb.grupo.children.forEach(o => { o.visible = false; });
         cb.grupo.add(modelo);
-        modelo.traverse(o => { o.layers.mask = cb.grupo.layers.mask; });
+        modelo.updateMatrixWorld(true);
+        const caja = new THREE.Box3(); modelo.traverse(o => { if (o.isMesh && o.material === mats.techo) { o.geometry.computeBoundingBox(); caja.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+        cb.grupo.add(V.pajaCubierta(ctx, cb, { y: caja.max.y, largo: 0.56 * c.largo, cae: 1.05 }, { vuelo: 0.44, y: cb.hAlero - 0.12 }));
+        cb.grupo.traverse(o => { o.layers.mask = cb.grupo.layers.mask; });
       }
       if (ctx.recopilarEvidencia) ctx.recopilarEvidencia();
       ctx.pedirRender();

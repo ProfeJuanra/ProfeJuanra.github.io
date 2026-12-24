@@ -33,14 +33,15 @@
       const x = pa.getX(i) + (S.x0 + S.x1) / 2, y = -(pa.getZ(i)) + (S.y0 + S.y1) / 2;
       pa.setXYZ(i, x, alturaExcavada(x, y), -y);
       const r = V.distPolilinea(x, y, V.plano.zanja.eje);
-      c.setRGB(0.80, 0.68, 0.52).multiplyScalar(0.92 + 0.08 * V.fbm(x / 2, y / 2));
+      c.setRGB(0.72, 0.60, 0.44).multiplyScalar(0.92 + 0.08 * V.fbm(x / 2, y / 2));
       if (r.d < V.plano.zanja.ancho / 2) c.multiplyScalar(0.82);
       c.convertSRGBToLinear();
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.computeVertexNormals();
-    const suelo = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
+    g.setAttribute('hierba', new THREE.BufferAttribute(new Float32Array(pa.count), 1));
+    const suelo = new THREE.Mesh(g, V.materialSuelo(ctx));
     suelo.receiveShadow = true;
     grupo.add(V.marcar(suelo, N.DOC, 'Superficie excavada en 2008'));
 
@@ -105,6 +106,11 @@
     let activa = false, corte = 0.5;
     const tam = new THREE.Vector2();
     ctx.renderizar = function () {
+      if (ctx.componer) {           // calidad alta: con sombra de contacto
+        const dosmil8 = () => { camera.layers.set(0); camera.layers.enable(1); }, antes = () => { camera.layers.set(0); camera.layers.enable(2); };
+        ctx.componer(activa ? [[0, corte, dosmil8], [corte, 1, antes]] : [[0, 1, antes]]);
+        return;
+      }
       if (!activa) { renderer.render(scene, camera); return; }
       renderer.getSize(tam);
       const xc = Math.round(tam.x * corte);

@@ -166,7 +166,7 @@ window.VALDE = window.VALDE || {};
     return obj;
   };
 
-  // Materiales sencillos (Lambert: barato y suficiente para un estilo low-poly)
+  // Materiales sencillos (Lambert: barato y suficiente para lo pequeño y lo lejano)
   const cache = {};
   V.mat = function (color, opts) {
     const k = color + JSON.stringify(opts || {});

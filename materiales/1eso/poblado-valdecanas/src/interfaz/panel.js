@@ -130,7 +130,7 @@
       ctx.fijarHora(v);
     }
     rH.addEventListener('input', () => hora(+rH.value));
-    rH.value = ctx.horaActual || 10.5; hora(+rH.value);
+    rH.value = ctx.horaActual || 9; hora(+rH.value);
 
     // ---- Botones ----
     const bP = $('b-pasear');

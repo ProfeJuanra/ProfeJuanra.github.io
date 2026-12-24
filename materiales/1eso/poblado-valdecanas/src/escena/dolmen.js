@@ -78,7 +78,8 @@
     const matGranito = new THREE.MeshLambertMaterial({ map: texGranito });
 
     // --- Explanada donde se asienta el túmulo (el relieve del IGN tiene celdas de 25 m) ---
-    const explanada = new THREE.Mesh(new THREE.CircleGeometry(20, 32), new THREE.MeshLambertMaterial({ color: 0x9a9060 }));
+    const explanada = new THREE.Mesh(new THREE.CircleGeometry(20, 32), V.materialSuelo(ctx));
+    { const n = explanada.geometry.attributes.position.count, c = new THREE.Color(0xa58f62), cc = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(cc, i * 3); explanada.geometry.setAttribute('color', new THREE.BufferAttribute(cc, 3)); explanada.geometry.setAttribute('hierba', new THREE.BufferAttribute(new Float32Array(n).fill(0.62), 1)); }
     explanada.rotation.x = -Math.PI / 2; explanada.position.y = -0.05; explanada.receiveShadow = true;
     grupo.add(V.marcar(explanada, N.HIP, 'Entorno inmediato del dolmen'));
     const suelo = explanada, agua = null;
@@ -156,16 +157,16 @@
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      const uv = []; for (let i = 0; i < pos.length; i += 3) uv.push(Math.hypot(pos[i], pos[i + 2]) / 1.6, pos[i + 1] / 1.6);
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       g.computeVertexNormals();
-      const cara = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x7a6548, side: THREE.DoubleSide }));
+      const cara = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: V.textura('assets/texturas/tierra.webp', { color: true, medio: 'rgb(127,105,76)' }), color: 0xe0c8a8, side: THREE.DoubleSide }));
       cara.position.y = -0.15;
       grupo.add(V.marcar(cara, N.HIP, 'Corte didáctico del túmulo'));
     });
     grupo.traverse(o => { if (o.isMesh && o !== suelo && o !== agua) { o.castShadow = true; o.receiveShadow = true; } });
 
     // --- Encinas y ribera alrededor ---
-    const gC = new THREE.IcosahedronGeometry(1, 1), gTr = new THREE.CylinderGeometry(0.22, 0.3, 2, 6);
-    gTr.translate(0, 1, 0);
     const pts = [];
     for (let i = 0; i < 160 && pts.length < 70; i++) {
       const lx = (r() - 0.5) * 280, ly = (r() - 0.5) * 280;
@@ -174,15 +175,8 @@
       if (rr < 50 || dr < 12) continue;          // claro alrededor del túmulo
       pts.push([lx, ly, 0.8 + r() * 0.5, dr < 60]);
     }
-    const imC = new THREE.InstancedMesh(gC, V.mat(0xffffff), pts.length), imT = new THREE.InstancedMesh(gTr, V.mat(0x6a5642), pts.length);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
-    pts.forEach(([lx, ly, k, rib], i) => {
-      const hy = alturaLocal(lx, ly) - h0;
-      m4.compose(p.set(lx, hy, -ly), q, s.setScalar(k)); imT.setMatrixAt(i, m4);
-      m4.compose(p.set(lx, hy + 2 * k + 1.6 * k, -ly), q, rib ? s.set(2.2 * k, 3.6 * k, 2.2 * k) : s.set(3.2 * k, 2.3 * k, 3.2 * k)); imC.setMatrixAt(i, m4);
-      imC.setColorAt(i, col.set(rib ? 0x7f9a4c : 0x66773f));
-    });
-    [imC, imT].forEach(m => { m.castShadow = true; grupo.add(V.marcar(m, N.DED, 'Encinar y ribera junto al dolmen')); });
+    const lista = rib => pts.filter(t => t[3] === rib).map(([lx, ly, k]) => ({ x: D.x + lx, y: D.y + ly, s: k }));
+    V.plantar(ctx, 'encina', lista(false)); V.plantar(ctx, 'ribera', lista(true));
     ctx.dolmen = grupo;
   };
 })(window.VALDE);
