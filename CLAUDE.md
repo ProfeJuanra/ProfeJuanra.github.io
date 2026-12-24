@@ -88,9 +88,12 @@ Cómo aplicarlo sin romper lo demás:
 - Las texturas fotográficas libres (CC0) ya usadas pueden mantenerse junto a las de canvas.
 
 ## Notas
-- `materiales/navalmoral-1850/index.html` — paseo 3D «Navalmoral de la Mata hacia
-  1850», un solo archivo HTML (three.js 0.160 desde jsDelivr). Antes era un artifact
-  de claude.ai; ahora vive en la web y no depende de ninguna cuenta.
+- `materiales/navalmoral-1850/` — paseo 3D «Navalmoral de la Mata hacia 1850»: `index.html`
+  (todo el código; three.js 0.160 desde jsDelivr), `texturas/` (Poly Haven, CC0; `-r` relieve y
+  rugosidad, `-p` versión pequeña para calidad básica) y `CREDITOS.md`. Las tejas, la hierba, los
+  guijarros y los árboles completos solo existen alrededor de quien pasea (`detalleCercano`,
+  `ORG.cerca`). **No añadir llamadas a `R()`** antes de `buildTown`: cambiaría el pueblo entero;
+  para detalles nuevos, usar otro generador (`mulberry(...)`, `hash`).
 - Los commits recientes se hicieron subiendo archivos desde la web de GitHub
   («Add files via upload»).
 - Claude Code sube los cambios **directamente a `main`**, sin ramas de trabajo ni
