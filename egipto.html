@@ -38,20 +38,22 @@ document.write('<link rel="stylesheet" href="estilo.css?v=' + v0 + '"><link rel=
   <section class="seccion" aria-labelledby="t-mapa">
     <div class="etiqueta">Situar en el espacio</div>
     <h2 id="t-mapa">Mapa del antiguo Egipto</h2>
-    <p class="nota-mapa">Egipto era una franja verde en medio del desierto. Pulsa los símbolos para leer sus fichas. Las zonas de Menfis y Tebas tienen muchos lugares juntos: amplíalas para verlos.</p>
+    <p class="nota-mapa">Egipto era una franja verde en medio del desierto. Pulsa los símbolos para leer sus fichas. Las zonas de Menfis y Tebas tienen muchos lugares juntos: amplíalas para verlos. En el delta puedes buscar los brazos del Nilo que ya no existen.</p>
 
     <div class="mapa-rejilla">
       <div class="mapa-columna">
         <div class="mapa-vistas" role="group" aria-label="Vista del mapa">
           <button type="button" data-vista="todo" aria-pressed="true">Todo Egipto</button>
+          <button type="button" data-vista="delta" aria-pressed="false">El delta</button>
           <button type="button" data-vista="menfis" aria-pressed="false">Zona de Menfis</button>
           <button type="button" data-vista="tebas" aria-pressed="false">Zona de Tebas</button>
         </div>
         <p id="mapa-estado" class="vh" aria-live="polite"></p>
         <div id="mapa-egipto" class="mapa-caja"></div>
         <ul id="leyenda-mapa" class="leyenda" aria-label="Leyenda de símbolos"></ul>
-        <p class="leyenda-geo"><span class="m-valle" aria-hidden="true"></span> Tierras fértiles del Nilo <span class="m-catarata" aria-hidden="true">≋</span> Catarata (rocas que cortan el río) <span class="m-frontera" aria-hidden="true"></span> Frontera entre el Alto y el Bajo Egipto <span class="m-montes" aria-hidden="true">⌃⌃</span> Montes</p>
-        <p class="nota-pequena">Mapa esquemático. El Nilo corre de sur a norte: por eso el Alto Egipto está abajo, en el sur, y el Bajo Egipto arriba, en el delta. Hoy el delta tiene dos brazos principales; en la Antigüedad tenía más (Heródoto cita siete). Los montes y los oasis están dibujados de forma aproximada. Mapa de elaboración propia.</p>
+        <p class="leyenda-geo"><span class="m-valle" aria-hidden="true"></span> Tierras fértiles del Nilo <span class="m-catarata" aria-hidden="true">≋</span> Catarata (rocas que cortan el río) <span class="m-frontera" aria-hidden="true"></span> Frontera entre el Alto y el Bajo Egipto <span class="m-antiguo" aria-hidden="true"></span> Brazo del Nilo que ya no existe</p>
+        <p class="nota-pequena">El Nilo corre de sur a norte: por eso el Alto Egipto está abajo, en el sur, y el Bajo Egipto arriba, en el delta. <b>Qué es real y qué es aproximado:</b> el relieve, la costa y el río son los actuales; el lago Nasser se ha quitado porque es un embalse del siglo XX. En la Antigüedad el Nilo pasaba más cerca de Menfis y de Giza, y el delta tenía más brazos que los dos de hoy (Heródoto cita siete bocas). Se dibujan tres de los desaparecidos con un trazado aproximado. Las tierras fértiles se han calculado por su altura sobre el río; las de los oasis y El Fayum son aproximadas.</p>
+        <p class="nota-pequena">Mapa de elaboración propia. Elevaciones: SRTM y GMTED2010 (USGS) y ETOPO1 (NOAA), a través de Terrain Tiles. Costa y ríos: Natural Earth (dominio público).</p>
       </div>
       <aside id="ficha-enclave" class="ficha-enclave" aria-live="polite" aria-label="Ficha del enclave"></aside>
     </div>

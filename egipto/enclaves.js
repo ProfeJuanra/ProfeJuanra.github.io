@@ -45,7 +45,7 @@ window.ENCLAVES = [
     texto: 'Ciudad sagrada del dios sol Ra, uno de los grandes centros religiosos de Egipto. Sus sacerdotes eran famosos por su sabiduría. Hoy está bajo El Cairo, pero aún se alza el obelisco que levantó el rey Senusret I hace unos 4000 años.',
     facil: 'Era la ciudad del dios del Sol, Ra. Hoy está debajo de El Cairo. Todavía queda un obelisco.' },
 
-  { id: 'tura', nombre: 'Canteras de Tura', tipo: 'cantera', lat: 29.93, lon: 31.28, zona: 'menfis', etiqueta: 'd',
+  { id: 'tura', nombre: 'Canteras de Tura', tipo: 'cantera', lat: 29.93, lon: 31.28, zona: 'menfis', etiqueta: 'ab',
     periodo: 'Desde el Imperio Antiguo',
     texto: 'Canteras de caliza muy blanca y fina, en la orilla oriental del Nilo. De aquí salió el revestimiento que hacía brillar la Gran Pirámide. El diario de Merer cuenta cómo un equipo de trabajadores llevaba estos bloques en barco hasta Giza.',
     facil: 'De aquí sacaban la piedra blanca que cubría la Gran Pirámide. La llevaban en barco por el Nilo.' },

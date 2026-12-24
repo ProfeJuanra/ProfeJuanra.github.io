@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Gran Pirámide de Keops en 3D</title>
-<meta name="description" content="Reconstrucción 3D de la Gran Pirámide de Keops (Giza) tal como era al terminarse y como está hoy, con su interior y datos científicos contrastados. 1.º ESO.">
+<meta name="description" content="Reconstrucción 3D de la Gran Pirámide de Keops (Giza) en obras, recién terminada y como está hoy, con su interior, su puerto y datos científicos contrastados. 1.º ESO.">
 <link rel="icon" href="../../../img/favicon.png">
 <noscript><link rel="stylesheet" href="src/estilo.css"></noscript>
 </head>
@@ -24,11 +24,13 @@
 
 <nav id="barra" class="tarjeta" aria-label="Herramientas de la reconstrucción">
   <div class="grupo" role="group" aria-label="Época">
+    <button type="button" id="b-obras" aria-pressed="false">En obras</button>
     <button type="button" id="b-completa" aria-pressed="true">Recién terminada</button>
     <button type="button" id="b-hoy" aria-pressed="false">Hoy</button>
   </div>
   <button type="button" id="b-dentro" aria-pressed="false"><span aria-hidden="true">◧ </span>Ver por dentro</button>
   <button type="button" id="b-escala"><span aria-hidden="true">🧍 </span>Escala humana</button>
+  <button type="button" id="b-puerto"><span aria-hidden="true">⛵ </span>El puerto</button>
   <div class="grupo" role="group" aria-label="Mover la vista">
     <button type="button" id="b-izq" title="Girar a la izquierda" aria-label="Girar a la izquierda">↺</button>
     <button type="button" id="b-der" title="Girar a la derecha" aria-label="Girar a la derecha">↻</button>
@@ -36,8 +38,8 @@
     <button type="button" id="b-menos" title="Alejar" aria-label="Alejar">－</button>
     <button type="button" id="b-reset" title="Restablecer la vista" aria-label="Restablecer la vista">⟲</button>
   </div>
-  <label class="hora" title="Hora del día el 21 de marzo"><span aria-hidden="true">☀</span>
-    <span class="vh">Hora del día (21 de marzo)</span>
+  <label class="hora" title="Hora del día en el equinoccio de septiembre"><span aria-hidden="true">☀</span>
+    <span class="vh">Hora del día (equinoccio de septiembre)</span>
     <input type="range" id="r-hora" min="6.75" max="17.25" step="0.25" value="10">
     <output id="o-hora" for="r-hora">10:00</output>
   </label>
@@ -49,7 +51,8 @@
   <button type="button" id="b-lista" class="b-lista" aria-expanded="false" aria-controls="lista-puntos">Puntos de información</button>
   <h2 id="t-puntos">Puntos de información</h2>
   <ol id="lista-puntos"></ol>
-  <p id="nota-interior" class="nota-interior" hidden>Esquema del interior: posiciones aproximadas. Los pasillos se han dibujado unas 2,5 veces más anchos de lo real para que se vean. La zona naranja del Gran Vacío solo indica dónde se detectó: su forma es desconocida.</p>
+  <p id="nota-interior" class="nota-interior" hidden>La pirámide está cortada justo por los pasillos y las salas tienen su tamaño real: por eso se ven tan pequeñas. Acércate para entrar en ellas. El borde de color ayuda a encontrarlas. La trama naranja del Gran Vacío solo indica dónde se detectó: su forma es desconocida.</p>
+  <p id="nota-obras" class="nota-interior" hidden>Esta vista es una hipótesis. Está comprobado que la piedra se sacó de canteras cercanas y que se usaron rampas, trineos y barcos. No sabemos cómo era la rampa sobre la propia pirámide ni cuánta gente trabajaba a la vez.</p>
 </nav>
 
 <aside id="panel" class="tarjeta" aria-labelledby="panel-titulo" hidden>
@@ -70,17 +73,17 @@
     <li><b>Acercar y alejar:</b> rueda del ratón, pellizco con dos dedos, flechas ↑ ↓ o los botones ＋ －.</li>
     <li><b>Desplazar:</b> botón derecho del ratón o arrastre con dos dedos.</li>
     <li><b>Números:</b> pulsa un número del modelo o de la lista para leer su ficha.</li>
-    <li><b>Hoy / Recién terminada:</b> compara la pirámide de hace 4500 años con la de ahora.</li>
-    <li><b>Hora:</b> mueve el sol de la mañana a la tarde (21 de marzo) y mira cómo cambian la luz y las sombras.</li>
+    <li><b>En obras / Recién terminada / Hoy:</b> compara cómo pudo construirse, cómo era hace 4500 años y cómo está ahora.</li>
+    <li><b>Hora:</b> mueve el sol de la mañana a la tarde y mira cómo cambian la luz y las sombras. Es un día de finales de septiembre, con el Nilo crecido.</li>
   </ul>
-  <p>Esta reconstrucción se basa en mediciones publicadas (Petrie, Cole, Lehner) y en los hallazgos de ScanPyramids. El piramidión y la posición exacta de algunos elementos interiores son hipótesis. <a href="texto.html">Leer todo sin 3D</a>.</p>
+  <p>Esta reconstrucción se basa en mediciones publicadas (Petrie, Cole, Lehner), en los hallazgos de ScanPyramids y en el modelo del puerto de Giza de Mark Lehner (2020). Son hipótesis el piramidión, la vista «En obras», el puerto, los muros y techos de los templos, la vegetación y las personas. <a href="texto.html">Leer todo sin 3D</a>.</p>
 </section>
 
 <script>
 (function () {
   var v = Date.now();
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'src/estilo.css?v=' + v; document.head.appendChild(css);
-  ['src/vendor/three.min.js', 'src/vendor/OrbitControls.js', '../../../egipto/piramide-datos.js', '../../../egipto/galeria-piramide.js', 'src/puntos.js', 'src/escena.js', 'src/main.js'].forEach(function (s) {
+  ['src/vendor/three.min.js', 'src/vendor/OrbitControls.js', '../../../egipto/piramide-datos.js', '../../../egipto/galeria-piramide.js', 'src/puntos.js', 'src/escena/comun.js', 'src/escena/modelos.js', 'src/escena/luz.js', 'src/escena/terreno.js', 'src/escena/piramide.js', 'src/escena/conjunto.js', 'src/escena/interior.js', 'src/escena/vida.js', 'src/escena/imagen.js', 'src/escena.js', 'src/main.js'].forEach(function (s) {
     document.write('<script src="' + s + (s.indexOf('vendor') < 0 ? '?v=' + v : '') + '"><\/script>');
   });
 })();

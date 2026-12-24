@@ -9,7 +9,7 @@
   · pie: pie de foto
   Mientras la lista esté vacía, el bloque no se muestra.
   Las vistas de la reconstrucción se calcularon haciendo coincidir las esquinas y
-  la cima de la pirámide del modelo con las de la foto.
+  la cima de la pirámide del modelo con las de la foto (ver herramientas/LEEME.md de la reconstrucción).
 
   Ejemplo:
   { hoy: 'img/egipto/piramide-norte-hoy', reconstruccion: 'img/egipto/piramide-norte-reco',
@@ -20,11 +20,11 @@
 window.FOTOS_PIRAMIDE = [
   { hoy: 'img/egipto/piramide-esquina-hoy', reconstruccion: 'img/egipto/piramide-esquina-reco',
     alt: 'Esquina de la Gran Pirámide vista desde cerca, al nivel del suelo: hiladas de bloques de color ocre que forman escalones, la cúspide plana y, delante, una furgoneta, turistas y camellos.',
-    altReco: 'La misma vista en la reconstrucción: dos caras lisas de caliza blanca que terminan en punta.',
+    altReco: 'La misma vista en la reconstrucción: dos caras lisas de caliza clara que terminan en punta, rodeadas por un muro.',
     pie: 'La esquina de la pirámide desde el suelo. Desliza para ver cómo era recién terminada: caras lisas y la punta completa, unos 8 m más alta. Foto: Juan Ramón Marcos.' },
   { hoy: 'img/egipto/piramide-lejos-hoy', reconstruccion: 'img/egipto/piramide-lejos-reco',
     alt: 'La Gran Pirámide vista desde más lejos, con una cara en sombra y otra al sol; a la derecha, al fondo, restos de pirámides pequeñas y autobuses de turistas.',
-    altReco: 'La misma vista en la reconstrucción: la pirámide blanca y lisa sobre la arena.',
+    altReco: 'La misma vista en la reconstrucción: la pirámide clara y lisa, con su muro, y a la derecha las tres pirámides pequeñas de las reinas.',
     pie: 'Desde más lejos se aprecia su tamaño: los autobuses del pie parecen de juguete. Foto: Juan Ramón Marcos.' },
   { hoy: 'img/egipto/piramides-giza',
     alt: 'Panorámica de la meseta de Giza: a la izquierda, al fondo, la Gran Pirámide; en el centro, la de Kefrén, con su punta más clara; a la derecha, la de Micerino y pirámides pequeñas.',

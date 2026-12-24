@@ -49,7 +49,7 @@ const RECONSTRUCCIONES = [
     enlace: "materiales/1eso/dolmen-moina-ii/index.html" },
   { titulo: "La Gran Pirámide de Keops",
     lugar: "Giza (Egipto)", epoca: "Imperio Antiguo · IV dinastía · hacia 2560 a. C.",
-    descripcion: "Compárala recién terminada y como está hoy, entra en su interior y descubre quién la construyó.",
+    descripcion: "Mírala en obras, recién terminada y como está hoy, asómate a su puerto, entra en su interior y descubre quién la construyó.",
     curso: "1º ESO · Mesopotamia y Egipto", vista: "img/materiales/gran-piramide.jpg",
     enlace: "materiales/1eso/gran-piramide/index.html" },
   { titulo: "Navalmoral de la Mata hacia 1850",

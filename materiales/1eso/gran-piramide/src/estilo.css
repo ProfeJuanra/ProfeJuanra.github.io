@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .marca[hidden]{display:none}
 
 /* Panel de la ficha */
-#panel{left:12px;top:150px;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 250px);overflow:auto;padding:14px 18px 16px;z-index:30}
+#panel{left:12px;top:150px;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 325px);overflow:auto;padding:14px 18px 16px;z-index:30}
 #panel h2{font-size:1.15rem;margin:0 30px 6px 0;line-height:1.25}
 #panel h2:focus{outline:none}
 #panel .num{margin:0;font-size:.75rem;font-weight:700;color:var(--rosa-osc)}

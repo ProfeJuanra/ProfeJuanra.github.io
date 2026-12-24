@@ -36,12 +36,13 @@ claros y cercanos, con rigor histórico.
   (copia local en `src/vendor/`): `poblado-valdecanas` y `dolmen-moina-ii`. Cada una
   tiene `index.html`, `texto.html`, `src/` (datos, escena, interfaz) y `assets/`.
 - `materiales/navalmoral-1850/` — paseo 3D por Navalmoral hacia 1850 (ver abajo).
-- `egipto.html` + `egipto/` — 1.º ESO: mapa SVG del antiguo Egipto (enclaves en `enclaves.js`,
-  geografía en `mapa-geo.js`), ficha de datos de la Gran Pirámide (`piramide-datos.js`, con nivel
+- `egipto.html` + `egipto/` — 1.º ESO: mapa del antiguo Egipto (enclaves en `enclaves.js`, geografía y zonas en
+  `mapa-geo.js`, dibujo en `mapa.js`) sobre bases de relieve real `img/egipto/mapa/*.webp` (guiones en
+  `egipto/mapa-herramientas/`), ficha de datos de la Gran Pirámide (`piramide-datos.js`, con nivel
   Medido/Estimación/Documentado y fuentes), «Reto del escriba» y lectura fácil. Sin GoatCounter.
 - `mesopotamia.html` — 1.º ESO: pirámide social de Mesopotamia (ilustración IA con logo en `img/mesopotamia/`).
 - `materiales/1eso/gran-piramide/` — reconstrucción 3D de la Gran Pirámide (three.js r147 local),
-  usa los datos de `egipto/piramide-datos.js`. Fotos propias para comparar en `img/egipto/`.
+  usa los datos de `egipto/piramide-datos.js` (ver Notas). Fotos propias para comparar en `img/egipto/`.
   Galería «Por dentro y por fuera» (`egipto/galeria-piramide.js`, `egipto/galeria.js`) con fotos
   de Juan Adrada / Egipto Profundo en `img/egipto/adrada/` (CC BY-NC-ND 4.0: sin modificar, con crédito);
   algunas salen también en los paneles del 3D (campo `foto` de `puntos.js`).
@@ -104,6 +105,11 @@ Cómo aplicarlo sin romper lo demás:
   Lo que está dentro del dolmen usa la variante `'tipo*'` o esos materiales: recibe la penumbra y se corta en «Ver por dentro»;
   lo de fuera lleva `sinCorte`. Las personas de cada momento están en `vida.js` (siempre hipótesis; en «Hoy» no hay nadie).
   Al cambiar algo, sube `VERSION` en `index.html`. La ubicación exacta tampoco se da.
+- `materiales/1eso/gran-piramide/` — mismo sistema que Valdecañas y el dolmen, espacio de nombres `window.KEOPS` (`V`).
+  Origen en el centro de la base (x al este, z al sur, y sobre la base). Tres momentos: «En obras», «Recién terminada» y
+  «Hoy»; relieve real en `assets/relieve.bin`. En `imagen.js` el ajuste de tono se hace **una sola vez**, al final.
+  Los puntos de `src/puntos.js` llevan nivel, fuentes y `estado`. Las imágenes `img/egipto/piramide-*-reco` se sacan del
+  modelo con la cámara que se indica en `herramientas/LEEME.md`: si cambia el aspecto, hay que volver a sacarlas.
 - Los commits recientes se hicieron subiendo archivos desde la web de GitHub
   («Add files via upload»).
 - Claude Code sube los cambios **directamente a `main`**, sin ramas de trabajo ni
