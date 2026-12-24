@@ -29,6 +29,9 @@
         float z = zv(vUv), s = 0.0, w = 0.0;
         if (conAo > 0.5 && z < 160.0) { for (int j = -1; j <= 2; j++) for (int i = -1; i <= 2; i++) { vec2 u = vUv + (vec2(i, j) - 0.5) * px; float k = 1.0 / (0.02 + abs(zv(u) - z) / (z * 0.02 + 0.02)); s += texture2D(tA, u).r * k; w += k; }
           float a = s / w; c.rgb *= vec3(a) * mix(vec3(1.05, 1.0, 0.93), vec3(1.0), a); }
+        // Un punto de contraste y de color en sombras y medios tonos; los claros (cielo, sol) no se tocan
+        float lu = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)), so = 1.0 - smoothstep(0.15, 0.50, lu);
+        vec3 cc = max(mix(vec3(lu), c.rgb, 1.14), 0.0) * pow(max(lu, 1e-4) / 0.10, 0.18) * 1.02; c.rgb = mix(c.rgb, cc, so);
         gl_FragColor = vec4(c.rgb, 1.0);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
@@ -45,6 +48,7 @@
     // Dibuja la escena en memoria (una o dos veces, según la comparación con 2008) y compone el resultado
     ctx.componer = function (partes) {
       medidas();
+      const tono = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;   // el tono se ajusta una sola vez, al final
       for (const [x0, x1, prepara] of partes) {
         prepara(); rt.scissorTest = partes.length > 1; rt.scissor.set(Math.round(x0 * tam.x), 0, Math.round((x1 - x0) * tam.x), tam.y);
         renderer.setRenderTarget(rt); renderer.render(scene, camera);
@@ -53,7 +57,7 @@
       const sombras = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
       const ao = !(ctx.alivio >= 2); mFin.uniforms.conAo.value = ao ? 1 : 0;
       if (ao) pasa(mAo, ra);
-      mFin.uniforms.tC.value = rt.texture; mFin.uniforms.tA.value = ra.texture; pasa(mFin, null);
+      renderer.toneMapping = tono; mFin.uniforms.tC.value = rt.texture; mFin.uniforms.tA.value = ra.texture; pasa(mFin, null);
       renderer.shadowMap.autoUpdate = sombras;
     };
   };

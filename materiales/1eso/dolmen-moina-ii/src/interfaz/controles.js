@@ -34,7 +34,7 @@
     ctx.interior = function (dentro) {
       if (!ctx.fuegoEncendido) antorcha.intensity = dentro ? 0.9 : 0;
       if (dentro) antorcha.position.copy(camera.position).add(new THREE.Vector3(0.25, -0.15, 0));
-      const f = dentro ? 1.5 : 1;
+      const f = dentro ? (ctx.renderizar ? 1.95 : 1.5) : 1;
       if (ctx.pupila !== f) { ctx.pupila = f; renderer.toneMappingExposure = ctx.exposicion * f; ctx.alEntrar && ctx.alEntrar(dentro); }
     };
 
