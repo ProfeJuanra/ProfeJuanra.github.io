@@ -1,18 +1,16 @@
 // Grabados de los ortostatos, dibujados a partir de las fichas de catalogación del informe.
-// Tres modos: 'fresco' (recién hechos), 'gastado' (hoy, con «mala visibilidad») y 'resaltado' (calco en color).
+// En la escena cada motivo es un surco con profundidad ('hondo': cuanto más claro, más hondo); el sombreado lo pone la luz.
+// 'resaltado' es el calco en color del panel.
 (function (V) {
   'use strict';
 
   // Dibuja un trazo como surco: sombra oscura y borde iluminado
   function surco(g, modo, ancho, dibujar) {
-    const capas = modo === 'resaltado'
-      ? [['rgba(176,58,32,0.95)', 0, 0]]
-      : modo === 'gastado'
-        ? [['rgba(236,230,218,0.18)', -1, -1], ['rgba(52,46,40,0.42)', 0.8, 0.8]]
-        : [['rgba(238,232,220,0.35)', -1.4, -1.4], ['rgba(40,34,29,0.78)', 0.9, 0.9]];
-    for (const [color, dx, dy] of capas) {
-      g.save(); g.translate(dx, dy);
-      g.strokeStyle = color; g.fillStyle = color; g.lineWidth = ancho; g.lineCap = 'round'; g.lineJoin = 'round';
+    // el surco se hace en tres pasadas, de fuera adentro, para que las paredes queden inclinadas
+    const capas = modo === 'resaltado' ? [['rgba(176,58,32,0.95)', 1]] : [['rgba(255,255,255,0.30)', 1.7], ['rgba(255,255,255,0.45)', 1.1], ['rgba(255,255,255,0.75)', 0.55]];
+    for (const [color, k] of capas) {
+      g.save();
+      g.strokeStyle = color; g.fillStyle = color; g.lineWidth = ancho * k; g.lineCap = 'round'; g.lineJoin = 'round';
       dibujar(g);
       g.restore();
     }
@@ -20,7 +18,7 @@
   // Piqueteado: nube de pequeños golpes (puntos) a lo largo del trazo
   function golpes(g, modo, puntos, radio, semilla) {
     const r = V.semilla(semilla);
-    const color = modo === 'resaltado' ? 'rgba(176,58,32,0.9)' : modo === 'gastado' ? 'rgba(52,46,40,0.4)' : 'rgba(40,34,29,0.75)';
+    const color = modo === 'resaltado' ? 'rgba(176,58,32,0.9)' : 'rgba(255,255,255,0.6)';
     g.fillStyle = color;
     for (const [x, y] of puntos) for (let k = 0; k < 3; k++) {
       g.beginPath(); g.arc(x + (r() - 0.5) * radio, y + (r() - 0.5) * radio, radio * (0.25 + r() * 0.3), 0, 7); g.fill();
@@ -38,7 +36,7 @@
         const rad = w / 2;
         const grad = g.createRadialGradient(-rad * 0.2, -rad * 0.2, rad * 0.1, 0, 0, rad);
         if (modo === 'resaltado') { grad.addColorStop(0, 'rgba(176,58,32,0.95)'); grad.addColorStop(1, 'rgba(176,58,32,0.7)'); }
-        else { const a = modo === 'gastado' ? 0.45 : 0.8; grad.addColorStop(0, `rgba(28,24,20,${a})`); grad.addColorStop(1, `rgba(90,80,70,${a * 0.5})`); }
+        else { grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.55, 'rgba(255,255,255,0.8)'); grad.addColorStop(1, 'rgba(255,255,255,0)'); }
         g.fillStyle = grad; g.beginPath(); g.arc(0, 0, rad, 0, 7); g.fill();
         break;
       }
@@ -135,64 +133,20 @@
     if (pique && modo !== 'resaltado' && m.t !== 'cazoleta' && m.t !== 'puntos' && m.t !== 'lineasPuntos') {
       // aspecto rugoso del piqueteado: pequeños golpes sobre el trazo
       const r = V.semilla(semilla + 9);
-      g.fillStyle = modo === 'gastado' ? 'rgba(200,192,180,0.2)' : 'rgba(210,202,190,0.35)';
+      g.fillStyle = 'rgba(255,255,255,0.25)';
       for (let i = 0; i < 40; i++) { g.beginPath(); g.arc((r() - 0.5) * w, (r() - 0.5) * h, 0.6 * k, 0, 7); g.fill(); }
     }
     g.restore();
   }
 
-  // Admite máscaras de motivos en fotos/mascara-<id>.png; ahora no se usa ninguna.
-  V.MASCARAS = {};   // sin máscaras: los grabados se dibujan a partir de las descripciones de las fichas
-  const mascaras = {}, pendientes = {};
-  function mascara(id, alListo) {
-    if (!V.MASCARAS[id]) return null;
-    if (mascaras[id]) return mascaras[id].complete ? mascaras[id] : null;
-    const img = new Image();
-    img.onload = () => { (pendientes[id] || []).forEach(f => f()); pendientes[id] = []; };
-    img.src = 'fotos/mascara-' + id + '.png';
-    mascaras[id] = img;
-    return null;
-  }
-  // Pinta la máscara como surco: borde iluminado y sombra (o en rojo, como un calco)
-  function pintarMascara(g, img, modo, W, Hv) {
-    const capa = (color, alfa, dx, dy) => {
-      const c = document.createElement('canvas'); c.width = W; c.height = Hv;
-      const x = c.getContext('2d');
-      x.drawImage(img, 0, 0, W, Hv);
-      x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, W, Hv);
-      g.save(); g.globalAlpha = alfa; g.drawImage(c, dx, dy); g.restore();
-    };
-    if (modo === 'resaltado') capa('#b03a20', 0.92, 0, 0);
-    else if (modo === 'gastado') { capa('#ece6da', 0.16, -1, -1); capa('#342e28', 0.42, 0.8, 0.8); }
-    else { capa('#eee8dc', 0.32, -1.4, -1.4); capa('#28221d', 0.78, 0.9, 0.9); }
-  }
-
-  // Textura de la cara interior de un ortostato (ancho y alto total en metros, incluida la parte enterrada)
-  const cache = {};
-  V.texturaOrtostato = function (id, ancho, alto, modo) {
-    const clave = id + modo;
-    if (cache[clave]) return cache[clave];
-    const W = 256, H = Math.round(256 * alto / ancho);
-    const datos = V.grabados[id];
-    const losa = V.datos.camara.losas.find(l => l.id === id);
-    const visible = losa ? losa.alto / alto : 0.455 / alto;   // fracción de la cara por encima del suelo
-    const pintar = (g) => {
-      V.pintarGranito(g, W, H, '#a59e92', 100 + id.length * 13 + (parseInt(id, 10) || 3));
-      if (!datos) return;
-      const img = mascara(id);
-      if (img) { pintarMascara(g, img, modo, W, Math.round(H * visible)); return; }
-      if (V.MASCARAS[id]) return;          // la máscara aún se está cargando
-      const k = W / (ancho * 100);      // píxeles por centímetro
-      datos.motivos.forEach((m, i) => motivo(g, m, m.u * W, m.v * H, k, modo, 17 + i * 31, datos.tecnica));
-    };
-    const t = V.texturaCanvas(W, H, pintar);
-    if (V.MASCARAS[id] && !mascara(id)) {
-      (pendientes[id] = pendientes[id] || []).push(() => {
-        const g = t.image.getContext('2d'); g.clearRect(0, 0, W, H); pintar(g);
-        t.needsUpdate = true; V.ctx && V.ctx.pedirRender && V.ctx.pedirRender();
-      });
-    }
-    cache[clave] = t;
+  // Profundidad de los surcos en la cara interior de un ortostato (alto total en metros, incluida la parte enterrada)
+  V.surcosOrtostato = function (id, ancho, alto, calidad) {
+    const W = calidad === 'baja' ? 256 : 512, H = Math.round(W * alto / ancho), datos = V.grabados[id];
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const k = W / (ancho * 100);      // píxeles por centímetro
+    datos.motivos.forEach((m, i) => motivo(g, m, m.u * W, m.v * H, k, 'hondo', 17 + i * 31, datos.tecnica));
+    const t = new THREE.CanvasTexture(c); t.anisotropy = V.anisotropia || 1;
     return t;
   };
 

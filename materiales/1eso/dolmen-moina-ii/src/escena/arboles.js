@@ -1,207 +1,206 @@
 /*
-  Árboles orgánicos del entorno cercano del poblado (calidad alta).
-  - Tronco y ramas fractales: CatmullRomCurve3 + TubeGeometry con radio variable
-    (cada anillo del tubo se escala según su posición a lo largo de la rama).
-  - Hojas: cientos por árbol con InstancedMesh, rotación aleatoria y vértices doblados
-    con ruido Simplex. Cada hoja es una ramita con hojas dibujadas en un canvas.
-  - Texturas de corteza y de hoja generadas en canvas (color, rugosidad y relieve).
-  Robledal de melojo y encinar en torno al dolmen (vegetación probable, deducida).
-  Solo los árboles cercanos al monumento; los lejanos siguen con el modelo sencillo.
+  Árboles y matorral orgánicos (robledal y encinar de La Vera).
+  - Tronco y ramas fractales: CatmullRomCurve3 con radio variable y corteza irregular.
+  - Copa: varias matas de ramitas dobladas con ruido Simplex; las hojas reciben la luz según la
+    forma de la copa y las de dentro quedan en sombra.
+  - Tres niveles según la distancia a la cámara: árbol completo, árbol ligero (menos ramitas y más
+    grandes) y lámina con la imagen del propio árbol, que el equipo dibuja al arrancar.
+  Especies probables en la época (melojo, encina, brezo y jara): «Deducido». Hoy: árboles dispersos.
+  Cada grupo puede verse siempre o solo en un momento («entonces» u «hoy»).
 */
 (function (V) {
   'use strict';
   const N = V.NIVEL;
-  V.RADIO_ARBOLES = 160;                     // metros alrededor del dolmen con árboles detallados
+  // copa: radio y semialtura; lob: matas de la copa; cel: ramita de hojas.webp
   const ESPECIES = {
-    roble:      { alto: 3.0, r: 0.3, copa: [2.8, 2.9], cuello: 0.55, ramas: 5, hojas: 1400, tam: 0.5, lobulada: true, tono: ['#4f6b2c', '#62803a', '#405a24', '#748f45'], corteza: ['#5a5046', '#776b5d'] },
-    encina:     { alto: 2.0, r: 0.28, copa: [3.2, 2.4], cuello: 0.55, ramas: 5, hojas: 1500, tam: 0.5, tono: ['#3f5a2a', '#55703a', '#2f4520', '#6b7f45'], corteza: ['#4d3f31', '#6a5745'] },
-    alcornoque: { alto: 2.2, r: 0.33, copa: [3.6, 2.6], cuello: 0.55, ramas: 5, hojas: 1500, tam: 0.52, tono: ['#4f6a32', '#62803e', '#3b5226', '#7a8c4c'], corteza: ['#7a5a3a', '#a07c55'] },
-    ribera:     { alto: 3.6, r: 0.25, copa: [2.4, 4.2], cuello: 0.6, ramas: 4, hojas: 1300, tam: 0.52, tono: ['#6c8a3e', '#86a24c', '#566f30', '#9cb35e'], corteza: ['#7d7465', '#9a917f'] },
+    encina: { alto: 1.9, r: 0.27, copa: [3.1, 1.9], lob: 15, rl: 1.15, hojas: 1700, tam: 0.62, cel: 0, corteza: [[70, 60, 48], [112, 100, 84]], tono: [1, 1, 1], et: 'Encinas' },
+    roble: { alto: 3.3, r: 0.26, copa: [2.7, 3.3], lob: 17, rl: 1.2, hojas: 2400, tam: 0.64, cel: 1, corteza: [[78, 70, 60], [128, 120, 106]], tono: [0.66, 0.575, 0.72], et: 'Robles melojos' },
+    jara: { alto: 0.1, r: 0.035, copa: [0.8, 0.5], lob: 7, rl: 0.42, hojas: 230, tam: 0.42, cel: 3, mata: true, corteza: [[70, 52, 38], [100, 80, 60]], tono: [0.92, 1, 0.9], et: 'Matorral (jara, brezo y retama)' },
+    retama: { alto: 0.12, r: 0.03, copa: [0.75, 0.75], lob: 6, rl: 0.45, hojas: 230, tam: 0.5, cel: 3, mata: true, corteza: [[84, 80, 50], [112, 110, 74]], tono: [1.35, 1.32, 0.85], et: 'Matorral (jara, brezo y retama)' },
   };
 
-  // ---------- utilidades ----------
   let rnd = null;
-  function semilla(s) { let x = s >>> 0; rnd = () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
+  function semilla(s) { let x = s >>> 0; rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; }
   const simplex = THREE.SimplexNoise ? new THREE.SimplexNoise({ random: () => 0.37 }) : null;
   const ruido = (x, y, z) => simplex ? simplex.noise3d(x, y, z) : Math.sin(x * 3.1 + y * 1.7 + z * 2.3);
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  // Tubo de radio variable a lo largo de una curva
-  function tubo(puntos, r0, r1, segs, lados) {
-    const curva = new THREE.CatmullRomCurve3(puntos);
-    const g = new THREE.TubeGeometry(curva, segs, 1, lados, false);
-    const p = g.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3();
+  // Acumulador de geometría: posición, normal, uv y claridad
+  const saco = () => ({ p: [], n: [], u: [], c: [], i: [] });
+  function geometria(s) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(s.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(s.n, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(s.u, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(s.c, 3));
+    g.setIndex(s.i); return g;
+  }
+  function tubo(s, pts, r0, r1, segs, lados) {
+    const curva = new THREE.CatmullRomCurve3(pts), m = curva.computeFrenetFrames(segs, false), c = v3(), base = s.p.length / 3, n = v3();
+    let largo = 0; const ant = v3().copy(pts[0]);
     for (let i = 0; i <= segs; i++) {
-      const t = i / segs;
-      curva.getPointAt(t, c);
+      const t = i / segs; curva.getPointAt(t, c); largo += c.distanceTo(ant); ant.copy(c);
       const r = r0 + (r1 - r0) * Math.pow(t, 0.8);
       for (let j = 0; j <= lados; j++) {
-        const k = i * (lados + 1) + j;
-        v.fromBufferAttribute(p, k).sub(c);
-        const rug = 1 + 0.12 * ruido(v.x * 8 + c.x, v.y * 8 + c.y, v.z * 8 + c.z);   // corteza irregular
-        v.multiplyScalar(r * rug).add(c);
-        p.setXYZ(k, v.x, v.y, v.z);
+        const a = j / lados * Math.PI * 2;
+        n.copy(m.normals[i]).multiplyScalar(Math.cos(a)).addScaledVector(m.binormals[i], Math.sin(a));
+        const k = r * (1 + 0.16 * ruido(n.x * 1.6 + c.x, n.y * 1.6 + c.y * 1.4, n.z * 1.6 + c.z));
+        s.p.push(c.x + n.x * k, c.y + n.y * k, c.z + n.z * k); s.n.push(n.x, n.y, n.z);
+        s.u.push(j / lados * Math.max(1, Math.round(r0 * 8)), largo * 0.8); s.c.push(1, 1, 1);
+        if (i < segs && j < lados) { const q = base + i * (lados + 1) + j, w = q + lados + 1; s.i.push(q, q + 1, w, q + 1, w + 1, w); }
       }
-    }
-    g.computeVertexNormals();
-    return g;
-  }
-
-  // Ramas fractales: cada rama se divide en dos o tres más finas hasta la copa
-  function ramaFractal(lista, puntas, inicio, dir, largo, radio, nivel, copa) {
-    const pts = [inicio.clone()];
-    const paso = largo / 3;
-    let p = inicio.clone(), d = dir.clone();
-    for (let i = 0; i < 3; i++) {
-      d.add(new THREE.Vector3((rnd() - 0.5) * 0.5, (rnd() - 0.3) * 0.3, (rnd() - 0.5) * 0.5)).normalize();
-      p = p.clone().addScaledVector(d, paso);
-      pts.push(p);
-    }
-    lista.push(tubo(pts, radio, radio * 0.55, 6, nivel < 2 ? 6 : 4));
-    if (nivel >= 3 || radio < 0.035) { puntas.push(p); return; }
-    const hijos = nivel === 0 ? 3 : 2 + (rnd() < 0.4 ? 1 : 0);
-    for (let h = 0; h < hijos; h++) {
-      const giro = (h / hijos) * Math.PI * 2 + rnd() * 1.2;
-      const abre = 0.55 + rnd() * 0.5;
-      const nd = d.clone().multiplyScalar(0.7).add(new THREE.Vector3(Math.cos(giro) * abre, 0.25 + rnd() * 0.4, Math.sin(giro) * abre)).normalize();
-      ramaFractal(lista, puntas, p, nd, largo * (0.6 + rnd() * 0.15), radio * 0.6, nivel + 1, copa);
     }
   }
 
-  function unir(geos) {
-    let n = 0, ni = 0;
-    geos.forEach(g => { n += g.attributes.position.count; ni += g.index.count; });
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = new Uint32Array(ni);
-    let o = 0, oi = 0;
-    geos.forEach(g => {
-      pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); uv.set(g.attributes.uv.array, o * 2);
-      const gi = g.index.array; for (let k = 0; k < gi.length; k++) idx[oi + k] = gi[k] + o;
-      o += g.attributes.position.count; oi += gi.length;
+  // Esqueleto de un árbol: ramas y matas de la copa, comunes a los dos niveles de detalle
+  function esqueleto(nombre, E) {
+    semilla(nombre.length * 977 + E.cel * 31);
+    const [rx, ry] = E.copa, cy = E.alto + ry * (E.mata ? 0.75 : 0.62), ramas = [], lob = [];
+    if (E.mata) {
+      for (let i = 0; i < E.lob; i++) { const a = i * 2.4 + rnd(), d = i ? rx * (0.35 + 0.5 * rnd()) : 0; lob.push({ c: v3(Math.cos(a) * d, cy * (i ? 0.55 + rnd() * 0.5 : 1.15), Math.sin(a) * d), r: E.rl * (0.8 + rnd() * 0.4) }); }
+      lob.forEach(l => ramas.push({ pts: [v3((rnd() - 0.5) * 0.08, -0.05, (rnd() - 0.5) * 0.08), l.c.clone().multiplyScalar(0.5).add(v3(0, 0.05, 0)), l.c.clone()], r0: E.r, r1: E.r * 0.4, n: 1 }));
+      return { ramas, lob, cy };
+    }
+    const pt = [v3(0, -0.25, 0)]; let dx = 0, dz = 0;
+    for (let i = 1; i <= 4; i++) { dx += (rnd() - 0.5) * 0.22; dz += (rnd() - 0.5) * 0.22; pt.push(v3(dx, E.alto * i / 4, dz)); }
+    ramas.push({ pts: pt, r0: E.r * 1.25, r1: E.r * 0.82, n: 0 });
+    const top = pt[4];
+    for (let i = 0; i < E.lob; i++) {       // matas repartidas por la copa (espiral de Fibonacci con desorden)
+      const t = (i + 0.5) / E.lob, y = 1 - 1.62 * t, k = Math.sqrt(Math.max(0, 1 - Math.min(1, y * y))), a = i * 2.39996 + rnd() * 0.5, d = 0.70 + rnd() * 0.16;
+      const c = v3(Math.cos(a) * k * rx * d, cy + y * ry * d, Math.sin(a) * k * rx * d);
+      lob.push({ c, r: E.rl * (0.78 + rnd() * 0.45) });
+    }
+    lob.push({ c: v3(0, cy + ry * 0.62, 0), r: E.rl * 1.05 }, { c: v3(0, cy + ry * 0.1, 0), r: E.rl * 1.2 });
+    const M = 5, med = [];
+    for (let i = 0; i < M; i++) { const a = i / M * 6.28 + rnd() * 0.7, d = rx * (0.30 + rnd() * 0.16), m = v3(top.x + Math.cos(a) * d, E.alto + ry * (0.30 + rnd() * 0.35), top.z + Math.sin(a) * d); med.push(m); const g = top.clone().lerp(m, 0.5).add(v3((rnd() - 0.5) * 0.3, -0.12, (rnd() - 0.5) * 0.3)); ramas.push({ pts: [top.clone().add(v3(0, -0.15, 0)), g, m], r0: E.r * 0.62, r1: E.r * 0.36, n: 1 }); }
+    lob.forEach(l => { let b = med[0]; med.forEach(m => { if (m.distanceTo(l.c) < b.distanceTo(l.c)) b = m; }); const g = b.clone().lerp(l.c, 0.55).add(v3((rnd() - 0.5) * 0.4, (rnd() - 0.2) * 0.3, (rnd() - 0.5) * 0.4)); ramas.push({ pts: [b, g, l.c.clone()], r0: E.r * 0.32, r1: E.r * 0.1, n: 2 }); });
+    return { ramas, lob, cy };
+  }
+  function madera(E, X, fino) {
+    const s = saco();
+    X.ramas.forEach(r => { if (!fino && r.n > 1 && !E.mata) return; tubo(s, r.pts, r.r0, r.r1, fino ? (r.n ? 6 : 9) : 3, fino ? (r.n ? 5 : 9) : (r.n ? 3 : 5)); });
+    return geometria(s);
+  }
+  // Ramitas sobre la superficie de cada mata; la normal sigue a la mata y a la copa
+  function follaje(nombre, E, X, n, tam, segs) {
+    semilla(nombre.length * 31 + 7);
+    const s = saco(), q = new THREE.Quaternion(), giro = new THREE.Quaternion(), Y = v3(0, 1, 0), c0 = v3(0, X.cy - E.copa[1] * 0.35, 0);
+    const p = v3(), d = v3(), w = v3(), no = v3(), al = E.copa[1] + E.rl, pesos = X.lob.map(l => l.r * l.r); let sum = 0; pesos.forEach(k => { sum += k; });
+    X.lob.forEach((l, li) => {
+      const m = Math.round(n * pesos[li] / sum);
+      for (let i = 0; i < m; i++) {
+        const y = 1 - 2 * (i + rnd()) / m, a = i * 2.39996 + rnd(), k = Math.sqrt(Math.max(0, 1 - y * y));
+        d.set(Math.cos(a) * k, y, Math.sin(a) * k);
+        if (y < -0.35 && rnd() < 0.55) continue;
+        const rr = l.r * (0.52 + 0.42 * Math.sqrt(rnd()));
+        p.copy(l.c).addScaledVector(d, rr);
+        // orientación: la ramita sale hacia fuera con desorden
+        w.copy(d).add(v3((rnd() - 0.5) * 1.5, (rnd() - 0.35) * 1.1, (rnd() - 0.5) * 1.5)).normalize();
+        q.setFromUnitVectors(Y, w).multiply(giro.setFromAxisAngle(Y, rnd() * 6.28));
+        const e = tam * (0.75 + rnd() * 0.5), b = s.p.length / 3;
+        no.copy(p).sub(c0); no.y *= 1.15; no.normalize().multiplyScalar(0.62).addScaledVector(d, 0.6).normalize();
+        // sombra propia: oscuras las de dentro y las de abajo
+        const fuera = Math.min(1, Math.hypot((p.x) / (E.copa[0] + E.rl * 0.5), (p.y - X.cy) / al, p.z / (E.copa[0] + E.rl * 0.5)));
+        const luz = (0.62 + 1.0 * Math.pow(fuera, 1.6)) * (0.90 + 0.22 * (p.y - X.cy) / al) * (0.86 + rnd() * 0.28);
+        const cal = 0.95 + rnd() * 0.14;
+        for (let j = 0; j <= segs; j++) for (let x = 0; x < 2; x++) {
+          const v = j / segs; w.set((x - 0.5) * e, (v - 0.12) * e, 0.22 * e * v * v * ruido(li, i * 0.7, 0.5) * 2).applyQuaternion(q).add(p);
+          s.p.push(w.x, w.y, w.z); s.n.push(no.x, no.y, no.z); s.u.push((E.cel + 0.02 + x * 0.96) / 4, 0.01 + v * 0.98); s.c.push(luz * cal * E.tono[0], luz * E.tono[1], luz * E.tono[2]);
+          if (j < segs && !x) { const t = b + j * 2; s.i.push(t, t + 1, t + 3, t, t + 3, t + 2); }
+        }
+      }
     });
-    const r = new THREE.BufferGeometry();
-    r.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    r.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    r.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    r.setIndex(new THREE.BufferAttribute(idx, 1));
-    return r;
+    return geometria(s);
   }
 
-  // ---------- texturas en canvas ----------
-  function lienzo(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }
-  function texCorteza(cols) {
-    const color = lienzo(128, 256, (g, w, h) => {
-      g.fillStyle = cols[0]; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 120; i++) {                       // grietas verticales y placas
-        const x = rnd() * w, y = rnd() * h, l = 20 + rnd() * 60;
-        g.strokeStyle = rnd() < 0.5 ? 'rgba(20,14,8,.55)' : cols[1]; g.lineWidth = 1 + rnd() * 3;
-        g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + (rnd() - .5) * 8, y + l / 3, x + (rnd() - .5) * 8, y + l * 2 / 3, x, y + l); g.stroke();
-      }
-    });
-    const relieve = lienzo(128, 256, (g, w, h) => {
-      g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 140; i++) { const x = rnd() * w, y = rnd() * h; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 1 + rnd() * 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - .5) * 6, y + 25 + rnd() * 50); g.stroke(); }
-    });
-    const t = [color, relieve].map(c => { const x = new THREE.CanvasTexture(c); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(2, 1); return x; });
-    t[0].encoding = THREE.sRGBEncoding;
-    return { map: t[0], bump: t[1] };
+  let tHojas = null;
+  function materialHoja() {
+    tHojas = V.textura('assets/texturas/hojas.webp', { color: true, repite: false, medio: '' });
+    const m = new THREE.MeshStandardMaterial({ map: tHojas, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 1, vertexColors: true });
+    // Hoja: la misma normal por las dos caras y algo de luz a través
+    return V.parchear(m, 'hoja', null, [
+      ['#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;'],
+      ['#include <lights_fragment_end>', `#include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS > 0
+          reflectedLight.directDiffuse += diffuseColor.rgb * vec3(0.85, 1.0, 0.45) * directionalLights[0].color * (0.03 + 0.07 * pow(max(-dot(normalize(vViewPosition), directionalLights[0].direction), 0.0), 3.0));
+        #endif`]]);
   }
-  function texHojas(tonos, lobulada) {
-    // ramita con 6-8 hojas ovaladas (con transparencia) y nervio central
-    const c = lienzo(128, 128, (g, w, h) => {
-      g.clearRect(0, 0, w, h);
-      g.strokeStyle = '#4a3a22'; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, h); g.quadraticCurveTo(w / 2 + 6, h / 2, w / 2 - 4, 10); g.stroke();
-      for (let i = 0; i < 8; i++) {
-        const t = 0.15 + i * 0.1, y = h - t * h * 0.95, lado = i % 2 ? 1 : -1;
-        const cx = w / 2 + lado * (14 + rnd() * 10), ang = lado * (0.6 + rnd() * 0.4);
-        g.save(); g.translate(cx, y); g.rotate(ang);
-        g.fillStyle = tonos[Math.floor(rnd() * tonos.length)];
-        if (lobulada) {   // hoja de melojo: lóbulos profundos
-          g.beginPath(); for (let k = 0; k <= 12; k++) { const a = k / 12 * Math.PI * 2, rr = (k % 2 ? 7 : 12) + rnd() * 2; g.lineTo(Math.sin(a) * rr * 0.75, -Math.cos(a) * rr * 1.5); } g.fill();
-        } else { g.beginPath(); g.ellipse(0, 0, 9 + rnd() * 4, 17 + rnd() * 6, 0, 0, Math.PI * 2); g.fill(); }
-        g.strokeStyle = 'rgba(255,255,220,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -14); g.lineTo(0, 14); g.stroke();
-        g.restore();
-      }
-    });
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  function corteza(cols) {
+    const [a, b] = cols, t = V.texturaCanvas(128, 256, (g, w, h) => {
+      g.fillStyle = `rgb(${a})`; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 260; i++) { const x = rnd() * w, y = rnd() * h, l = 12 + rnd() * 46, k = rnd(); g.strokeStyle = k < 0.45 ? 'rgba(16,11,7,.5)' : `rgba(${b},${0.25 + rnd() * 0.5})`; g.lineWidth = 1 + rnd() * 3.4; for (const o of [0, w, -w]) { g.beginPath(); g.moveTo(x + o, y); g.bezierCurveTo(x + o + (rnd() - 0.5) * 9, y + l / 3, x + o + (rnd() - 0.5) * 9, y + l * 0.66, x + o + (rnd() - 0.5) * 6, y + l); g.stroke(); } }
+    }, [1, 1]);
     return t;
   }
 
-  // Hoja (ramita) doblada con ruido Simplex
-  function geoHoja(tam) {
-    const g = new THREE.PlaneGeometry(tam, tam, 1, 2);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i);
-      p.setZ(i, 0.18 * tam * (x * x) / (tam * tam) * 4 + 0.08 * tam * ruido(x * 9, y * 9, 0.5));
-    }
-    g.translate(0, tam / 2, 0);
-    g.computeVertexNormals();
-    return g;
+  // Lámina con la imagen del árbol: se dibuja una vez en una textura y se orienta hacia la cámara
+  function lamina(ctx, geos, mats, ancho, alto, y0) {
+    const T = ctx.calidad === 'baja' ? 128 : 256, r = ctx.renderer, rt = new THREE.WebGLRenderTarget(T, T, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, encoding: THREE.sRGBEncoding });
+    const es = new THREE.Scene(), cam = new THREE.OrthographicCamera(-ancho / 2, ancho / 2, y0 + alto, y0, 0.1, 60); cam.position.set(0, 0, 25);
+    const [gm, gh] = geos, [mm, mh] = mats;
+    es.add(new THREE.Mesh(gm, new THREE.MeshBasicMaterial({ map: mm.map })), new THREE.Mesh(gh, new THREE.MeshBasicMaterial({ map: mh.map, vertexColors: true, alphaTest: 0.35, side: THREE.DoubleSide })));
+    const col = r.getClearColor(new THREE.Color()).clone(), al = r.getClearAlpha();
+    const pinta = () => { r.setRenderTarget(rt); r.setClearColor(0x4c5636, 0); r.clear(); r.render(es, cam); r.setRenderTarget(null); r.setClearColor(col, al); ctx.pedirRender(); };
+    // La imagen se rehace cuando llega la textura de las hojas
+    if (mh.map.lista) pinta(); else { const id = setInterval(() => { if (mh.map.lista) { clearInterval(id); pinta(); } }, 60); }
+    const g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0);
+    const m = new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: 0.38, color: new THREE.Color(0.74, 0.78, 0.90) });
+    V.parchear(m, 'lamina' + [ancho, alto, y0].map(v => v.toFixed(2)), [
+      ['#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);'],
+      ['#include <defaultnormal_vertex>', 'vec3 iz = instanceMatrix[3].xyz; vec3 ac = cameraPosition - iz; ac.y = 0.0; ac = normalize(ac + vec3(1e-4, 0.0, 0.0)); vec3 der = vec3(ac.z, 0.0, -ac.x); vec3 transformedNormal = normalize((viewMatrix * vec4(normalize(der * position.x * 1.5 + vec3(0.0, position.y * 1.3 + 0.15, 0.0) + ac * 0.45), 0.0)).xyz);'],
+      ['#include <project_vertex>', `float esc = length(instanceMatrix[1].xyz); vec4 mvPosition = viewMatrix * vec4(iz + der * position.x * esc * ${ancho.toFixed(2)} + vec3(0.0, (position.y * ${alto.toFixed(2)} + ${y0.toFixed(2)}) * esc, 0.0), 1.0); gl_Position = projectionMatrix * mvPosition;`],
+      ['#include <worldpos_vertex>', ''], ['#include <shadowmap_vertex>', '']],
+      // el fondo de la lámina es negro transparente: se deshace la mezcla para que no quede un borde oscuro
+      [['#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb /= max(diffuseColor.a, 0.3);']]);
+    return [g, m];
   }
 
-  // ---------- plantilla de árbol ----------
-  function plantilla(nombre, E) {
-    semilla(nombre.length * 977);
-    const [rx, rz] = E.copa, cz = E.alto + E.cuello * rz;
-    const partes = [], puntas = [];
-    // Tronco retorcido
-    const ptsT = [];
-    for (let i = 0; i <= 4; i++) { const t = i / 4; ptsT.push(new THREE.Vector3((rnd() - 0.5) * 0.25 * t, -0.15 + (E.alto + 0.2) * t, (rnd() - 0.5) * 0.25 * t)); }
-    partes.push(tubo(ptsT, E.r * 1.15, E.r * 0.75, 8, 8));
-    const top = ptsT[4];
-    for (let i = 0; i < E.ramas; i++) {
-      const a = i / E.ramas * Math.PI * 2 + rnd() * 0.6;
-      const d = new THREE.Vector3(Math.cos(a) * 0.8, 0.6 + rnd() * 0.3, Math.sin(a) * 0.8).normalize();
-      ramaFractal(partes, puntas, top, d, rx * 0.55 + rnd() * 0.3, E.r * 0.6, 0, E.copa);
-    }
-    const madera = unir(partes);
-    // Hojas: en la envolvente de la copa, más densas junto a las puntas de las ramas
-    const hojas = [];
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), v = new THREE.Vector3();
-    for (let i = 0; i < E.hojas; i++) {
-      if (i % 3 === 0 && puntas.length) {
-        v.copy(puntas[Math.floor(rnd() * puntas.length)]).add(new THREE.Vector3((rnd() - .5) * 1.1, (rnd() - .3) * 0.8, (rnd() - .5) * 1.1));
-      } else {
-        const u = rnd() * Math.PI * 2, w = Math.acos(rnd() * 1.5 - 0.5), r = 0.62 + rnd() * 0.4;
-        v.set(Math.cos(u) * Math.sin(w) * rx * r, cz + Math.cos(w) * rz * r, Math.sin(u) * Math.sin(w) * rx * r);
+  // Apunta los árboles de una lista; se reparten por niveles en cada movimiento de cámara
+  V.plantar = function (ctx, especie, puntos, nivel, etiqueta, cuando) {
+    (ctx.bosque = ctx.bosque || []).push({ especie, puntos, nivel: nivel || N.DED, etiqueta, cuando });
+  };
+  V.construirBosque = function (ctx) {
+    const baja = ctx.calidad === 'baja', mh = materialHoja(), grupos = {}, tipos = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = v3(), p3 = v3(), Y = v3(0, 1, 0), col = new THREE.Color();
+    // Una encina suelta puede tener otro nivel de evidencia: va en su propio grupo
+    (ctx.bosque || []).forEach(b => { const k = b.especie + '|' + b.nivel + '|' + b.cuando; (grupos[k] = grupos[k] || { b, l: [] }).l.push(...b.puntos); });
+    const hechos = {};
+    Object.keys(grupos).forEach(k => {
+      const { b, l } = grupos[k], E = ESPECIES[b.especie];
+      if (!hechos[b.especie]) {
+        const X = esqueleto(b.especie, E), t = corteza(E.corteza), mm = new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 0.02, roughness: 0.95 });
+        const lig = [madera(E, X, false), follaje(b.especie, E, X, E.mata ? 60 : 230, E.tam * (E.mata ? 1.75 : 2.3), 1)];
+        const fin = baja ? lig : [madera(E, X, true), follaje(b.especie, E, X, E.hojas, E.tam, 2)];
+        const an = (E.copa[0] + E.rl) * 2.15, y0 = -0.15, al = X.cy + E.copa[1] + E.rl * 0.9 - y0;
+        hechos[b.especie] = { fin, lig, mm, lam: lamina(ctx, fin, [mm, mh], an, al, y0) };
       }
-      e.set(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28); q.setFromEuler(e);
-      const k = 0.75 + rnd() * 0.6; s.set(k, k, k);
-      m.compose(v, q, s); hojas.push(m.clone());
-    }
-    return { madera, hojas, E };
-  }
-
-
-  // lista: [{ x, y, k, t }] en coordenadas del plano. Devuelve las mallas (para meterlas en su grupo).
-  V.arbolesOrganicos = function (lista, alturaEn, sombras) {
-    const mallas = [], porT = {};
-    lista.forEach(a => { if (ESPECIES[a.t]) (porT[a.t] = porT[a.t] || []).push(a); });
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), col = new THREE.Color(), ml = new THREE.Matrix4();
-    for (const [esp, arr] of Object.entries(porT)) {
-      const P = plantilla(esp, ESPECIES[esp]);
-      semilla(esp.length * 31 + 7);
-      const tc = texCorteza(P.E.corteza);
-      const mM = new THREE.MeshStandardMaterial({ map: tc.map, bumpMap: tc.bump, bumpScale: 0.04, roughness: 0.95 });
-      const tH = texHojas(P.E.tono, P.E.lobulada);
-      const mH = new THREE.MeshStandardMaterial({ map: tH, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75 });
-      const T = new THREE.InstancedMesh(P.madera, mM, arr.length), H = new THREE.InstancedMesh(geoHoja(P.E.tam), mH, arr.length * P.hojas.length);
-      H.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tH, alphaTest: 0.45 });
-      let k = 0;
-      arr.forEach((a, i) => {
-        q.setFromAxisAngle(Y, (a.x * 7 + a.y * 3) % 6.28);
-        m4.compose(p.set(a.x, alturaEn(a.x, a.y) - 0.1, -a.y), q, s.setScalar(a.k));
-        T.setMatrixAt(i, m4);
-        const luz = 0.85 + 0.15 * V.fbm(a.x / 6, a.y / 6);
-        for (const h of P.hojas) {
-          ml.multiplyMatrices(m4, h); H.setMatrixAt(k, ml);
-          const y = h.elements[13] / (P.E.alto + P.E.cuello * P.E.copa[1] + P.E.copa[1]);
-          col.setScalar(luz * (0.7 + 0.35 * Math.min(1, y))); H.setColorAt(k++, col);
+      const H = hechos[b.especie], et = b.etiqueta || E.et;
+      const inst = (g, m, n, sombra) => { const o = new THREE.InstancedMesh(g, m, Math.max(1, n)); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, n) * 3).fill(1), 3); o.userData.col = o.instanceColor; o.count = 0; o.frustumCulled = false; o.castShadow = sombra; o.receiveShadow = true; o.name = 'arbol'; ctx.scene.add(V.marcar(o, b.nivel, et)); return o; };
+      const n0 = baja ? 0 : Math.min(l.length, E.mata ? 60 : 34), n1 = Math.min(l.length, baja ? 60 : 260);
+      const T = { l, E, cuando: b.cuando, m: [n0 ? [inst(H.fin[0], H.mm, n0, true), inst(H.fin[1], mh, n0, true)] : [], [inst(H.lig[0], H.mm, n1, true), inst(H.lig[1], mh, n1, true)], [inst(H.lam[0], H.lam[1], l.length, false)]] };
+      if (!baja) { const sd = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tHojas, alphaTest: 0.42 }); T.m[0].concat(T.m[1]).forEach((o, i) => { if (i % 2) o.customDepthMaterial = sd; }); }
+      l.forEach(t => { t.h = V.alturaNatural(t.x, t.y) - 0.06; t.r = (t.x * 7 + t.y * 3) % 6.28; t.c = 0.92 + 0.22 * V.fbm(t.x / 5, t.y / 5); t.d = 0; });
+      tipos.push(T);
+    });
+    // Reparto por distancia a la cámara (se rehace al moverse unos metros)
+    const R0 = baja ? 0 : 42, R1 = baja ? 55 : 130, ult = v3(1e9, 0, 0), cen = v3();
+    function repartir() {
+      const c = ctx.camera.position; if (c.distanceToSquared(ult) < 25) return; ult.copy(c); cen.copy(c);
+      for (const T of tipos) {
+        const ver = !T.cuando || (T.cuando === 'hoy') === !!ctx.esHoy; T.m.forEach(g => g.forEach(o => { o.visible = ver; })); if (!ver) continue;
+        const k = T.E.mata ? 0.55 : 1, cu = [0, 0, 0];
+        for (const t of T.l) t.d = Math.hypot(t.x - cen.x, t.h - cen.y, -t.y - cen.z);
+        T.l.sort((a, b) => a.d - b.d);
+        for (const t of T.l) {
+          let n = t.d < R0 * k && T.m[0].length ? 0 : t.d < R1 * k ? 1 : 2;
+          while (n < 2 && (!T.m[n].length || cu[n] >= T.m[n][0].instanceMatrix.count)) n++;
+          m4.compose(p3.set(t.x, t.h, -t.y), q.setFromAxisAngle(Y, t.r), s3.setScalar(t.s));
+          for (const o of T.m[n]) { m4.toArray(o.instanceMatrix.array, cu[n] * 16); col.setScalar(t.c).toArray(o.userData.col.array, cu[n] * 3); }
+          cu[n]++;
         }
-      });
-      T.castShadow = T.receiveShadow = H.castShadow = H.receiveShadow = !!sombras;
-      T.frustumCulled = H.frustumCulled = false;
-      mallas.push(T, H);
+        T.m.forEach((g, n) => g.forEach(o => { o.count = cu[n]; o.instanceMatrix.needsUpdate = o.userData.col.needsUpdate = true; }));
+      }
     }
-    return mallas;
+    ctx.antesDeDibujar.push(repartir);
+    ctx.rehacerBosque = () => { ult.set(1e9, 0, 0); };
   };
 })(window.MOINA);

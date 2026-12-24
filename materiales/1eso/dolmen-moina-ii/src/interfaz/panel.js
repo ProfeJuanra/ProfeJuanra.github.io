@@ -199,7 +199,7 @@
       location.reload();
     });
     $('b-captura').addEventListener('click', () => {
-      ctx.renderer.render(ctx.scene, ctx.camera);
+      if (ctx.renderizar) ctx.renderizar(); else ctx.renderer.render(ctx.scene, ctx.camera);
       ctx.renderer.domElement.toBlob(b => {
         if (!b) return;
         const a = document.createElement('a');

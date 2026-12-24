@@ -99,6 +99,11 @@ Cómo aplicarlo sin romper lo demás:
   (`V.pieza`, `V.copias`, `V.persona`). El suelo es `V.materialSuelo`; la hierba y los árboles se reparten alrededor
   de la cámara (`hierba.js`, `arboles.js`). La sombra de contacto (`imagen.js`) solo existe en calidad alta. Si el
   equipo va lento, `main.js` baja la nitidez por pasos (`ctx.alivio`). La ubicación exacta del yacimiento no se da.
+- `materiales/1eso/dolmen-moina-ii/` — mismo sistema que Valdecañas (`modelos.js`, `hierba.js`, `arboles.js`, `luz.js`, `imagen.js`).
+  Las losas son `V.losa`/`V.laja` y las piedras sueltas `V.piedras`, con `V.matGranito` y `V.matCascajo` (`src/escena/piedra.js`).
+  Lo que está dentro del dolmen usa la variante `'tipo*'` o esos materiales: recibe la penumbra y se corta en «Ver por dentro»;
+  lo de fuera lleva `sinCorte`. Las personas de cada momento están en `vida.js` (siempre hipótesis; en «Hoy» no hay nadie).
+  Al cambiar algo, sube `VERSION` en `index.html`. La ubicación exacta tampoco se da.
 - Los commits recientes se hicieron subiendo archivos desde la web de GitHub
   («Add files via upload»).
 - Claude Code sube los cambios **directamente a `main`**, sin ramas de trabajo ni

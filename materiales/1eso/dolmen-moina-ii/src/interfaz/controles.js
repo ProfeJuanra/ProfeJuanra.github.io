@@ -29,8 +29,14 @@
     let mirando = null;
 
     // Antorcha: luz cálida que acompaña al visitante bajo techo
-    const antorcha = new THREE.PointLight(0xffb066, 0, 7, 1.4);
-    ctx.scene.add(antorcha);
+    const antorcha = ctx.luzPunto;
+    // Bajo techo se enciende la antorcha y la vista se acostumbra a la penumbra
+    ctx.interior = function (dentro) {
+      if (!ctx.fuegoEncendido) antorcha.intensity = dentro ? 0.9 : 0;
+      if (dentro) antorcha.position.copy(camera.position).add(new THREE.Vector3(0.25, -0.15, 0));
+      const f = dentro ? 1.5 : 1;
+      if (ctx.pupila !== f) { ctx.pupila = f; renderer.toneMappingExposure = ctx.exposicion * f; ctx.alEntrar && ctx.alEntrar(dentro); }
+    };
 
     function colocarCamara() {
       const objetivo = V.ojosPaseo(p.x, p.y);
@@ -39,14 +45,7 @@
       const d = new THREE.Vector3(Math.sin(p.yaw) * Math.cos(p.pitch), Math.sin(p.pitch), -Math.cos(p.yaw) * Math.cos(p.pitch));
       camera.lookAt(camera.position.clone().add(d));
       const dentro = V.cubierto(p.x, p.y);
-      antorcha.intensity = dentro ? 1.6 : 0;
-      antorcha.position.copy(camera.position).add(new THREE.Vector3(0.25, -0.15, 0));
-      const f = dentro ? 0.3 : 1;
-      if (ctx.factorInterior !== f) {
-        ctx.factorInterior = f;
-        if (ctx.hemi && ctx.hemiBase) ctx.hemi.intensity = ctx.hemiBase * f;
-        ctx.alEntrar && ctx.alEntrar(dentro);
-      }
+      ctx.interior(dentro);
     }
 
     ctx.alternarPaseo = function (activar) {
@@ -66,13 +65,11 @@
       } else {
         oc.enabled = true;
         camera.fov = 50; camera.updateProjectionMatrix();
-        antorcha.intensity = 0;
-        ctx.factorInterior = 1; if (ctx.hemi && ctx.hemiBase) ctx.hemi.intensity = ctx.hemiBase;
+        ctx.interior(false);
         const fr = new THREE.Vector3(Math.sin(p.yaw), 0, -Math.cos(p.yaw));
         oc.target.set(p.x, V.sueloPaseo(p.x, p.y) + 0.8, -p.y).addScaledVector(fr, 3);
         camera.position.set(p.x, V.sueloPaseo(p.x, p.y) + 7, -p.y).addScaledVector(fr, -8);
         oc.update();
-        ctx.alEntrar && ctx.alEntrar(false);
       }
       ctx.alCambiarModo && ctx.alCambiarModo(nuevo);
       ctx.pedirRender();

@@ -145,11 +145,13 @@
     if (mh.map.lista) pinta(); else { const id = setInterval(() => { if (mh.map.lista) { clearInterval(id); pinta(); } }, 60); }
     const g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0);
     const m = new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: 0.38, color: new THREE.Color(0.74, 0.78, 0.90) });
-    V.parchear(m, 'lamina', [
+    V.parchear(m, 'lamina' + [ancho, alto, y0].map(v => v.toFixed(2)), [
       ['#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);'],
       ['#include <defaultnormal_vertex>', 'vec3 iz = instanceMatrix[3].xyz; vec3 ac = cameraPosition - iz; ac.y = 0.0; ac = normalize(ac + vec3(1e-4, 0.0, 0.0)); vec3 der = vec3(ac.z, 0.0, -ac.x); vec3 transformedNormal = normalize((viewMatrix * vec4(normalize(der * position.x * 1.5 + vec3(0.0, position.y * 1.3 + 0.15, 0.0) + ac * 0.45), 0.0)).xyz);'],
       ['#include <project_vertex>', `float esc = length(instanceMatrix[1].xyz); vec4 mvPosition = viewMatrix * vec4(iz + der * position.x * esc * ${ancho.toFixed(2)} + vec3(0.0, (position.y * ${alto.toFixed(2)} + ${y0.toFixed(2)}) * esc, 0.0), 1.0); gl_Position = projectionMatrix * mvPosition;`],
-      ['#include <worldpos_vertex>', ''], ['#include <shadowmap_vertex>', '']], null);
+      ['#include <worldpos_vertex>', ''], ['#include <shadowmap_vertex>', '']],
+      // el fondo de la lámina es negro transparente: se deshace la mezcla para que no quede un borde oscuro
+      [['#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb /= max(diffuseColor.a, 0.3);']]);
     return [g, m];
   }
 

@@ -1,4 +1,4 @@
-// Utilidades compartidas: ruido, relieve natural, materiales, texturas y niveles de evidencia.
+// Utilidades compartidas: ruido, relieve natural y niveles de evidencia (la piedra está en piedra.js).
 // Coordenadas del plano: x hacia el este, y hacia el norte (m). En Three.js: X = x, Z = -y.
 window.MOINA = window.MOINA || {};
 (function (V) {
@@ -86,77 +86,5 @@ window.MOINA = window.MOINA || {};
     if (repetir) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repetir[0], repetir[1]); }
     t.anisotropy = 4;
     return t;
-  };
-
-  // Granito de grano grueso (cuarzo, feldespato y mica)
-  V.pintarGranito = function (g, w, h, base, semilla) {
-    const r = V.semilla(semilla || 7);
-    g.fillStyle = base || '#a49d91'; g.fillRect(0, 0, w, h);
-    const n = Math.round(w * h / 9);
-    for (let i = 0; i < n; i++) {
-      const c = r();
-      g.fillStyle = c < 0.42 ? 'rgba(58,55,52,0.5)' : c < 0.78 ? 'rgba(226,220,210,0.55)' : c < 0.92 ? 'rgba(160,124,96,0.45)' : 'rgba(30,28,26,0.6)';
-      const s = 1 + r() * 2.4;
-      g.fillRect(r() * w, r() * h, s, s);
-    }
-    // manchas de líquenes y meteorización
-    for (let i = 0; i < 14; i++) {
-      g.fillStyle = r() < 0.5 ? 'rgba(120,118,96,0.16)' : 'rgba(205,200,180,0.18)';
-      g.beginPath(); g.ellipse(r() * w, r() * h, 8 + r() * 30, 6 + r() * 20, r() * 3, 0, 7); g.fill();
-    }
-  };
-  let granito = null;
-  V.texGranito = function () {
-    if (!granito) granito = V.texturaCanvas(256, 256, (g, w, h) => V.pintarGranito(g, w, h, '#a49d91', 11), [1, 1]);
-    return granito;
-  };
-  // Relieve y rugosidad del granito: el mismo dibujo en gris, con cristales y grietas más marcados
-  let reliGranito = null;
-  V.relieveGranito = function () {
-    if (reliGranito) return reliGranito;
-    const c = document.createElement('canvas'); c.width = c.height = 256;
-    const g = c.getContext('2d'); g.drawImage(V.texGranito().image, 0, 0);
-    const d = g.getImageData(0, 0, 256, 256), a = d.data;
-    for (let i = 0; i < a.length; i += 4) { const v = Math.min(255, Math.max(0, (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11 - 128) * 1.8 + 128)); a[i] = a[i + 1] = a[i + 2] = v; }
-    g.putImageData(d, 0, 0);
-    for (let i = 0; i < 40; i++) { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1; g.beginPath(); let x = Math.random() * 256, y = Math.random() * 256; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (Math.random() - .5) * 30; y += (Math.random() - .5) * 30; g.lineTo(x, y); } g.stroke(); }
-    reliGranito = new THREE.CanvasTexture(c); reliGranito.wrapS = reliGranito.wrapT = THREE.RepeatWrapping;
-    return reliGranito;
-  };
-  // Material de granito con relieve y rugosidad (calidad alta) o sencillo (calidad baja)
-  V.matGranito = function (calidad, extra) {
-    if (calidad === 'baja') return new THREE.MeshLambertMaterial(Object.assign({ map: V.texGranito() }, extra || {}));
-    return new THREE.MeshStandardMaterial(Object.assign({ map: V.texGranito(), bumpMap: V.relieveGranito(), bumpScale: 0.03, roughnessMap: V.relieveGranito(), roughness: 0.95, metalness: 0 }, extra || {}));
-  };
-
-  // Losa irregular de granito (caja deformada con ruido). La base queda en y = 0.
-  V.losa = function (ancho, alto, grueso, semilla, estrechar) {
-    const g = new THREE.BoxGeometry(ancho, alto, grueso, 3, 4, 1);
-    const p = g.attributes.position;
-    const est = estrechar === undefined ? 0.22 : estrechar;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const k = V.fbm(x * 2.2 + semilla, y * 2.2 - semilla) * 0.09;
-      const e = 1 - est * Math.max(0, y / (alto / 2));
-      const top = y > 0 ? V.fbm(x * 3 + semilla, semilla * 0.7) * 0.08 * alto : 0;
-      const borde = 1 - 0.12 * Math.pow(Math.abs(x) / (ancho / 2), 4) * (y > 0 ? 1 : 0);
-      p.setXYZ(i, x * e * borde + k * ancho, y + top, z * (1 + k));
-    }
-    g.computeVertexNormals();
-    g.translate(0, alto / 2, 0);
-    return g;
-  };
-
-  // Piedra suelta (canto o bloque) de forma irregular
-  V.geoPiedra = function (semilla, detalle) {
-    const g = new THREE.IcosahedronGeometry(1, detalle || 1);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const k = 1 + 0.28 * V.fbm(x * 1.7 + semilla, z * 1.7 + y + semilla * 0.3);
-      p.setXYZ(i, x * k, y * k * 0.72, z * k);
-    }
-    g.computeVertexNormals();
-    return g;
   };
 })(window.MOINA);

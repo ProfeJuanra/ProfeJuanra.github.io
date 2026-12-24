@@ -54,7 +54,24 @@
     }
     return h;   // uso y clausura: túmulo completo (el hueco del vestíbulo se recorta aparte)
   }
+  // Hueco del vestíbulo con el túmulo completo: el relleno de piedra se sostiene en talud detrás de los ortostatos [DED]
+  const TALUD = 0.30, S0 = CO.hasta + 0.1, SEP = 0.24;
+  const zDintel = () => altoCorr(CO.hasta) + 0.24;
+  function hTalud(x, y) {      // altura máxima del relleno junto al hueco (infinita lejos de él)
+    const { s, t } = V.enEje(x, y); if (s > 12.2 || s < S0 - 1.4 || Math.abs(t) > 4) return 1e9;
+    if (s > S0) return (Math.abs(t) - semiVest(s) - SEP) / TALUD;
+    const ds = S0 - s, dt = Math.max(0, Math.abs(t) - semiVest(S0) - SEP);
+    return Math.hypot(ds, dt) / TALUD + zDintel() * (1 - V.paso(0, 0.45, dt));
+  }
+  // Perfil interior de la falsa cúpula y del relleno que la rodea
+  const RD = 2.46, domo = r => 2.72 - 1.02 * Math.pow(Math.min(1, r / RD), 2.2);
   const vestibuloAbierto = m => m === 'uso' || m === 'sellado-fuego';
+
+  // Colores de las piedras del túmulo: granito (90 %), cuarcita rojiza y cuarzo blanco [DOC]
+  function colorPiedra(q) {
+    const c = q(), b = 0.80 + q() * 0.34;
+    return c < 0.9 ? new THREE.Color(b * (1 + 0.05 * q()), b * 0.98, b * (0.95 - 0.09 * q())) : c < 0.95 ? new THREE.Color(b * 0.80, b * 0.545, b * 0.46) : new THREE.Color(b * 1.5, b * 1.46, b * 1.38);
+  }
 
   V.construirDolmen = function (ctx) {
     const { scene } = ctx;
@@ -62,53 +79,25 @@
     const baja = ctx.calidad === 'baja';
     const raiz = new THREE.Group(); raiz.name = 'dolmen';
     scene.add(raiz);
-    const corte = [new THREE.Plane(new THREE.Vector3(), 0)];
-    { const d = V.dir(D.rumboAcceso); corte[0].normal.set(d.y, 0, d.x); }   // deja la mitad suroeste
-    const materialesCorte = [];
-    function mat(m) { materialesCorte.push(m); return m; }
+    const plano = new THREE.Plane(new THREE.Vector3(), 0);
+    { const d = V.dir(D.rumboAcceso); plano.normal.set(d.y, 0, d.x); }   // deja la mitad suroeste
     const grupos = {};
     function grupo(nombre, nivel, etiqueta) {
       const g = new THREE.Group(); g.name = nombre; raiz.add(g); grupos[nombre] = g;
       if (nivel) V.marcar(g, nivel, etiqueta);
       return g;
     }
-    const pos = (x, y, h) => new THREE.Vector3(x, h, -y);
     const sombra = o => { o.traverse(c => { if (c.isMesh) { c.castShadow = !baja; c.receiveShadow = true; } }); return o; };
+    const blanco = g => { g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g; };
+    const RUMBO = -D.rumboAcceso * Math.PI / 180;
 
     // ---------- Materiales ----------
-    const matGranito = mat(V.matGranito(ctx.calidad, { side: THREE.DoubleSide }));
-    const matMonzo = mat(new THREE.MeshLambertMaterial({ map: V.texturaCanvas(128, 128, (g, w, h) => V.pintarGranito(g, w, h, '#b3a294', 5)), side: THREE.DoubleSide }));
-    const texTumulo = V.texturaCanvas(512, 512, (g, w, h) => {   // piedras de granito (90 %), cuarcita rojiza y cuarzo blanco con tierra gris y anaranjada [DOC]
-      const q = V.semilla(61);
-      g.fillStyle = '#6f604c'; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 260; i++) { g.fillStyle = q() < 0.5 ? 'rgba(150,110,70,0.35)' : 'rgba(110,104,98,0.35)'; g.beginPath(); g.ellipse(q() * w, q() * h, 20 + q() * 40, 14 + q() * 30, q() * 3, 0, 7); g.fill(); }
-      for (let i = 0; i < 1100; i++) {
-        const x = q() * w, y = q() * h, rr = 4 + q() * 12, c = q();
-        const b = 104 + q() * 58;
-        const col = c < 0.9 ? [b + 4, b, b - 8] : c < 0.95 ? [128 + q() * 16, 82, 66] : [206, 202, 194];
-        g.fillStyle = `rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`;
-        g.beginPath(); g.ellipse(x, y, rr, rr * (0.6 + q() * 0.3), q() * 3, 0, 7); g.fill();
-        g.fillStyle = 'rgba(40,32,24,0.28)'; g.beginPath(); g.ellipse(x + rr * 0.25, y + rr * 0.35, rr, rr * 0.4, 0, 0, Math.PI); g.fill();
-      }
-    });
-    texTumulo.wrapS = texTumulo.wrapT = THREE.RepeatWrapping;
-    // Relieve del túmulo: las mismas piedras (misma semilla) como cantos abombados sobre la tierra
-    const relTumulo = V.texturaCanvas(512, 512, (g, w, h) => {
-      const q = V.semilla(61);
-      g.fillStyle = '#3a3a3a'; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 260; i++) { q(); q(); q(); q(); q(); q(); }
-      for (let i = 0; i < 1100; i++) {
-        const x = q() * w, y = q() * h, rr = 4 + q() * 12, c = q(); q(); if (c >= 0.9 && c < 0.95) q(); const k = 0.6 + q() * 0.3, rot = q() * 3;
-        const gr = g.createRadialGradient(x - rr * 0.2, y - rr * 0.2, 0, x, y, rr);
-        gr.addColorStop(0, '#f0f0f0'); gr.addColorStop(0.7, '#a0a0a0'); gr.addColorStop(1, '#505050');
-        g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rr, rr * k, rot, 0, 7); g.fill();
-      }
-    });
-    relTumulo.wrapS = relTumulo.wrapT = THREE.RepeatWrapping;
-    relTumulo.encoding = THREE.LinearEncoding;
-    const matTumulo = mat(baja
-      ? new THREE.MeshLambertMaterial({ map: texTumulo, vertexColors: true, side: THREE.DoubleSide })
-      : new THREE.MeshStandardMaterial({ map: texTumulo, bumpMap: relTumulo, bumpScale: 0.06, roughnessMap: relTumulo, roughness: 1, vertexColors: true, side: THREE.DoubleSide }));
+    const matGranito = V.matGranito(), matLaja = V.matGranito({ tierra: 0, tinte: [0.96, 0.97, 0.99] });
+    const matFuera = V.matGranito({ tierra: 0, tinte: [0.96, 0.97, 0.99], sinCorte: true });     // piedras de la obra: el corte no las toca
+    const matMonzo = V.matGranito({ tinte: [1.16, 0.97, 0.86], liquen: 0.05, tierra: 0.3 });
+    const matSuelta = V.matGranito({ tierra: 0 });
+    const matTumulo = V.matCascajo(-0.05, { ejes: true }), matSeccion = V.matCascajo(0.12, { sinCorte: true });
+    matSeccion.polygonOffset = true; matSeccion.polygonOffsetFactor = matSeccion.polygonOffsetUnits = 2; matSeccion.userData.doble = true; matSeccion.side = THREE.DoubleSide;
 
     // ---------- Superficie del túmulo (una malla que cambia con el momento) ----------
     const P0 = baja ? 0.5 : 0.3, X0 = -20, X1 = 16, Y0 = -16, Y1 = 20;
@@ -117,15 +106,16 @@
     const posT = new Float32Array((nx + 1) * (ny + 1) * 3), colT = new Float32Array(posT.length), uvT = new Float32Array((nx + 1) * (ny + 1) * 2);
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
       const k = j * (nx + 1) + i, x = X0 + i * P0, y = Y0 + j * P0;
-      posT[k * 3] = x; posT[k * 3 + 2] = -y; uvT[k * 2] = x / 5; uvT[k * 2 + 1] = y / 5;
+      posT[k * 3] = x; posT[k * 3 + 2] = -y; uvT[k * 2] = x; uvT[k * 2 + 1] = y;
     }
     gT.setAttribute('position', new THREE.BufferAttribute(posT, 3));
     gT.setAttribute('color', new THREE.BufferAttribute(colT, 3));
     gT.setAttribute('uv', new THREE.BufferAttribute(uvT, 2));
     const tumulo = new THREE.Mesh(gT, matTumulo);
-    tumulo.name = 'tumulo'; tumulo.receiveShadow = true; tumulo.castShadow = !baja;
+    tumulo.name = 'tumulo'; tumulo.renderOrder = 1;
     const gTum = grupo('tumulo', N.DOC, 'Túmulo de piedras y tierra (forma y medidas del informe)');
     gTum.add(tumulo);
+    const gPiedras = V.piedras(ctx, 'bloque', 5, matSuelta, 13); gTum.add(gPiedras);
     const indicesTumulo = (m) => {
       const idx = [];
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -138,42 +128,88 @@
       return idx;
     };
 
-    // Paredes del hueco del vestíbulo (relleno de piedra detrás de los ortostatos), solo cuando está abierto
-    const gParedes = grupo('paredes-vestibulo', N.DED, 'Paredes de piedra del hueco del vestíbulo');
+    // Piedras sueltas de la superficie: posiciones fijas; la altura cambia con el momento
+    const sueltas = [];
     {
-      const pts = [], uvs = [];
-      const quad = (a, b, c, d, ua, ub) => { pts.push(...a, ...b, ...c, ...b, ...d, ...c); uvs.push(ua, 0, ub, 0, ua, 1, ub, 0, ub, 1, ua, 1); };
-      for (const lado of [1, -1]) {
-        const n = 24;
-        for (let i = 0; i < n; i++) {
-          const s0 = CO.hasta + (12 - CO.hasta) * i / n, s1 = CO.hasta + (12 - CO.hasta) * (i + 1) / n;
-          const p0 = V.desdeEje(s0, lado * (semiVest(s0) + 0.12)), p1 = V.desdeEje(s1, lado * (semiVest(s1) + 0.12));
-          const q0 = V.desdeEje(s0, lado * (semiVest(s0) + 0.6)), q1 = V.desdeEje(s1, lado * (semiVest(s1) + 0.6));
-          const h0 = hLleno(q0.x, q0.y), h1 = hLleno(q1.x, q1.y);
-          if (h0 === null || h1 === null) continue;
-          quad([p0.x, -0.05, -p0.y], [p1.x, -0.05, -p1.y], [p0.x, h0, -p0.y], [p1.x, h1, -p1.y], s0 / 2, s1 / 2);
-          quad([p0.x, h0, -p0.y], [p1.x, h1, -p1.y], [q0.x, h0, -q0.y], [q1.x, h1, -q1.y], s0 / 2, s1 / 2);   // remate superior
+      const q = V.semilla(61), paso = baja ? 0.62 : 0.36;
+      for (let y = Y0; y < Y1; y += paso) for (let x = X0; x < X1; x += paso) {
+        const px = x + (q() - 0.5) * paso, py = y + (q() - 0.5) * paso, k = (baja ? 0.17 : 0.105) + 0.15 * Math.pow(q(), 2.2), e = [q() * 6, q() * 6, q() * 6], f = [0.95 + q() * 0.25, 0.9 + q() * 0.25, 1], c = colorPiedra(q), h = q();
+        if (eTumulo(px, py) < 1.03) sueltas.push({ x: px, y: py, k, e, f, c, h });
+      }
+    }
+    function listaSueltas(m) {
+      const l = [];
+      for (const p of sueltas) {
+        let h = hMomento(p.x, p.y, m); const n = V.alturaNatural(p.x, p.y), { s, t } = V.enEje(p.x, p.y);
+        if (h === null) { if (p.h > 0.35) continue; h = n; }      // al borde, algunas piedras rodadas
+        if (m !== 'sellado-relleno' && (enVestibulo(s, t, 0.34) || (vestibuloAbierto(m) && hTalud(p.x, p.y) < h + 0.05))) continue;
+        if ((m === 'hoy' || m === 'construccion') && (Math.hypot(p.x, p.y) < 2.62 || (s > 0 && s < CO.hasta + 0.3 && Math.abs(t) < 0.95))) continue;
+        h = Math.max(h, n); l.push({ p: [p.x, h - p.k * (0.10 + 0.35 * p.h), -p.y], e: p.e, s: [p.k * p.f[0], p.k * p.f[1], p.k], c: p.c });
+      }
+      return l;
+    }
+
+    // Paredes del hueco del vestíbulo: relleno de piedra en talud detrás de los ortostatos, solo cuando está abierto
+    const gParedes = grupo('paredes-vestibulo', N.DED, 'Relleno de piedra a los lados del vestíbulo');
+    {
+      const via = [], W = semiVest(S0) + SEP;
+      for (let i = 0; i <= 26; i++) { const s = 11.6 - (11.6 - S0) * i / 26; via.push([s, semiVest(s) + SEP, 0, 1, 0]); }
+      for (let i = 1; i < 6; i++) { const a = i / 6 * Math.PI / 2; via.push([S0, W, -Math.sin(a), Math.cos(a), zDintel() * V.paso(0.1, 0.9, i / 6)]); }
+      for (let i = 0; i <= 8; i++) via.push([S0, W * (1 - i / 4), -1, 0, zDintel()]);
+      for (let i = 5; i > 0; i--) { const a = i / 6 * Math.PI / 2; via.push([S0, -W, -Math.sin(a), -Math.cos(a), zDintel() * V.paso(0.1, 0.9, i / 6)]); }
+      for (let i = 26; i >= 0; i--) { const s = 11.6 - (11.6 - S0) * i / 26; via.push([s, -semiVest(s) - SEP, 0, -1, 0]); }
+      const FI = 9, pts = [], uv = [], idx = [], piedras = [], q = V.semilla(77); let largo = 0;
+      const en = ([s, t, ns, nt, h0], h) => { const d = (h - h0) * TALUD; return V.desdeEje(s + ns * d, t + nt * d); };
+      const cima = v => { let h = v[4] + 0.05; for (let k = 0; k < 14; k++) { const p = en(v, h), g = hLleno(p.x, p.y); h = h * 0.4 + 0.6 * Math.max(v[4] - 0.05, g === null ? -0.1 : g + 0.03); } return h; };
+      via.forEach((v, i) => {
+        const c = cima(v), ant = via[i - 1]; if (ant) largo += Math.hypot(v[0] - ant[0], v[1] - ant[1]) + 0.12 * (v[2] !== ant[2]);
+        v.c = c; v.l = largo;
+        for (let j = 0; j <= FI + 1; j++) {
+          let h = v[4] - 0.08 + (c - v[4] + 0.08) * Math.min(1, j / FI), p = en(v, h); const b = 0.05 * V.fbm(largo * 2.2, h * 2.2);
+          if (j > FI) { const d = (h - v[4]) * TALUD + 0.5, g = hLleno((p = V.desdeEje(v[0] + v[2] * d, v[1] + v[3] * d)).x, p.y); h = g === null ? -0.1 : g + 0.015; }   // reborde que se apoya en el túmulo
+          pts.push(p.x + b, h, -p.y + b); uv.push(largo, h + (j > FI ? 0.5 : 0)); if (i && j <= FI && c > 0.02 && ant.c > 0.02) { const a = (i - 1) * (FI + 2) + j, d = a + FI + 2; idx.push(a, d, a + 1, d, d + 1, a + 1); } }
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); blanco(g);
+      g.setIndex(idx); g.computeVertexNormals();
+      const m = V.matCascajo(-0.1); m.userData.doble = true; m.side = THREE.DoubleSide;
+      gParedes.add(new THREE.Mesh(g, m));
+      // piedras a la vista en el talud, por tongadas
+      const pl = baja ? 0.42 : 0.27, ph = baja ? 0.34 : 0.21;
+      for (let i = 1; i < via.length; i++) {
+        const a = via[i - 1], b = via[i], n = Math.max(1, Math.round((b.l - a.l) / pl));
+        for (let k = 0; k < n; k++) for (let h = Math.min(a[4], b[4]) + 0.1; h < Math.max(a.c, b.c); h += ph) {
+          const u = (k + q()) / n, v = [0, 1, 2, 3, 4].map(z => a[z] + (b[z] - a[z]) * u), hh = h + (q() - 0.5) * 0.08; if (hh > a.c + (b.c - a.c) * u - 0.02) continue;
+          const p = en(v, hh), z = (baja ? 0.17 : 0.11) + q() * 0.07, w = V.dir(D.rumboAcceso), nX = w.x * v[2] - w.y * v[3], nY = w.y * v[2] + w.x * v[3];
+          piedras.push({ p: [p.x, hh, -p.y], e: [(q() - 0.5) * 0.5, Math.atan2(nX, -nY) + (q() - 0.5) * 0.7, (q() - 0.5) * 0.4], s: [z * (1.0 + q() * 0.3), z * (0.85 + q() * 0.3), z], c: colorPiedra(q) });
         }
       }
-      // Frente sobre la boca del corredor
-      for (let i = 0; i < 8; i++) {
-        const t0 = -0.85 + 1.7 * i / 8, t1 = -0.85 + 1.7 * (i + 1) / 8;
-        const a = V.desdeEje(CO.hasta + 0.05, t0), b = V.desdeEje(CO.hasta + 0.05, t1);
-        const ha = hLleno(a.x, a.y), hb = hLleno(b.x, b.y), z0 = altoCorr(CO.hasta) + 0.22;
-        quad([a.x, z0, -a.y], [b.x, z0, -b.y], [a.x, ha, -a.y], [b.x, hb, -b.y], t0, t1);
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-      g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      g.computeVertexNormals();
-      const m = mat(new THREE.MeshLambertMaterial({ map: texTumulo, side: THREE.DoubleSide }));
-      const paredes = new THREE.Mesh(g, m); paredes.receiveShadow = true; paredes.castShadow = !baja;
-      gParedes.add(paredes);
+      const gp = V.piedras(ctx, 'bloque', 5, matSuelta, 13); gp.userData.fijar(piedras); gParedes.add(gp);
+    }
+    // Relleno que se ve entre las losas de la cámara, sobre la cúpula y a los lados del corredor
+    const gRell = grupo('relleno-interior', N.DED, 'Relleno de piedra y tierra tras las losas');
+    {
+      const m = V.matCascajo(0.02); m.userData.doble = true; m.side = THREE.DoubleSide;
+      const superficie = (nu, nv, f) => {
+        const p = [], uv = [], idx = [];
+        for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const [x, h, y, a, b] = f(i / nu, j / nv); p.push(x, h, -y); uv.push(a, b); if (i < nu && j < nv) { const k = i * (nv + 1) + j, l = k + nv + 1; idx.push(k, l, k + 1, l, l + 1, k + 1); } }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); blanco(g); g.setIndex(idx); g.computeVertexNormals();
+        const o = new THREE.Mesh(g, m); gRell.add(o);
+      };
+      const arco = 17;   // medio hueco de la puerta, en grados
+      superficie(40, 6, (u, v) => { const rb = D.rumboAcceso + arco + (360 - 2 * arco) * u, d = V.dir(rb); return [d.x * RD, -0.1 + 1.85 * v, d.y * RD, u * 15, v * 1.8]; });
+      superficie(40, 8, (u, v) => { const d = V.dir(360 * u), a = RD * (1 - v); return [d.x * a, domo(a) + 0.02, d.y * a, u * 15 * (1 - v), 2 + v * 2.5]; });
+      superficie(6, 3, (u, v) => { const d = V.dir(D.rumboAcceso - arco + 2 * arco * u); return [d.x * RD, 1.32 + 0.45 * v, d.y * RD, u * 1.5, v * 0.5]; });
+      for (const l of [1, -1]) superficie(12, 3, (u, v) => { const s = 1.95 + (CO.hasta + 0.05 - 1.95) * u, p = V.desdeEje(s, l * (CO.ancho / 2 + 0.30)); return [p.x, -0.1 + (altoCorr(s) + 0.35) * v, p.y, s, v]; });
+      superficie(12, 4, (u, v) => { const s = 1.95 + (CO.hasta + 0.05 - 1.95) * u, p = V.desdeEje(s, (v * 2 - 1) * 0.85); return [p.x, altoCorr(s) + 0.27, p.y, s, v * 1.7]; });
+      const q = V.semilla(31), l = [];
+      for (let i = 0; i < (baja ? 70 : 170); i++) { const rb = D.rumboAcceso + arco + 2 + (356 - 2 * arco) * q(), d = V.dir(rb), a = 2.31 + q() * 0.1, k = 0.075 + q() * 0.06; l.push({ p: [d.x * a, 0.05 + q() * 1.62, -d.y * a], e: [q() * 6, q() * 6, q() * 6], s: [k * 1.2, k, k], c: colorPiedra(q) }); }
+      const gp = V.piedras(ctx, 'bloque', 5, matSuelta, 13); gp.userData.fijar(l); gRell.add(gp);
     }
 
     // Tapa de la sección para el modo «ver por dentro»
     const gTapa = new THREE.BufferGeometry();
-    const tapa = new THREE.Mesh(gTapa, new THREE.MeshLambertMaterial({ map: texTumulo, color: 0xd8c4a8, side: THREE.DoubleSide }));
+    const tapa = new THREE.Mesh(gTapa, matSeccion);
     tapa.name = 'tapa-corte'; tapa.visible = false;
     V.marcar(tapa, N.HIP, 'Corte didáctico del túmulo');
     raiz.add(tapa);
@@ -182,40 +218,37 @@
       const pts = [], uvs = [];
       const cav = s => {   // altura de los huecos (cámara, corredor) en la línea del eje
         const a = Math.abs(s);
-        if (s < 2.3 && s > -2.3) return (m === 'uso' || m === 'sellado-fuego' || m === 'sellado-relleno') ? (a < 2.0 ? 1.7 + 0.85 * Math.sqrt(Math.max(0, 1 - (a / 2.05) ** 2)) : 0) : 9;
-        if (s >= 2.3 && s <= CO.hasta) return altoCorr(s) + 0.22;
+        if (a < RD) return (m === 'uso' || m === 'sellado-fuego' || m === 'sellado-relleno') ? domo(a) : 9;
+        if (s >= RD && s <= CO.hasta + 0.35) return altoCorr(s) + 0.27;
         return 0;
       };
-      const n = 160;
+      const n = 220;
       for (let i = 0; i < n; i++) {
         const sa = -16 + 28 * i / n, sb = -16 + 28 * (i + 1) / n;
         const pa = V.desdeEje(sa, 0), pb = V.desdeEje(sb, 0);
-        const ha = hMomento(pa.x, pa.y, m), hb = hMomento(pb.x, pb.y, m);
+        let ha = hMomento(pa.x, pa.y, m), hb = hMomento(pb.x, pb.y, m);
         if (ha === null || hb === null) continue;
-        const abierta = vestibuloAbierto(m) && enVestibulo(sa, 0);
+        const abierta = vestibuloAbierto(m) && sa > S0;
         if (abierta) continue;
+        if (vestibuloAbierto(m)) { ha = Math.min(ha, hTalud(pa.x, pa.y)); hb = Math.min(hb, Math.max(zDintel(), hTalud(pb.x, pb.y))); }
         const ba = Math.min(ha, cav(sa)), bb = Math.min(hb, cav(sb));
         if (ha - ba < 0.02 && hb - bb < 0.02) continue;
         const A = [d.x * sa, ba, -d.y * sa], B = [d.x * sb, bb, -d.y * sb], C = [d.x * sa, ha, -d.y * sa], Dd = [d.x * sb, hb, -d.y * sb];
         pts.push(...A, ...B, ...C, ...B, ...Dd, ...C);
-        uvs.push(sa / 3, ba / 3, sb / 3, bb / 3, sa / 3, ha / 3, sb / 3, bb / 3, sb / 3, hb / 3, sa / 3, ha / 3);
+        uvs.push(sa, ba, sb, bb, sa, ha, sb, bb, sb, hb, sa, ha);
       }
       gTapa.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
       gTapa.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      gTapa.computeVertexNormals();
+      blanco(gTapa); gTapa.computeVertexNormals(); gTapa.computeBoundingSphere();
     }
 
     // ---------- Cámara: 13 ortostatos de granito [DOC] ----------
     const gCam = grupo('camara', N.DOC, 'Ortostato de la cámara (granito)');
     const ortostatos = {};
-    const matCaraLisa = matGranito;
+    const matGrabada = (id, ancho, alto) => V.matGranito({ surcos: V.surcosOrtostato(id, ancho, alto, ctx.calidad), tam: [ancho, alto] });
     CA.losas.forEach((l, i) => {
-      const geo = V.losa(l.ancho, l.alto + 0.25, CA.grueso, i * 3.7 + 1, 0.16);   // 0,25 m hincados en la zanja
-      const conGrabado = !!V.grabados[l.id];
-      const mats = conGrabado
-        ? [matCaraLisa, matCaraLisa, matCaraLisa, matCaraLisa, mat(new THREE.MeshLambertMaterial({ map: V.texturaOrtostato(l.id, l.ancho, l.alto + 0.25, 'fresco') })), matCaraLisa]
-        : matCaraLisa;
-      const o = new THREE.Mesh(geo, mats);
+      const alto = l.alto + 0.25;                             // 0,25 m hincados en la zanja
+      const o = new THREE.Mesh(V.losa(l.ancho + 0.03, alto, CA.grueso, i * 3.7 + 1, 0.10), V.grabados[l.id] ? matGrabada(l.id, l.ancho, alto) : matGranito);
       const d = V.dir(l.rumbo);
       o.position.set(d.x * CA.radioLosas, -0.25, -d.y * CA.radioLosas);
       o.rotation.order = 'YXZ';
@@ -223,53 +256,52 @@
       o.userData.losa = l;
       gCam.add(o);
       ortostatos[l.id] = o;
-      if (conGrabado) V.marcar(o, N.DOC, 'Ortostato grabado U.E. ' + l.id);
+      if (V.grabados[l.id]) V.marcar(o, N.DOC, 'Ortostato grabado U.E. ' + l.id);
     });
     // Calzos de granito en la base de los ortostatos [DOC]
     const gCalzos = grupo('calzos', N.DOC, 'Calzos y cuñas de granito');
     {
-      const gp = V.geoPiedra(5, 0), lista = [];
-      CA.losas.forEach(l => { for (let k = 0; k < 4; k++) { const d = V.dir(l.rumbo + (r() - 0.5) * 12); const rr = CA.radioLosas + 0.28 + r() * 0.25; lista.push([d.x * rr, d.y * rr, 0.12 + r() * 0.12]); } });
-      const im = new THREE.InstancedMesh(gp, matGranito, lista.length);
-      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-      lista.forEach(([x, y, k], i) => { q.setFromEuler(e.set(r() * 3, r() * 3, r() * 3)); m4.compose(pos(x, y, 0.04), q, new THREE.Vector3(k * 1.3, k, k)); im.setMatrixAt(i, m4); });
-      gCalzos.add(im);
+      const l = [], q = V.semilla(15);
+      CA.losas.forEach(o => { for (let k = 0; k < 7; k++) { const fuera = k < 5, d = V.dir(o.rumbo + (q() - 0.5) * 24), rr = fuera ? CA.radioLosas + 0.26 + q() * 0.22 : CA.radioLosas - 0.22 - q() * 0.06, z = fuera ? 0.09 + q() * 0.09 : 0.05 + q() * 0.035; l.push({ p: [d.x * rr, 0.02 + z * 0.3, -d.y * rr], e: [q() * 6, q() * 6, q() * 6], s: [z * 1.25, z * 0.9, z], c: colorPiedra(() => 0.3 + q() * 0.4) }); } });
+      const g = V.piedras(ctx, 'bloque', 5, matGranito, 13); g.userData.fijar(l); gCalzos.add(g);
     }
     // Suelo de uso anaranjado sobre el relleno blanquecino [DOC]
     const gSuelo = grupo('suelo-camara', N.DOC, 'Superficie de uso anaranjada de la cámara');
-    {
-      const disco = new THREE.Mesh(new THREE.CircleGeometry(CA.radioLosas - 0.05, 36), mat(new THREE.MeshLambertMaterial({ color: 0xb7774a })));
-      disco.rotation.x = -Math.PI / 2; disco.position.y = 0.03; disco.receiveShadow = true;
-      gSuelo.add(disco);
-      const pts = [];
-      const ancho = CO.ancho / 2;
-      const a = V.desdeEje(1.8, ancho), b = V.desdeEje(1.8, -ancho), c = V.desdeEje(CO.hasta, ancho), d = V.desdeEje(CO.hasta, -ancho);
-      pts.push(a.x, 0.03, -a.y, b.x, 0.03, -b.y, c.x, 0.03, -c.y, b.x, 0.03, -b.y, d.x, 0.03, -d.y, c.x, 0.03, -c.y);
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.computeVertexNormals();
-      const suelo = new THREE.Mesh(g, mat(new THREE.MeshLambertMaterial({ color: 0xa77250, side: THREE.DoubleSide }))); suelo.receiveShadow = true; suelo.name = 'suelo-corredor';
-      gSuelo.add(suelo);
-    }
+    const suelo = (material, nu, nv, f, color) => {
+      const p = [], uv = [], c = [], idx = [];
+      for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+        const q = f(i / nu, j / nv); p.push(q.x, q.h + 0.016 * V.fbm(q.x * 2.6, q.y * 2.6) + 0.006 * V.fbm(q.x * 11, q.y * 11), -q.y); uv.push(q.x, q.y);
+        const k = color ? color(i / nu, j / nv, q) : 1; c.push(k, k, k); if (i < nu && j < nv) { const a = i * (nv + 1) + j, b = a + nv + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(idx); g.computeVertexNormals();
+      return new THREE.Mesh(g, material);
+    };
+    const matUso = V.matTierra([0.40, 0.200, 0.098], 'uso'); matUso.userData.doble = true; matUso.side = THREE.DoubleSide;
+    const contacto = d => 0.55 + 0.45 * V.paso(0, 0.28, d);      // más oscuro junto a las losas
+    gSuelo.add(suelo(matUso, 48, 12, (u, v) => { const d = V.dir(-360 * u), a = 2.12 * v; return { x: d.x * a, y: d.y * a, h: 0.03 }; }, (u, v, q) => { const e = V.enEje(q.x, q.y); return e.s > 1.4 && Math.abs(e.t) < 0.5 ? 1 : contacto(1.92 - Math.hypot(q.x, q.y)); }));
+    { const m = suelo(matUso, 24, 8, (u, v) => { const s = 1.7 + (CO.hasta + 0.5 - 1.7) * u, p = V.desdeEje(s, (0.5 - v) * 1.1); return { x: p.x, y: p.y, h: 0.026 - 0.05 * V.paso(CO.hasta, CO.hasta + 0.5, s) }; }, (u, v) => contacto(0.5 - Math.abs(v - 0.5) * 1.1)); m.name = 'suelo-corredor'; gSuelo.add(m); }
 
     // ---------- Cubierta de la cámara: falsa cúpula de lajas por aproximación [HIP del equipo de excavación] ----------
     const gCub = grupo('cubierta', N.HIP, 'Falsa cúpula de lajas (propuesta del informe)');
     const hilera = (radio, altura, n, ancho, giro, estado) => {
       for (let i = 0; i < n; i++) {
-        const rb = (i / n) * 360 + giro;
-        const d = V.dir(rb);
-        const laja = new THREE.Mesh(V.losa(ancho, 0.22, 0.95 + r() * 0.3, 50 + i + radio * 10, 0), matGranito);
+        const rb = (i / n) * 360 + giro + (r() - 0.5) * 5, d = V.dir(rb), an = ancho * (0.92 + r() * 0.2);
+        const laja = new THREE.Mesh(V.laja(an, 0.15 + r() * 0.035, 0.92 + r() * 0.24, 50 + i + radio * 10), matLaja);
         laja.rotation.order = 'YXZ';
-        laja.rotation.set(0.06, -rb * Math.PI / 180, (r() - 0.5) * 0.08);
-        laja.position.set(d.x * radio, altura, -d.y * radio);
+        laja.rotation.set(0.05 + (r() - 0.5) * 0.04, -rb * Math.PI / 180, (r() - 0.5) * 0.07);
+        const a = radio + (r() - 0.5) * 0.08; laja.position.set(d.x * a, altura + (r() - 0.5) * 0.03, -d.y * a);
         laja.userData.estado = estado;
         gCub.add(laja);
       }
     };
-    hilera(1.95, 1.62, 11, 1.25, 8, 0);     // primera hilada, sobre las cabezas de los ortostatos
-    hilera(1.6, 1.86, 10, 1.05, 24, 1);
-    hilera(1.2, 2.1, 8, 0.95, 4, 2);
-    hilera(0.78, 2.32, 6, 0.85, 30, 2);
-    const cierre = new THREE.Mesh(V.losa(1.5, 0.24, 1.35, 99, 0), matGranito);
-    cierre.position.set(0, 2.42, 0); cierre.userData.estado = 3;
+    hilera(1.96, 1.62, 11, 1.28, 8, 0);     // primera hilada, sobre las cabezas de los ortostatos
+    hilera(1.72, 1.77, 11, 1.10, 24, 0);
+    hilera(1.46, 1.92, 9, 1.12, 4, 1);
+    hilera(1.18, 2.07, 8, 1.02, 30, 2);
+    hilera(0.90, 2.22, 6, 1.02, 12, 2);
+    hilera(0.64, 2.36, 4, 1.00, 40, 2);
+    const cierre = new THREE.Mesh(V.laja(1.25, 0.18, 1.15, 99), matLaja);
+    cierre.position.set(0, 2.50, 0); cierre.userData.estado = 3;
     gCub.add(cierre);
 
     // ---------- Corredor: 9 ortostatos y losas planas de cubierta [DOC] ----------
@@ -285,9 +317,7 @@
         let h = alto(sm) + (r() - 0.5) * 0.08, l = largo;
         let id = null;
         if (ultimo && i === n - 1) { h = 0.455; l = 0.74; id = 'acceso'; }    // el ortostato del acceso con 3 cazoletas [DOC]
-        const geo = V.losa(l, h + 0.2, 0.26, 200 + i * 7 + lado * 3 + s0, 0.1);
-        const mats = id ? [matGranito, matGranito, matGranito, matGranito, mat(new THREE.MeshLambertMaterial({ map: V.texturaOrtostato(id, l, h + 0.2, 'fresco') })), matGranito] : matGranito;
-        const o = new THREE.Mesh(geo, mats);
+        const o = new THREE.Mesh(V.losa(l + 0.02, h + 0.2, 0.26, 200 + i * 7 + lado * 3 + s0, 0.07), id ? matGrabada(id, l, h + 0.2) : matGranito);
         // la cara +z mira al interior del pasillo: normal de la línea que apunta hacia el eje
         const ax = V.dir(D.rumboAcceso), haciaEje = lado > 0 ? { x: ax.y, y: -ax.x } : { x: -ax.y, y: ax.x };
         const Lx = pb.x - pa.x, Ly = pb.y - pa.y, Ll = Math.hypot(Lx, Ly);
@@ -296,7 +326,7 @@
         o.rotation.order = 'YXZ';
         o.rotation.set(0.04, Math.atan2(nX, -nY), 0);
         o.position.set(p.x, -0.2, -p.y);
-        if (id) { o.userData.losa = { id, ancho: l, alto: h + 0.2 }; ortostatos[id] = o; V.marcar(o, N.DOC, 'Ortostato del acceso con cazoletas'); }
+        if (id) { ortostatos[id] = o; V.marcar(o, N.DOC, 'Ortostato del acceso con cazoletas'); }
         destino.add(o);
         piezas.push(o);
       }
@@ -310,9 +340,9 @@
     for (let i = 0; i < 4; i++) {
       const sa = CO.desde - 0.1 + i * (CO.hasta - CO.desde + 0.1) / 4, sm = sa + (CO.hasta - CO.desde + 0.1) / 8;
       const p = V.desdeEje(sm, 0);
-      const losa = new THREE.Mesh(V.losa(1.75, 0.2, 0.92, 300 + i, 0), matGranito);
+      const losa = new THREE.Mesh(V.laja(1.7, 0.2, 0.95, 300 + i), matLaja);
       losa.rotation.order = 'YXZ';
-      losa.rotation.set(0, -D.rumboAcceso * Math.PI / 180, 0);
+      losa.rotation.set((r() - 0.5) * 0.04, RUMBO + (r() - 0.5) * 0.06, (r() - 0.5) * 0.05);
       losa.position.set(p.x, altoCorr(sm) + 0.02, -p.y);
       losa.userData.orden = i;
       gCubCorr.add(losa);
@@ -321,7 +351,7 @@
     // Dintel del acceso al corredor
     {
       const p = V.desdeEje(CO.hasta + 0.1, 0);
-      const dintel = new THREE.Mesh(V.losa(2.1, 0.24, 0.5, 333, 0), matGranito);
+      const dintel = new THREE.Mesh(V.laja(2.1, 0.25, 0.5, 333), matGranito);
       dintel.rotation.order = 'YXZ'; dintel.rotation.set(0, -D.rumboAcceso * Math.PI / 180, 0);
       dintel.position.set(p.x, altoCorr(CO.hasta) + 0.02, -p.y);
       gCubCorr.add(V.marcar(dintel, N.DOC, 'Dintel del corredor'));
@@ -335,271 +365,177 @@
 
     // ---------- Anillos de piedra del túmulo [DOC: «refuerzos y anillos de piedra»; posición: HIP] ----------
     const gAnillos = grupo('anillos', N.HIP, 'Anillos de contención del túmulo (posición hipotética)');
+    const anillos = [];
     {
-      const gp = V.geoPiedra(9, 0), lista = [];
-      const c = centroT(), a = TU.rumboEjeLargo * Math.PI / 180;
-      for (const [e, alto, cuantos] of [[0.56, 1.2, 150], [0.985, 0.45, 260]]) {
-        for (let i = 0; i < cuantos; i++) {
-          const th = (i / cuantos) * Math.PI * 2;
-          const L = Math.cos(th) * TU.ejeLargo / 2 * e, S = Math.sin(th) * TU.ejeCorto / 2 * e;
-          const x = c.x + L * Math.sin(a) + S * Math.cos(a), y = c.y + L * Math.cos(a) - S * Math.sin(a);
-          const { s, t } = V.enEje(x, y);
-          if (enVestibulo(s, t, 0.4)) continue;
-          for (let k = 0; k < Math.round(alto / 0.3); k++) lista.push([x + (r() - 0.5) * 0.15, y + (r() - 0.5) * 0.15, 0.12 + k * 0.28, 0.2 + r() * 0.1, e]);
-        }
+      const c = centroT(), a = TU.rumboEjeLargo * Math.PI / 180, q = V.semilla(9);
+      for (const [e, alto, cuantos] of [[0.56, 1.2, 130], [0.985, 0.45, 230]]) for (let i = 0; i < cuantos; i++) {
+        const th = (i / cuantos) * Math.PI * 2, L = Math.cos(th) * TU.ejeLargo / 2 * e, S = Math.sin(th) * TU.ejeCorto / 2 * e;
+        const x = c.x + L * Math.sin(a) + S * Math.cos(a), y = c.y + L * Math.cos(a) - S * Math.sin(a), { s, t } = V.enEje(x, y);
+        if (enVestibulo(s, t, 0.45)) continue;
+        const giro = Math.atan2(x - c.x, -(y - c.y));
+        for (let k = 0; k < Math.round(alto / 0.3); k++) { const z = 0.19 + q() * 0.09; anillos.push({ x: x + (q() - 0.5) * 0.12, y: y + (q() - 0.5) * 0.12, h: 0.10 + k * 0.27, ext: e > 0.9, e: [(q() - 0.5) * 0.5, giro + (q() - 0.5) * 0.5, (q() - 0.5) * 0.4], s: [z * 1.4, z * 0.85, z], c: colorPiedra(() => q() * 0.85) }); }
       }
-      const im = new THREE.InstancedMesh(gp, matGranito, lista.length);
-      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler();
-      lista.forEach(([x, y, h, k], i) => { q.setFromEuler(eu.set(r(), r() * 3, r())); m4.compose(pos(x, y, h), q, new THREE.Vector3(k * 1.5, k, k * 1.2)); im.setMatrixAt(i, m4); });
-      im.userData.lista = lista;
-      gAnillos.add(im);
-      gAnillos.userData.im = im;
     }
+    const gAn = V.piedras(ctx, 'bloque', 5, matSuelta, 16); gAnillos.add(gAn);
 
     // ---------- Molinos barquiformes reutilizados en el túmulo [DOC] ----------
     const gMol = grupo('molinos', N.DOC, 'Molinos barquiformes reutilizados en el túmulo');
     const molinos = [];
-    for (const [s, t] of [[-4, 4.5], [-6.5, -3.2], [1.5, -5.5], [-2, 7.8]]) {
-      const g = new THREE.SphereGeometry(1, 14, 6); g.scale(0.32, 0.1, 0.16);
-      const p_ = g.attributes.position;
-      for (let i = 0; i < p_.count; i++) if (p_.getY(i) > 0.04) p_.setY(i, 0.04 + (p_.getY(i) - 0.04) * 0.2);   // cara de moler cóncava y gastada
-      g.computeVertexNormals();
-      const m = new THREE.Mesh(g, matGranito);
-      const p = V.desdeEje(s, t);
-      m.userData.xy = p; m.rotation.y = r() * 3;
+    for (const [s, t, roto] of [[-4, 4.5, 1], [-6.5, -3.2, 1], [1.5, -5.5, 0], [-2, 7.8, 1]]) {
+      const m = V.pieza(roto ? 'molino_roto' : 'molino', true);   // aparecieron rotos: ya no servían para moler
+      m.userData.xy = V.desdeEje(s, t); m.rotation.set((r() - 0.5) * 0.7, r() * 3, 0.5 + r() * 0.8);
       gMol.add(m); molinos.push(m);
     }
 
-    // ---------- Ajuar ----------
-    const matSilex = mat(new THREE.MeshLambertMaterial({ color: 0xc9b9a0 }));
-    const matCalcedonia = mat(new THREE.MeshLambertMaterial({ color: 0xd8cfc0 }));
-    const matPulido = mat(new THREE.MeshPhongMaterial({ color: 0x4f5a52, shininess: 40 }));
-    const matVariscita = mat(new THREE.MeshPhongMaterial({ color: 0x3fae86, shininess: 60 }));
-    const matCuenta2 = mat(new THREE.MeshPhongMaterial({ color: 0x9ec7a8, shininess: 40 }));
-    const geoPunta = (() => { const s = new THREE.Shape(); s.moveTo(0, 0.035); s.lineTo(0.014, -0.012); s.lineTo(0.006, -0.02); s.lineTo(0, -0.014); s.lineTo(-0.006, -0.02); s.lineTo(-0.014, -0.012); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.004, bevelEnabled: false }); })();
-    const geoLamina = new THREE.BoxGeometry(0.018, 0.004, 0.11);
-    const geoHacha = (() => { const g = new THREE.SphereGeometry(1, 10, 6); g.scale(0.035, 0.018, 0.075); return g; })();
-    const geoCuenta = new THREE.TorusGeometry(0.008, 0.004, 5, 10);
-    function ofrenda(destino, x, y, h, cuantas, semilla) {
+    // ---------- Ajuar [DOC: tipos de piezas] ----------
+    const AJUAR = ['punta0', 'lamina', 'hacha_pulida', 'cuenta', 'azuela', 'punta1', 'cuenta', 'lamina'];
+    function ofrenda(destino, x, y, h, cuantas, semilla, ancho) {
       const q = V.semilla(semilla);
-      const tipos = [[geoPunta, matSilex, -Math.PI / 2], [geoLamina, matCalcedonia, 0], [geoHacha, matPulido, 0], [geoCuenta, matVariscita, -Math.PI / 2], [geoCuenta, matCuenta2, -Math.PI / 2]];
       for (let i = 0; i < cuantas; i++) {
-        const [g, m, rx] = tipos[i % tipos.length];
-        const o = new THREE.Mesh(g, m);
-        o.position.set(x + (q() - 0.5) * 0.35, h + 0.012, -(y + (q() - 0.5) * 0.35));
-        o.rotation.set(rx, q() * 6, 0);
+        const n = AJUAR[(i + semilla) % AJUAR.length], o = V.pieza(n, true), d = ancho || 0.34;
+        o.position.set(x + (q() - 0.5) * d, h + (n === 'hacha_pulida' ? 0.017 : n === 'azuela' ? 0.012 : 0.005), -(y + (q() - 0.5) * d));
+        if (/punta/.test(n)) o.rotation.set(-Math.PI / 2, 0, q() * 6); else o.rotation.set(0, q() * 6, 0);
         destino.add(o);
+        if (n === 'cuenta') for (let k = 0; k < 4; k++) { const b = V.pieza('cuenta', true); b.position.copy(o.position).add(new THREE.Vector3((q() - 0.5) * 0.07, 0, (q() - 0.5) * 0.07)); b.rotation.set(q() * 0.6, q() * 6, 0); destino.add(b); }
       }
     }
     // Agrupaciones de piedras con material lítico sobre el suelo de la cámara (U.E. 80, 82, 83, 84 y 124) [DOC; posición: croquis]
     const gAgr = grupo('agrupaciones', N.DOC, 'Agrupaciones de piedras con ofrendas (U.E. 80-84 y 124)');
     {
-      const gp = V.geoPiedra(13, 0);
+      const q = V.semilla(44), l = [];
       [[-0.85, 0.9], [0.2, 0.75], [-0.8, -0.6], [0.75, -0.15], [0.1, -0.95]].forEach(([x, y], j) => {
-        for (let k = 0; k < 7; k++) {
-          const m = new THREE.Mesh(gp, matGranito);
-          const a = k / 7 * 6.28, rr = 0.12 + 0.12 * (k % 2);
-          m.position.set(x + Math.cos(a) * rr, 0.07, -(y + Math.sin(a) * rr));
-          m.scale.set(0.09 + r() * 0.05, 0.07, 0.08 + r() * 0.05);
-          gAgr.add(m);
+        for (let k = 0; k < 15; k++) {
+          const dentro = k > 9, a = k / (dentro ? 5 : 10) * 6.28 + q() * 0.4, rr = dentro ? 0.09 + q() * 0.05 : 0.21 + q() * 0.07, z = dentro ? 0.055 + q() * 0.025 : 0.05 + q() * 0.05;
+          l.push({ p: [x + Math.cos(a) * rr, 0.025 + z * 0.45, -(y + Math.sin(a) * rr)], e: [(q() - 0.5) * 0.7, q() * 6, (q() - 0.5) * 0.7], s: [z * 1.35, z * 0.75, z], c: colorPiedra(() => q() * 0.93) });
         }
-        ofrenda(gAgr, x, y, 0.11, 6, 40 + j);
+        ofrenda(gAgr, x, y, 0.115, 4, 40 + j, 0.2); ofrenda(gAgr, x + 0.02, y + 0.03, 0.037, 5, 50 + j, 0.78);
       });
+      const g = V.piedras(ctx, 'bloque', 5, matSuelta, 13); g.userData.fijar(l); gAgr.add(g);
     }
-    // Depósito de cuencos pintados, puntas y cuentas junto al dintel (U.E. 61) [DOC]
-    const gCuencos = grupo('cuencos', N.DOC, 'Cuencos con decoración pintada en negro (U.E. 61)');
+    // Depósito de cuencos pintados junto al corredor (U.E. 61) [DOC]
+    const gCuencos = grupo('cuencos', N.DOC, 'Depósito de cuencos pintados en negro, puntas y cuentas (U.E. 61)');
     {
-      const texCuenco = V.texturaCanvas(128, 32, (g, w, h) => {
-        g.fillStyle = '#b06a42'; g.fillRect(0, 0, w, h);
-        g.strokeStyle = '#1e1712'; g.lineWidth = 2.5;
-        for (let i = 0; i < 10; i++) { g.beginPath(); g.arc(i * 13 + 6, 4, 6, 0.2, Math.PI - 0.2); g.stroke(); }   // pequeños trazos curvos junto al borde
+      [[0.38, -0.12, 0], [0.55, 0.06, 1], [0.37, 0.17, 2], [0.60, -0.17, 3]].forEach(([ds, t, k]) => {
+        const p = V.desdeEje(CO.hasta + ds, t), c = V.pieza('cuenco_pintado', true); c.position.set(p.x, 0.012, -p.y); c.rotation.set((k % 2) * 0.10, k * 1.7, 0.05 * k); c.scale.setScalar(0.92 + 0.06 * k); gCuencos.add(c);
       });
-      const matCuenco = mat(new THREE.MeshLambertMaterial({ map: texCuenco, side: THREE.DoubleSide }));
-      const gC = new THREE.SphereGeometry(0.07, 14, 6, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5);
-      for (let i = 0; i < 4; i++) {
-        const p = V.desdeEje(CO.hasta + 0.35 + (i % 2) * 0.2, 0.25 + Math.floor(i / 2) * 0.22 - 0.35);
-        const c = new THREE.Mesh(gC, matCuenco);
-        c.position.set(p.x, 0.075, -p.y);
-        gCuencos.add(c);
-      }
-      const p = V.desdeEje(CO.hasta + 0.45, -0.3);
-      ofrenda(gCuencos, p.x, p.y, 0.02, 8, 90);
+      const p = V.desdeEje(CO.hasta + 0.62, 0.30); ofrenda(gCuencos, p.x, p.y, 0.02, 9, 90, 0.4);
     }
 
     // ---------- Clausura: losa de cierre, hoguera en el corredor y cierre de madera ----------
     const gCierre = grupo('losa-cierre', N.DOC, 'Ortostato de cierre de monzogranito (U.E. 77)');
     {
-      const g = new THREE.CylinderGeometry(0.5, 0.5, 0.28, 18); g.scale(1, 1, 1);
-      g.rotateX(Math.PI / 2); g.scale(1, 1.18, 1);
-      const p = V.desdeEje(2.05, 0);
-      const losa = new THREE.Mesh(g, matMonzo);
-      losa.rotation.y = -D.rumboAcceso * Math.PI / 180;
-      losa.position.set(p.x, 0.6, -p.y);
-      gCierre.add(losa);
+      const p = V.desdeEje(2.05, 0), losa = new THREE.Mesh(V.losa(1.04, 1.22, 0.28, 77, 0.02, { oval: true }), matMonzo);
+      losa.rotation.y = RUMBO; losa.position.set(p.x, 0.0, -p.y); gCierre.add(losa);
     }
     // Ceniza y carbones bajo la hoguera [DOC]
     const gCeniza = grupo('ceniza', N.DOC, 'Cenizas y carbones de la gran hoguera');
     {
-      const pts = [];
+      const m = suelo(V.matTierra([0.155, 0.145, 0.132], 'ceniza'), 26, 8, (u, v) => { const s = 2.2 + (CO.hasta - 2.15) * u, p = V.desdeEje(s, (0.5 - v) * 0.96); return { x: p.x, y: p.y, h: 0.052 + 0.03 * Math.sin(Math.PI * v) * (1 - u * 0.7) }; }, (u, v) => 0.86 + 0.14 * V.paso(0, 0.25, 1 - u));
+      gCeniza.add(m);
       const q = V.semilla(3);
-      for (let i = 0; i < 140; i++) { const p = V.desdeEje(2.3 + q() * 2.9, (q() - 0.5) * 0.85); pts.push([p.x, p.y]); }
-      // capa de ceniza gris con carbones negros a lo largo del corredor
-      const texCeniza = V.texturaCanvas(64, 256, (g, w, h) => {
-        g.fillStyle = '#6d6862'; g.fillRect(0, 0, w, h);
-        const q2 = V.semilla(8);
-        for (let i = 0; i < 260; i++) { g.fillStyle = q2() < 0.55 ? 'rgba(25,22,20,0.85)' : 'rgba(160,155,150,0.5)'; g.fillRect(q2() * w, q2() * h, 1 + q2() * 4, 1 + q2() * 3); }
-      });
-      const cen = new THREE.Mesh(new THREE.PlaneGeometry(CO.ancho - 0.06, CO.hasta - 2.2), mat(new THREE.MeshLambertMaterial({ map: texCeniza })));
-      const pc = V.desdeEje((2.2 + CO.hasta) / 2, 0);
-      cen.rotation.order = 'YXZ'; cen.rotation.set(-Math.PI / 2, -D.rumboAcceso * Math.PI / 180, 0);
-      cen.position.set(pc.x, 0.045, -pc.y);
-      gCeniza.add(cen);
-      const p = V.desdeEje(3.0, 0.1);
-      ofrenda(gCeniza, p.x, p.y, 0.04, 9, 77);
+      for (let i = 0; i < 12; i++) { const p = V.desdeEje(2.4 + q() * 2.3, (q() - 0.5) * 0.6), c = V.pieza('leno' + i % 3, true), k = 0.35 + q() * 0.55; c.scale.setScalar(k); c.position.set(p.x, 0.075 + 0.02 * k, -p.y); c.rotation.set(0, q() * 6, (q() - 0.5) * 0.3); gCeniza.add(c); }
+      const p = V.desdeEje(3.0, 0.1); ofrenda(gCeniza, p.x, p.y, 0.085, 9, 77, 0.5);
     }
-    // Fuego: llamas animadas, brasas, humo y luz [la hoguera está DOC; su aspecto, HIP]
+    // Fuego: llamas, humo y luz [la hoguera está DOC; su aspecto, HIP]
+    const luz = ctx.luzPunto = new THREE.PointLight(0xffc084, 0, 9, 1.5); scene.add(luz);     // la misma luz sirve de antorcha en el paseo
     const gFuego = grupo('fuego', N.HIP, 'Hoguera ritual (aspecto hipotético)');
-    const llamas = [], humos = [];
-    {
-      const texLlama = V.texturaCanvas(64, 128, (g, w, h) => {
-        const gr = g.createRadialGradient(w / 2, h * 0.7, 2, w / 2, h * 0.62, w * 0.55);
-        gr.addColorStop(0, 'rgba(255,245,200,1)'); gr.addColorStop(0.35, 'rgba(255,170,50,0.9)'); gr.addColorStop(1, 'rgba(200,40,0,0)');
-        g.fillStyle = gr; g.beginPath(); g.ellipse(w / 2, h * 0.62, w * 0.45, h * 0.45, 0, 0, 7); g.fill();
-      });
-      const texHumo = V.texturaCanvas(64, 64, (g, w, h) => {
-        const gr = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
-        gr.addColorStop(0, 'rgba(120,115,110,0.55)'); gr.addColorStop(1, 'rgba(120,115,110,0)');
-        g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      });
-      for (let i = 0; i < 16; i++) {
-        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texLlama, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-        const p = V.desdeEje(2.35 + (i % 8) * 0.32, ((i * 0.37) % 0.6) - 0.3);
-        s.userData = { base: new THREE.Vector3(p.x, 0.25, -p.y), fase: i * 1.7, alto: 0.35 + (i % 3) * 0.12 * (1 - (i % 8) / 10) };
-        gFuego.add(s); llamas.push(s);
-      }
-      for (let i = 0; i < 22; i++) {
-        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texHumo, depthWrite: false, transparent: true, opacity: 0.7 }));
-        s.userData = { fase: i / 22 };
-        gFuego.add(s); humos.push(s);
-      }
-      const luz = new THREE.PointLight(0xff9a3c, 2.4, 9, 1.6);
-      const p = V.desdeEje(3.0, 0); luz.position.set(p.x, 0.6, -p.y);
-      gFuego.add(luz); gFuego.userData.luz = luz;
-    }
+    const fuego = V.crearFuego(ctx); gFuego.add(fuego);
     // Cierre de madera de la boca del corredor antes de rellenar el vestíbulo [DED en el informe]
     const gMadera = grupo('cierre-madera', N.DED, 'Cierre de madera de la boca del corredor');
-    for (let i = 0; i < 5; i++) {
-      const p = V.desdeEje(CO.hasta + 0.02, -0.5 + i * 0.25);
-      const tabla = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.0, 0.06), V.mat(0x7a5634));
-      tabla.rotation.y = -D.rumboAcceso * Math.PI / 180; tabla.rotation.z = (r() - 0.5) * 0.06;
-      tabla.position.set(p.x, 0.48, -p.y);
-      gMadera.add(tabla);
+    for (let i = 0; i < 6; i++) {
+      const p = V.desdeEje(CO.hasta + 0.27 + (i % 2) * 0.02, -0.46 + i * 0.185), o = V.pieza('madero' + i % 3, true);
+      o.rotation.set(0.02, i * 1.9, (r() - 0.5) * 0.05); o.scale.set(0.95, 0.80 + r() * 0.08, 0.95); o.position.set(p.x, 0, -p.y); gMadera.add(o);
     }
+    { const p = V.desdeEje(CO.hasta + 0.42, 0.02), o = V.pieza('palanca', true); o.scale.set(0.9, 0.9, 0.40); o.rotation.order = 'YXZ'; o.rotation.set(0.05, RUMBO + Math.PI / 2, 0); o.position.set(p.x, 0.52, -p.y); gMadera.add(o); }
 
     // ---------- Obra en marcha (construcción) [HIP: técnicas deducidas de otros megalitos] ----------
     const gObra = grupo('obra', N.HIP, 'Trineo, rodillos y palancas (técnica hipotética)');
     {
-      const madera = V.mat(0x7a5a3a);
-      const tronco = (largo, rad) => new THREE.CylinderGeometry(rad, rad * 1.1, largo, 7);
-      // Trineo de madera sobre rodillos con una laja de cubierta, junto al vestíbulo
-      const base = V.desdeEje(12.8, 2.6);
-      const trineo = new THREE.Group();
-      for (const t of [-0.45, 0.45]) { const v = new THREE.Mesh(tronco(2.4, 0.08), madera); v.rotation.x = Math.PI / 2; v.position.set(t, 0.32, 0); trineo.add(v); }
-      for (let i = 0; i < 5; i++) { const ro = new THREE.Mesh(tronco(1.4, 0.11), madera); ro.rotation.z = Math.PI / 2; ro.position.set(0, 0.11, -1.4 + i * 0.7); trineo.add(ro); }
-      const laja = new THREE.Mesh(V.losa(1.3, 0.24, 1.9, 404, 0), matGranito); laja.position.y = 0.4; trineo.add(laja);
-      trineo.position.set(base.x, V.alturaNatural(base.x, base.y), -base.y);
-      trineo.rotation.y = -D.rumboAcceso * Math.PI / 180;
-      gObra.add(trineo);
+      // Trineo de madera sobre rodillos con una laja de cubierta, junto al vestíbulo; avanza hacia la cámara
+      const base = V.desdeEje(13.4, 2.6), d = V.dir(D.rumboAcceso), trineo = V.pieza('trineo');
+      trineo.position.set(base.x, V.alturaNatural(base.x, base.y) + 0.165, -base.y); trineo.rotation.y = Math.atan2(-d.x, d.y);
+      const laja = new THREE.Mesh(V.laja(1.15, 0.24, 1.8, 404), matFuera); laja.position.set(0, 0.245, -0.05); laja.rotation.y = 0.04; trineo.add(laja);
+      gObra.add(trineo); ctx.trineo = trineo;
+      for (const [ds, k] of [[-0.95, 0], [-0.3, 1], [0.38, 2], [1.02, 0], [2.3, 1], [3.1, 2]]) { const p = V.desdeEje(13.4 + ds, 2.6 + (k - 1) * 0.06), o = V.pieza('rodillo' + k); o.position.set(p.x, V.alturaNatural(p.x, p.y) + 0.085, -p.y); o.rotation.order = 'YXZ'; o.rotation.set(k * 2, RUMBO + (k - 1) * 0.05 * (ds > 2 ? 4 : 1), 0); gObra.add(o); }
       // Palancas apoyadas en la cámara y montón de lajas preparadas
-      for (const [rb, inc] of [[200, 0.5], [320, 0.6]]) {
-        const d = V.dir(rb);
-        const pa = new THREE.Mesh(tronco(3, 0.06), madera);
-        pa.position.set(d.x * 2.9, 1.0, -d.y * 2.9);
-        pa.rotation.order = 'YXZ'; pa.rotation.set(inc, -rb * Math.PI / 180, 0);
+      for (const [rb, inc] of [[200, -0.62], [318, -0.7]]) {
+        const e = V.dir(rb), pa = V.pieza('palanca');
+        pa.position.set(e.x * 3.05, 1.98, -e.y * 3.05); pa.rotation.order = 'YXZ'; pa.rotation.set(-inc, Math.atan2(-e.x, e.y), 0);
         gObra.add(pa);
       }
       const monton = V.desdeEje(-1, -7.5);
-      for (let i = 0; i < 5; i++) {
-        const l = new THREE.Mesh(V.losa(1.1 + r() * 0.4, 0.2, 1.0 + r() * 0.3, 500 + i, 0), matGranito);
-        l.position.set(monton.x + (r() - 0.5) * 0.3, 1.25 + 0.21 * i, -monton.y + (r() - 0.5) * 0.3);
-        l.rotation.y = r() * 3;
+      for (let i = 0; i < 6; i++) {
+        const l = new THREE.Mesh(V.laja(1.05 + r() * 0.4, 0.17 + r() * 0.05, 1.0 + r() * 0.3, 500 + i), matFuera);
+        l.position.set(monton.x + (r() - 0.5) * 0.3, 1.2 + 0.19 * i, -monton.y + (r() - 0.5) * 0.3);
+        l.rotation.set((r() - 0.5) * 0.06, r() * 3, (r() - 0.5) * 0.06);
         gObra.add(l);
       }
       // Bloques recién partidos en la lancha de granito cercana (posible cantera) [DED]
-      for (let i = 0; i < 4; i++) {
-        const b = new THREE.Mesh(V.losa(1.2, 0.5, 0.6, 600 + i, 0.05), matGranito);
-        b.position.set(-15 + i * 1.4, 0.05, -(16 + (i % 2) * 1.2)); b.rotation.set(0, r() * 2, Math.PI / 2 * (i % 2));
-        gObra.add(b);
+      for (let i = 0; i < 5; i++) {
+        const x = -15.5 + i * 1.35, y = 15.6 + (i % 2) * 1.5, b = new THREE.Mesh(V.laja(1.0 + r() * 0.4, 0.28 + r() * 0.12, 1.3, 600 + i), matFuera);
+        b.position.set(x, V.alturaNatural(x, y) + 0.10, -y); b.rotation.set((r() - 0.5) * 0.3, r() * 6, (r() - 0.5) * 0.3); gObra.add(b);
       }
     }
-    [raiz].forEach(sombra);
+    [raiz].forEach(sombra); luz.castShadow = false;
 
     // ---------- Momentos ----------
     const estado = { momento: 'uso', corte: false, resaltar: false };
     const visibles = {
       construccion: ['tumulo', 'camara', 'calzos', 'suelo-camara', 'cubierta', 'corredor', 'cubierta-corredor', 'vestibulo', 'anillos', 'molinos', 'obra'],
-      uso: ['tumulo', 'paredes-vestibulo', 'camara', 'calzos', 'suelo-camara', 'cubierta', 'corredor', 'cubierta-corredor', 'vestibulo', 'agrupaciones'],
-      'sellado-fuego': ['tumulo', 'paredes-vestibulo', 'camara', 'calzos', 'suelo-camara', 'cubierta', 'corredor', 'cubierta-corredor', 'vestibulo', 'agrupaciones', 'losa-cierre', 'ceniza', 'fuego', 'cuencos'],
-      'sellado-relleno': ['tumulo', 'camara', 'calzos', 'suelo-camara', 'cubierta', 'corredor', 'cubierta-corredor', 'vestibulo', 'agrupaciones', 'losa-cierre', 'ceniza', 'cuencos', 'cierre-madera'],
+      uso: ['tumulo', 'paredes-vestibulo', 'relleno-interior', 'camara', 'calzos', 'suelo-camara', 'cubierta', 'corredor', 'cubierta-corredor', 'vestibulo', 'agrupaciones'],
+      'sellado-fuego': ['tumulo', 'paredes-vestibulo', 'relleno-interior', 'camara', 'calzos', 'suelo-camara', 'cubierta', 'corredor', 'cubierta-corredor', 'vestibulo', 'agrupaciones', 'losa-cierre', 'ceniza', 'fuego', 'cuencos'],
+      'sellado-relleno': ['tumulo', 'relleno-interior', 'camara', 'calzos', 'suelo-camara', 'cubierta', 'corredor', 'cubierta-corredor', 'vestibulo', 'agrupaciones', 'losa-cierre', 'ceniza', 'cuencos', 'cierre-madera'],
       hoy: ['tumulo', 'camara', 'calzos', 'suelo-camara', 'corredor', 'cubierta-corredor', 'vestibulo', 'anillos', 'molinos'],
     };
 
     function actualizarTumulo(m) {
+      const abierto = vestibuloAbierto(m);
       for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
-        const k = j * (nx + 1) + i, x = X0 + i * P0, y = Y0 + j * P0;
-        const h = hMomento(x, y, m);
-        posT[k * 3 + 1] = h === null ? V.alturaNatural(x, y) - 0.3 : Math.max(h, V.alturaNatural(x, y) - 0.06);
-        // tono: más claro donde está el relleno nuevo del vestíbulo; polvoriento hoy
+        const k = j * (nx + 1) + i, x = X0 + i * P0, y = Y0 + j * P0, n = V.alturaNatural(x, y);
+        let h = hMomento(x, y, m);
+        if (h !== null && abierto) { const t = hTalud(x, y); if (t < h + 0.25) h = Math.max(-0.1, Math.min(h, t - 0.22)); }
+        posT[k * 3 + 1] = h === null ? n - 0.3 : abierto && h < 0.05 ? h : Math.max(h, n - 0.06);
+        // tono: más anaranjado en el relleno nuevo del vestíbulo; polvoriento hoy
         let cr = 1, cg = 1, cb = 1;
         const { s, t } = V.enEje(x, y);
-        if (m === 'sellado-relleno' && enVestibulo(s, t, 0.3)) { cr = 1.05; cg = 0.9; cb = 0.74; }
-        if (m === 'hoy') { cr = 0.95; cg = 0.92; cb = 0.86; }
-        if (m === 'construccion' && eTumulo(x, y) > 0.56) { cr = 0.9; cg = 0.88; cb = 0.82; }
+        if (m === 'sellado-relleno' && enVestibulo(s, t, 0.3)) { cr = 1.16; cg = 0.94; cb = 0.74; }
+        if (m === 'hoy') { cr = 1.10; cg = 1.03; cb = 0.92; }
+        if (m === 'construccion' && eTumulo(x, y) > 0.56) { cr = 0.92; cg = 0.88; cb = 0.82; }
         colT[k * 3] = cr; colT[k * 3 + 1] = cg; colT[k * 3 + 2] = cb;
       }
       gT.setIndex(indicesTumulo(m));
       gT.attributes.position.needsUpdate = true; gT.attributes.color.needsUpdate = true;
       gT.computeVertexNormals();
       gT.computeBoundingSphere();
-      // molinos sobre la superficie
-      molinos.forEach(o => { const h = hMomento(o.userData.xy.x, o.userData.xy.y, m); o.position.set(o.userData.xy.x, (h || 0) + 0.06, -o.userData.xy.y); });
+      gPiedras.userData.fijar(listaSueltas(m));
+      gAn.userData.fijar(anillos.filter(a => m === 'construccion' || (m === 'hoy' && a.ext && a.h < 0.3)).map(a => ({ p: [a.x, (m === 'hoy' ? 0.6 * (hLleno(a.x, a.y) || 0) - 0.05 : V.alturaNatural(a.x, a.y)) + a.h, -a.y], e: a.e, s: a.s, c: a.c })));
+      molinos.forEach(o => { const h = hMomento(o.userData.xy.x, o.userData.xy.y, m); o.position.set(o.userData.xy.x, (h || 0) + 0.03, -o.userData.xy.y); });
     }
 
-    function texturasGrabados() {
-      const modo = estado.resaltar ? 'resaltado' : estado.momento === 'hoy' ? 'gastado' : 'fresco';
-      for (const id in ortostatos) {
-        const o = ortostatos[id], l = o.userData.losa;
-        if (!V.grabados[id]) continue;
-        const alto = id === 'acceso' ? l.alto : l.alto + 0.25;
-        o.material[4].map = V.texturaOrtostato(id, l.ancho, alto, modo);
-        o.material[4].needsUpdate = true;
-      }
+    function verGrabados() {
+      const hondo = estado.momento === 'hoy' ? 0.5 : 0.95;      // hoy, muy erosionados («mala visibilidad»)
+      for (const id in ortostatos) { const u = ortostatos[id].material.userData.surcos || (ortostatos[id].userData.matOrig || {}).userData && ortostatos[id].userData.matOrig.userData.surcos; if (u) { u.uHon.value = hondo; u.uRes.value = estado.resaltar ? 0.9 : 0; } }
+    }
+    // Penumbra: con techo, solo entra luz por el corredor; en el corte se aclara para que se vea bien
+    function penumbra() {
+      const m = estado.momento, techo = m === 'uso' || m === 'sellado-fuego' || m === 'sellado-relleno', k = estado.corte ? 0.62 : 1;
+      V.unif.uCor.value = estado.corte ? 0.30 : 0;
+      V.unif.uTecho.value.set(techo ? k : 0, (techo || m === 'hoy') ? k : m === 'construccion' ? k * 0.4 : 0);
     }
 
     function aplicar() {
       const m = estado.momento;
       for (const n in grupos) grupos[n].visible = visibles[m].includes(n);
-      // cubierta de la cámara: en construcción solo las dos primeras hiladas; hoy, derrumbada y retirada
-      gCub.children.forEach(o => { o.visible = m !== 'construccion' || o.userData.estado <= 1; });
+      // cubierta de la cámara: en construcción solo las primeras hiladas; hoy, derrumbada y retirada
+      gCub.children.forEach(o => { o.visible = m !== 'construccion' || o.userData.estado <= 0; });
       losasCubCorr.forEach(o => { o.visible = m !== 'construccion' || o.userData.orden < 2; });
-      // anillos: en construcción, a la vista; hoy, solo asoma el exterior
-      const im = gAnillos.userData.im;
-      if (im) {
-        const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
-        im.userData.lista.forEach(([x, y, h, k, en], i) => {
-          const ver = m === 'construccion' || (m === 'hoy' && en > 0.9 && h < 0.4);
-          const q2 = V.semilla(i + 1);
-          q.setFromEuler(e.set(q2(), q2() * 3, q2()));
-          m4.compose(p.set(x, (m === 'hoy' ? 0.6 * (hLleno(x, y) || 0) - 0.1 : 0) + h, -y), q, ver ? sc.set(k * 1.5, k, k * 1.2) : sc.set(0, 0, 0));
-          im.setMatrixAt(i, m4);
-        });
-        im.instanceMatrix.needsUpdate = true;
-      }
+      ctx.fuegoEncendido = m === 'sellado-fuego'; luz.intensity = 0; if (ctx.fuegoEncendido) fuego.userData.mover(0.6);
       actualizarTumulo(m);
       if (estado.corte) construirTapa(m);
       tapa.visible = estado.corte;
-      texturasGrabados();
-      ctx.paisaje && ctx.paisaje.fijarMomento(m);
+      verGrabados(); penumbra();
+      ctx.paisaje.fijarMomento(m);
+      if (ctx.vida) ctx.vida.fijarMomento(m);
       ctx.pedirRender();
     }
 
@@ -608,35 +544,21 @@
       momento: () => estado.momento,
       corte(on) {
         estado.corte = on;
-        materialesCorte.forEach(mt => { mt.clippingPlanes = on ? corte : null; mt.clipShadows = on; mt.needsUpdate = true; });
+        V.cortarMateriales(on ? plano : null);
         if (on) construirTapa(estado.momento);
-        tapa.visible = on;
+        tapa.visible = on; penumbra(); if (ctx.rehacerHierba) ctx.rehacerHierba();
         ctx.pedirRender();
       },
-      resaltarGrabados(on) { estado.resaltar = on; texturasGrabados(); ctx.pedirRender(); },
+      resaltarGrabados(on) { estado.resaltar = on; verGrabados(); ctx.pedirRender(); },
       grabadoDe: id => ortostatos[id],
     };
+    ctx.materialCorte = m => V.registrarCorte(m);
 
     // Animación del fuego (solo si se ve)
-    let tiempo = 0;
+    let tiempo = 0.6;
     ctx.animadores.push(dt => {
       if (!gFuego.visible || ctx.animando === false) return false;
-      tiempo += dt;
-      llamas.forEach(s => {
-        const u = s.userData, f = 0.75 + 0.25 * Math.sin(tiempo * 9 + u.fase) * Math.sin(tiempo * 5.3 + u.fase * 2);
-        s.position.copy(u.base); s.position.y = 0.06 + u.alto * f * 0.5;
-        s.scale.set(0.34 * f, u.alto * 1.6 * f, 1);
-      });
-      humos.forEach(s => {
-        const ph = (s.userData.fase + tiempo * 0.12) % 1;
-        // el humo sale por el corredor y sube desde el vestíbulo
-        const sx = 3 + ph * 5.5, p = V.desdeEje(sx, Math.sin(ph * 9 + s.userData.fase * 20) * 0.3);
-        const alto = ph < 0.4 ? 0.85 : 0.85 + (ph - 0.4) * 9;
-        s.position.set(p.x, alto, -p.y);
-        const k = 0.5 + ph * 2.6; s.scale.set(k, k, 1);
-        s.material.opacity = 0.6 * (1 - ph) * V.paso(0, 0.1, ph);
-      });
-      gFuego.userData.luz.intensity = 2.0 + 0.7 * Math.sin(tiempo * 13) * Math.sin(tiempo * 7.1);
+      tiempo += dt; fuego.userData.mover(tiempo);
       return true;
     });
 
@@ -676,6 +598,18 @@
     V.cubierto = function (x, y) {   // ¿bajo techo de piedra? (para la antorcha)
       const z = zona(x, y), m = estado.momento;
       return (z === 'camara' && m === 'uso') || (z === 'corredor' && m !== 'construccion');
+    };
+
+    // Para la hierba: altura de la superficie, o null donde no crece nada
+    V.sobreTumulo = (x, y) => eTumulo(x, y) < 0.99;
+    V.alturaPlanta = function (x, y) {
+      const n = V.alturaNatural(x, y); if (eTumulo(x, y) >= 1) return n;
+      if (estado.corte && plano.normal.x * x - plano.normal.z * y < 0.12) return null;   // mitad retirada en el corte
+      const m = estado.momento, { s, t } = V.enEje(x, y), h = hMomento(x, y, m);
+      if (m !== 'sellado-relleno' && enVestibulo(s, t, 0.3)) return s > 7 && m !== 'hoy' && Math.abs(t) < semiVest(s) - 0.15 ? n : null;
+      if (vestibuloAbierto(m) && hTalud(x, y) < h + 0.1) return null;
+      if ((m === 'hoy' || m === 'construccion') && (Math.hypot(x, y) < 3.2 || (s > 0 && s < 6 && Math.abs(t) < 1.4))) return null;
+      return Math.max(h, n);
     };
 
     aplicar();
