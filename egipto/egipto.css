@@ -93,7 +93,7 @@
 .m-frontera{display:inline-block;width:24px;border-top:2px dashed #6b4b1f}
 
 /* Ficha del enclave */
-.ficha-enclave{background:var(--blanco);border:1px solid var(--linea);border-radius:16px;padding:20px 22px;position:sticky;top:84px;min-height:180px}
+.ficha-enclave{background:var(--blanco);border:1px solid var(--linea);border-radius:16px;padding:20px 22px;position:sticky;top:84px;min-height:180px;scroll-margin-top:84px}
 .ficha-vacia{color:#555b7c;margin:0}
 .ficha-tipo{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .ficha-tipo.t-ciudad{color:var(--t-ciudad)}.ficha-tipo.t-necropolis{color:var(--t-necropolis)}.ficha-tipo.t-templo{color:var(--t-templo)}.ficha-tipo.t-cantera{color:var(--t-cantera)}
@@ -108,6 +108,15 @@
 .boton-piramide b{font-size:1.05rem}
 .ficha-enlace{margin:10px 0 0;font-size:.9rem}
 .ficha-enlace a{color:#c4104c;font-weight:600}
+
+/* Vídeo del enclave */
+.ficha-video{margin:0 0 14px}
+.ficha-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0d1033;border-radius:12px}
+.ficha-video figcaption{margin-top:8px;font-size:.88rem;color:var(--texto-2)}
+.ficha-video .aviso-ia{display:block;margin-top:4px;font-size:.82rem;color:#555b7c}
+.mapa .marca-video circle{fill:var(--rosa);stroke:#fff;stroke-width:1.5}
+.mapa .marca-video path{fill:#fff}
+.con-video{flex:none;font-size:.72rem;font-weight:700;color:#c4104c;background:#fff0f5;border:1px solid #f3a5c0;border-radius:999px;padding:1px 8px}
 
 /* Lista accesible */
 .titulo-lista{font-size:1.1rem;font-weight:700;margin:28px 0 0}

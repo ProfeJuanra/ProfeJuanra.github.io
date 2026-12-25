@@ -38,7 +38,7 @@ document.write('<link rel="stylesheet" href="estilo.css?v=' + v0 + '"><link rel=
   <section class="seccion" aria-labelledby="t-mapa">
     <div class="etiqueta">Situar en el espacio</div>
     <h2 id="t-mapa">Mapa del antiguo Egipto</h2>
-    <p class="nota-mapa">Egipto era una franja verde en medio del desierto. Pulsa los símbolos para leer sus fichas. Las zonas de Menfis y Tebas tienen muchos lugares juntos: amplíalas para verlos. En el delta puedes buscar los brazos del Nilo que ya no existen.</p>
+    <p class="nota-mapa">Egipto era una franja verde en medio del desierto. Pulsa los símbolos para leer sus fichas; los que llevan ▶ tienen además un vídeo. Las zonas de Menfis y Tebas tienen muchos lugares juntos: amplíalas para verlos. En el delta puedes buscar los brazos del Nilo que ya no existen.</p>
 
     <div class="mapa-rejilla">
       <div class="mapa-columna">
@@ -139,7 +139,7 @@ document.write('<link rel="stylesheet" href="estilo.css?v=' + v0 + '"><link rel=
 <script>/* Carga siempre la versión más reciente de los contenidos */
 var v = Date.now();
 document.write('<script src="contenidos.js?v=' + v + '"><\/script><script src="comun.js?v=' + v + '"><\/script>');
-['pagina', 'enclaves', 'mapa-geo', 'mapa', 'piramide-datos', 'ficha', 'reto', 'fotos', 'galeria-piramide', 'galeria'].forEach(function (s) {
+['pagina', 'enclaves', 'videos', 'mapa-geo', 'mapa', 'piramide-datos', 'ficha', 'reto', 'fotos', 'galeria-piramide', 'galeria'].forEach(function (s) {
   document.write('<script src="egipto/' + s + '.js?v=' + v + '"><\/script>');
 });
 </script>

@@ -40,6 +40,8 @@ claros y cercanos, con rigor histórico.
   `mapa-geo.js`, dibujo en `mapa.js`) sobre bases de relieve real `img/egipto/mapa/*.webp` (guiones en
   `egipto/mapa-herramientas/`), ficha de datos de la Gran Pirámide (`piramide-datos.js`, con nivel
   Medido/Estimación/Documentado y fuentes), «Reto del escriba» y lectura fácil. Sin GoatCounter.
+  Vídeos de los lugares: `egipto/videos.js` (textos) y `egipto/videos/<id>.mp4`, `.vtt` (subtítulos) y `.webp` (portada).
+  Son recreaciones hechas con Project Genie: la marca «Genie 4» no se tapa ni se recorta y el aviso de IA va siempre debajo.
 - `mesopotamia.html` — 1.º ESO: pirámide social de Mesopotamia (ilustración IA con logo en `img/mesopotamia/`).
 - `materiales/1eso/gran-piramide/` — reconstrucción 3D de la Gran Pirámide (three.js r147 local),
   usa los datos de `egipto/piramide-datos.js` (ver Notas). Fotos propias para comparar en `img/egipto/`.

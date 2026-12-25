@@ -50,6 +50,8 @@
     tebas: cajaZona(G.zonas.tebas),
   };
 
+  const VIDEOS = window.VIDEOS_ENCLAVE || {};
+
   function iniciar() {
     const caja = document.getElementById('mapa-egipto');
     if (!caja) return;
@@ -157,10 +159,11 @@
       const forma = window.TIPOS_ENCLAVE[e.tipo].forma;
       const pos = { d: [12, 4, 'start'], i: [-12, 4, 'end'], ar: [0, -12, 'middle'], ab: [0, 20, 'middle'] }[e.etiqueta || 'd'];
       const g = svg('g', { class: 'marcador t-' + e.tipo, role: 'button', tabindex: '0',
-        'aria-label': `${e.nombre} (${window.TIPOS_ENCLAVE[e.tipo].nombre.toLowerCase()})`, 'data-id': e.id },
+        'aria-label': `${e.nombre} (${window.TIPOS_ENCLAVE[e.tipo].nombre.toLowerCase()}${VIDEOS[e.id] ? ', con vídeo' : ''})`, 'data-id': e.id },
         svg('circle', { class: 'zona-toque', r: 16 }),
         svg('path', { class: 'forma', d: FORMAS[forma] }),
         svg('text', { x: pos[0], y: pos[1], 'text-anchor': pos[2] }, e.nombre));
+      if (VIDEOS[e.id]) g.append(svg('g', { class: 'marca-video', transform: 'translate(8 -9)' }, svg('circle', { r: 6.5 }), svg('path', { d: 'M-2 -3.2L3.4 0L-2 3.2Z' })));
       fijo(g, e.lat, e.lon, e.zona || (dentroDe(e, G.zonas.delta) ? ['todo', 'delta'] : 'todo'));
       activar(g, () => seleccionar(e.id, false));
       marcadores[e.id] = g;
@@ -222,6 +225,24 @@
     botonesVista.forEach(b => b.addEventListener('click', () => verVista(b.dataset.vista, false)));
     if (window.ResizeObserver) new ResizeObserver(() => aplicarVB(vb)).observe(mapa); else window.addEventListener('resize', () => aplicarVB(vb));
 
+    // ---------- Vídeo del enclave (egipto/videos.js) ----------
+    // Se guarda para que no vuelva al principio al cambiar de lectura.
+    const figuras = {};
+    function figuraVideo(e) {
+      const v = VIDEOS[e.id];
+      if (!v) return null;
+      if (!figuras[e.id]) {
+        const ruta = 'egipto/videos/' + e.id;
+        const video = el('video', { controls: '', playsinline: '', preload: 'none', poster: ruta + '.webp', width: '1280', height: '720', 'aria-label': `Vídeo de ${e.nombre}: ${v.titulo}` },
+          el('source', { src: ruta + '.mp4', type: 'video/mp4' }),
+          el('track', { kind: 'subtitles', srclang: 'es', label: 'Español', src: ruta + '.vtt', default: '' }));
+        figuras[e.id] = el('figure', { class: 'ficha-video' }, video,
+          el('figcaption', {}, el('b', { text: v.titulo }), ` (${v.dura}) `,
+            el('span', { class: 'aviso-ia', text: 'Recreación hecha con inteligencia artificial (Project Genie, de Google) a partir de fuentes históricas. ' + v.supuesto })));
+      }
+      return figuras[e.id];
+    }
+
     // ---------- Ficha del enclave ----------
     let actual = null;
     function pintarFicha() {
@@ -238,6 +259,7 @@
         el('h3', { id: 'ficha-titulo', tabindex: '-1', text: e.nombre }),
         el('p', { class: 'ficha-periodo', text: e.periodo }),
         e.aviso ? el('p', { class: 'ficha-aviso', text: '⚠ ' + e.aviso }) : null,
+        figuraVideo(e),
         el('p', { class: 'ficha-texto', text: facil ? e.facil : e.texto }),
         e.aprox ? el('p', { class: 'ficha-nota', text: 'Ubicación aproximada.' }) : null,
       ].filter(Boolean));
@@ -258,8 +280,10 @@
       for (const [k, m] of Object.entries(marcadores)) m.classList.toggle('activo', k === id);
       lista.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', String(b.dataset.id === id)));
       pintarFicha();
-      if (desdeLista) {
-        fichaCaja.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'nearest' });
+      // En el móvil la ficha queda debajo del mapa: se lleva a la vista para que no pase desapercibida
+      const fuera = fichaCaja.getBoundingClientRect().top > window.innerHeight * 0.8;
+      if (desdeLista || fuera) {
+        fichaCaja.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
         document.getElementById('ficha-titulo').focus({ preventScroll: true });
       }
     }
@@ -279,6 +303,7 @@
         const b = el('button', { type: 'button', 'data-id': e.id, 'aria-current': 'false' },
           window.EGIPTO.iconoTipo(e.tipo),
           el('span', { class: 'nombre', text: e.nombre }),
+          VIDEOS[e.id] ? el('span', { class: 'con-video', text: '▶ Vídeo' }) : null,
           el('span', { class: 'tipo-txt', text: window.TIPOS_ENCLAVE[e.tipo].nombre }));
         b.addEventListener('click', () => seleccionar(e.id, true));
         ul.append(el('li', {}, b));
@@ -299,6 +324,7 @@
     for (const [id, t] of Object.entries(window.TIPOS_ENCLAVE)) {
       leyenda.append(el('li', {}, window.EGIPTO.iconoTipo(id), el('span', { text: t.nombre })));
     }
+    leyenda.append(el('li', {}, el('span', { class: 'con-video', 'aria-hidden': 'true', text: '▶' }), el('span', { text: 'Tiene vídeo' })));
 
     function activar(nodo, fn) {
       nodo.addEventListener('click', fn);
