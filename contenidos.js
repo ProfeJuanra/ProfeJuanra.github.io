@@ -8,7 +8,7 @@
 
       { tipo: "pdf", titulo: "Apuntes de la unidad", enlace: "materiales/1eso/u1-apuntes.pdf" },
 
-  · tipo: "pdf", "presentacion", "video", "actividad", "enlace" o "imagen"
+  · tipo: "pdf", "presentacion", "video", "actividad", "mapa", "enlace" o "imagen"
            ("imagen" se ve dentro de la web, en grande, sin botón de descarga)
   · titulo: lo que verán tus alumnos
   · enlace: o un archivo subido a la carpeta «materiales»
@@ -264,6 +264,26 @@ const MATERIAS = {
         enlace: "egipto.html" },
     ]},
     { titulo: "7. Grecia", bloque: "Historia", materiales: [
+      { tipo: "mapa", titulo: "Edad del Bronce: minoicos y micénicos",
+        descripcion: "Los palacios de Creta y las ciudadelas micénicas: Cnosos, Micenas, Pilos, Troya…",
+        vista: "img/materiales/grecia-bronce.jpg",
+        enlace: "grecia.html?mapa=bronce" },
+      { tipo: "mapa", titulo: "Edad Oscura",
+        descripcion: "Qué pasó tras la caída de los palacios: dialectos, migraciones y el origen del alfabeto griego.",
+        vista: "img/materiales/grecia-oscura.jpg",
+        enlace: "grecia.html?mapa=oscura" },
+      { tipo: "mapa", titulo: "Época Arcaica: polis y colonias",
+        descripcion: "Las polis y sus colonias por el Mediterráneo y el mar Negro. Pulsa una colonia y mira quién la fundó.",
+        vista: "img/materiales/grecia-arcaica.jpg",
+        enlace: "grecia.html?mapa=arcaica" },
+      { tipo: "mapa", titulo: "Época Clásica",
+        descripcion: "Las Guerras Médicas, Atenas contra Esparta y el ascenso de Macedonia, batalla a batalla.",
+        vista: "img/materiales/grecia-clasica.jpg",
+        enlace: "grecia.html?mapa=clasica" },
+      { tipo: "mapa", titulo: "Periodo Helenístico",
+        descripcion: "La ruta de Alejandro Magno hasta la India y los reinos de sus sucesores.",
+        vista: "img/materiales/grecia-helenistica.jpg",
+        enlace: "grecia.html?mapa=helenistica" },
     ]},
     { titulo: "8. Roma e Hispania romana", bloque: "Historia", materiales: [
     ]},

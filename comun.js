@@ -71,7 +71,7 @@
   });
 
   // ---- Materiales: apartado general y unidades ----
-  const NOMBRE_TIPO = { pdf: 'PDF', presentacion: 'Presentación', video: 'Vídeo', actividad: 'Actividad', enlace: 'Enlace', imagen: 'Imagen' };
+  const NOMBRE_TIPO = { pdf: 'PDF', presentacion: 'Presentación', video: 'Vídeo', actividad: 'Actividad', mapa: 'Mapa', enlace: 'Enlace', imagen: 'Imagen' };
 
   // Imágenes para ver dentro de la web (tipo "imagen"): se abren en un visor, sin
   // enlace al archivo ni botón de descarga, y sin menú contextual ni arrastre.

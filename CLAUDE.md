@@ -42,6 +42,11 @@ claros y cercanos, con rigor histórico.
   Medido/Estimación/Documentado y fuentes), «Reto del escriba» y lectura fácil. Sin GoatCounter.
   Vídeos de los lugares: `egipto/videos.js` (textos) y `egipto/videos/<id>.mp4`, `.vtt` (subtítulos) y `.webp` (portada).
   Son recreaciones hechas con Project Genie: la marca «Genie 4» no se tapa ni se recorta y el aviso de IA va siempre debajo.
+- `grecia.html` + `grecia/` — 1.º ESO: cinco mapas de la antigua Grecia (`?mapa=bronce`, `oscura`, `arcaica`, `clasica`,
+  `helenistica`). Textos, lugares, rutas y fuentes en `grecia/etapas.js`; dibujo en `grecia/mapa.js`; estilos propios en
+  `grecia/grecia.css` (no comparte nada con Egipto). Imágenes en `img/grecia/mapa/` (relieve y `zona-*` con los territorios;
+  guiones en `grecia/mapa-herramientas/`). En la unidad 7 de `contenidos.js` son cinco materiales con tipo `"mapa"` («Mapa»);
+  el mapa de Egipto sigue como «Actividad» por decisión del profesor. Los nombres se colocan solos para no pisarse.
 - `mesopotamia.html` — 1.º ESO: pirámide social de Mesopotamia (ilustración IA con logo en `img/mesopotamia/`).
 - `materiales/1eso/gran-piramide/` — reconstrucción 3D de la Gran Pirámide (three.js r147 local),
   usa los datos de `egipto/piramide-datos.js` (ver Notas). Fotos propias para comparar en `img/egipto/`.

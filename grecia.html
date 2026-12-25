@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapas de la antigua Grecia · Profe JuanRa</title>
+<meta name="description" content="Cinco mapas interactivos de la antigua Grecia: Edad del Bronce, Edad Oscura, Época Arcaica, Época Clásica y Periodo Helenístico. 1.º ESO.">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<script>/* Carga siempre la versión más reciente del estilo */
+var v0 = Date.now();
+document.write('<link rel="stylesheet" href="estilo.css?v=' + v0 + '"><link rel="stylesheet" href="grecia/grecia.css?v=' + v0 + '">');</script>
+<noscript><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="grecia/grecia.css"></noscript>
+</head>
+<body data-pagina="grecia">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div id="barra"></div>
+<main id="contenido">
+<div class="contenedor">
+
+  <section class="seccion">
+    <div class="etiqueta">1.º ESO · Grecia</div>
+    <h1 class="titulo-pagina">Mapas de la antigua Grecia</h1>
+    <p class="intro">La antigua Grecia no fue un país, sino muchos pueblos y ciudades que compartían lengua, dioses y costumbres. Recorre su historia en cinco mapas, desde los palacios de Creta hasta los reinos de los sucesores de Alejandro Magno.</p>
+    <div class="barra-facil">
+      <button type="button" class="boton-facil" data-boton-facil aria-pressed="false">
+        <span class="interruptor" aria-hidden="true"></span>
+        <span>Lectura fácil: <span class="estado">desactivada</span></span>
+      </button>
+      <span class="ayuda-facil">Textos con frases más cortas.</span>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="etapa-titulo">
+    <!-- Las etapas, los textos y los lugares están en grecia/etapas.js -->
+    <nav id="etapas" class="etapas" aria-label="Etapas de la antigua Grecia"></nav>
+    <h2 id="etapa-titulo"></h2>
+    <p id="etapa-fechas" class="etapa-fechas"></p>
+    <p id="etapa-intro"></p>
+    <ul id="etapa-claves" class="claves"></ul>
+
+    <div id="mapa-vistas" class="mapa-vistas" role="group" aria-label="Vista del mapa"></div>
+    <p id="mapa-estado" class="vh" aria-live="polite"></p>
+    <p id="vista-texto" class="nota-mapa"></p>
+    <div id="mapa-rejilla" class="mapa-rejilla">
+      <div class="mapa-columna">
+        <div id="mapa-grecia" class="mapa-caja"></div>
+        <p id="pista-desliza" class="pista-desliza" hidden>↔ Desliza el mapa con el dedo para verlo entero</p>
+        <div class="pie-mapa">
+          <ul id="leyenda-zonas" class="leyenda" aria-label="Leyenda de territorios y recorridos"></ul>
+          <button type="button" id="boton-zonas" class="boton-zonas" aria-pressed="true">Ocultar los colores</button>
+        </div>
+        <ul id="leyenda-mapa" class="leyenda" aria-label="Leyenda de símbolos"></ul>
+      </div>
+      <aside id="ficha-lugar" class="ficha-lugar" aria-live="polite" aria-label="Ficha del lugar"></aside>
+    </div>
+    <p id="mapa-aprox" class="nota-pequena"></p>
+
+    <h3 class="titulo-lista" id="t-lista">Lista de lugares</h3>
+    <p class="nota-pequena">La misma información que el mapa. Puedes moverte con el tabulador o con las flechas ↑ ↓.</p>
+    <nav id="lista-lugares" class="lista-lugares" aria-labelledby="t-lista"></nav>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-fuentes">
+    <div class="etiqueta">Fuentes</div>
+    <h2 id="t-fuentes">Para saber más</h2>
+    <details class="plegable">
+      <summary>Fuentes de este mapa</summary>
+      <ul id="fuentes-lista" class="fuentes"></ul>
+    </details>
+    <p class="nota-pequena">Mapas de elaboración propia. Elevaciones: SRTM y GMTED2010 (USGS) y ETOPO1 (NOAA), a través de Terrain Tiles. Costa, ríos y lagos: Natural Earth (dominio público). Golfos antiguos y extensión del imperio de Alejandro: Ancient World Mapping Center (AWMC), Universidad de Carolina del Norte, licencia ODbL. Situación de los lugares: <a href="https://pleiades.stoa.org/" target="_blank" rel="noopener">Pleiades</a>, licencia CC BY 3.0. Los demás territorios son una interpretación propia a partir de las fuentes citadas.</p>
+  </section>
+
+  <section class="seccion">
+    <div class="botones">
+      <a class="boton" href="1eso.html">← Volver a 1.º ESO</a>
+    </div>
+  </section>
+</div>
+</main>
+<div id="pie"></div>
+<script>/* Carga siempre la versión más reciente de los contenidos */
+var v = Date.now();
+document.write('<script src="contenidos.js?v=' + v + '"><\/script><script src="comun.js?v=' + v + '"><\/script>');
+['etapas', 'mapa'].forEach(function (s) {
+  document.write('<script src="grecia/' + s + '.js?v=' + v + '"><\/script>');
+});
+</script>
+<script data-goatcounter="https://profejuanra.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
