@@ -33,7 +33,7 @@
     });
     // Los enlaces a la reconstrucción llevan la preferencia
     document.querySelectorAll('a[data-enlace-3d]').forEach(a => {
-      a.href = a.dataset.enlace3d + (facil ? '?facil=1' : '');
+      a.href = a.dataset['enlace-3d'] + (facil ? '?facil=1' : '');
     });
     avisos.forEach(fn => fn(facil));
   }
