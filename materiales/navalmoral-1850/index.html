@@ -159,7 +159,7 @@ body.cine #cinebar{display:flex}
       <span>Pantalla táctil</span><span>Mitad izquierda para andar, mitad derecha para mirar</span>
     </div>
     <div class="row"><button id="enter" disabled>Entrar en el pueblo</button><button id="film" disabled>Ver la película (2 min)</button><span id="status">Preparando…</span></div>
-    <p class="fine">Los edificios principales están en su sitio real y las calles siguen el trazado actual del casco antiguo (OpenStreetMap), recortado a la extensión que tenía el pueblo hacia 1850. El arroyo sigue la actual calle Genaro Cajal. Las alturas y las fachadas son una hipótesis verosímil, igual que los materiales, los desconchones de la cal, la hierba y el estado de las calles: se inspiran en las fotografías antiguas del pueblo, que son del siglo XX. Los vecinos y los animales también son una hipótesis: Madoz dice qué se hacía y dónde (lavar en las charcas, abrevar en el pilar, la casa de postas, la tenería, el ganado del pueblo), y la ropa sigue grabados y descripciones de 1825 y 1847; ninguna figura representa a una persona concreta. Texturas: Poly Haven (CC0). Bajo el nombre de cada lugar verás el nombre actual de la calle. Los números siguen la leyenda del plano de Coello.</p>
+    <p class="fine">Los edificios principales están en su sitio real y las calles siguen el trazado actual del casco antiguo (OpenStreetMap), recortado a la extensión que tenía el pueblo hacia 1850. El arroyo sigue la actual calle Genaro Cajal. Las alturas y las fachadas son una hipótesis verosímil, igual que los materiales, los desconchones de la cal, la hierba, las orillas del arroyo, la luz de candil de algunas ventanas y el estado de las calles: se inspiran en las fotografías antiguas del pueblo, que son del siglo XX. Los vecinos y los animales también son una hipótesis: Madoz dice qué se hacía y dónde (lavar en las charcas, abrevar en el pilar, la casa de postas, la tenería, el ganado del pueblo), y la ropa sigue grabados y descripciones de 1825 y 1847; ninguna figura representa a una persona concreta. Texturas: Poly Haven (CC0). Bajo el nombre de cada lugar verás el nombre actual de la calle. Los números siguen la leyenda del plano de Coello.</p>
   </div>
 </div>
 
@@ -514,10 +514,38 @@ function initMaterials(){
   MAT.roof.side=THREE.DoubleSide;   // los aleros se ven también desde abajo
   MATX={};for(const k in MAT){MATX[k]=MAT[k].clone();if(DET[k])detallar(MATX[k],DET[k],false);MATX[k].vertexColors=false;MATX[k].side=THREE.DoubleSide;}
   const wn=normalTex(TEX.noise,1.6);wn.repeat.set(.6,.6);
-  WATER=new THREE.MeshStandardMaterial({color:0x3e5a60,roughness:.07,metalness:0,transparent:true,opacity:.9,side:THREE.DoubleSide,normalMap:wn,normalScale:new THREE.Vector2(.35,.35)});WATER.userData.keepEnv=true;
-  MATX.water=WATER.clone();MATX.water.side=THREE.FrontSide;MATX.water.userData.keepEnv=true;
+  WATER=aguaMat(wn,true,.5,0x1f2c20);WATER.userData.ondas=wn;MATX.water=aguaMat(wn,false,.86,0x16241f);
   G={};for(const k in MAT)G[k]=new GB();
 }
+// Agua: de cerca y desde arriba deja ver el fondo; de lado refleja el cielo (Fresnel). Las ondas son dos capas del mismo
+// relieve que se cruzan; en el arroyo corren aguas abajo y la lámina se desvanece en las orillas.
+const AGUA={cielo:{value:new THREE.Color(0x9fb6c8)}};
+function aguaMat(ondas,orilla,alfa,color,quieta){
+  const m=new THREE.MeshStandardMaterial({color,roughness:.06,metalness:0,transparent:true,depthWrite:false,side:orilla?THREE.DoubleSide:THREE.FrontSide});m.userData.keepEnv=true;
+  m.defines={};if(orilla)m.defines.ORILLA=1;if(orilla&&!quieta)m.defines.CORRE=1;
+  m.customProgramCacheKey=()=>'agua'+(orilla?1:0)+(quieta?'q':'');
+  m.onBeforeCompile=sh=>{sh.uniforms.tOnda={value:ondas};sh.uniforms.uT=UT;sh.uniforms.uCielo=AGUA.cielo;sh.uniforms.uAlfa={value:alfa};
+    sh.vertexShader='varying vec3 vAW;varying vec2 vAU;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvAW=(modelMatrix*vec4(transformed,1.)).xyz;\n#ifdef ORILLA\nvAU=uv;\n#endif');
+    sh.fragmentShader='uniform sampler2D tOnda;uniform float uT,uAlfa;uniform vec3 uCielo;varying vec3 vAW;varying vec2 vAU;\n'+sh.fragmentShader
+      .replace('#include <normal_fragment_maps>',`
+        #ifdef CORRE
+          vec2 q1=vec2(vAU.x*1.7,vAU.y*.21-uT*.10),q2=vec2(vAU.x*3.3+.37,vAU.y*.47-uT*.17);
+        #else
+          vec2 q1=vAW.xz*.42+vec2(uT*.012,uT*.019),q2=vAW.zx*.97-vec2(uT*.021,uT*.009);
+        #endif
+        vec2 on=(texture2D(tOnda,q1).xy+texture2D(tOnda,q2).xy-1.)*${orilla&&!quieta?'.55':'.17'};
+        normal=normalize(mat3(viewMatrix)*normalize(vec3(on.x,1.,on.y)));`)
+      .replace('#include <opaque_fragment>',`
+        float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);
+        #ifndef USE_ENVMAP
+          outgoingLight+=uCielo*(.03+.97*fr)*.85;
+        #endif
+        diffuseColor.a=mix(uAlfa,1.,fr);
+        #ifdef ORILLA
+          diffuseColor.a*=smoothstep(0.,.34,min(vAU.x,1.-vAU.x)*2.);
+        #endif
+        #include <opaque_fragment>`);};
+  return m;}
 function place(geo,origin,X,Z,mat,tile){
   if(tile&&geo.attributes.uv){const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/tile,uv.getY(i)/tile);}
   const m=new THREE.Matrix4().makeBasis(new THREE.Vector3(X[0],0,X[1]),new THREE.Vector3(0,1,0),new THREE.Vector3(Z[0],0,Z[1]));
@@ -923,10 +951,20 @@ function buildFuentes(){
     basin(F,-2.6,2.2,-1.2,1.3,g0,.7,[.9,.9,.88]);basin(F,-3.9,-2.7,-1,-.1,g0,.45,[.9,.9,.88]);
     solids.push({F,u0:-4,u1:3.4,v0:-1.3,v1:2.4});solids.push({F,u0:2.4,u1:3.4,v0:-2.6,v1:1.5});}
 }
+const LAGUNA_MAT=()=>{return aguaMat(WATER.userData.ondas,true,.93,0x2a3322,true);};
 function buildLaguna(){
   const c=[66,143],pts=[];for(let k=0;k<20;k++){const a=k/20*Math.PI*2,r=(1+.25*Math.sin(a*3+1)+.12*Math.cos(a*5))*1;pts.push(new THREE.Vector2(Math.cos(a)*9*r,Math.sin(a)*5.5*r));}
-  const g=groundY(c[0],c[1]);const sh=new THREE.Shape(pts);const geo=new THREE.ShapeGeometry(sh);geo.rotateX(Math.PI/2);
-  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x56695c,roughness:.2,metalness:.1,side:THREE.DoubleSide}));m.position.set(c[0],g+.06,c[1]);scene.add(m);
+  const g=groundY(c[0],c[1]);
+  {const pos=[],uv=[],idx=[],n=pts.length;   // lámina en anillos: la orilla se desvanece y un cerco de barro la rodea
+    const barro=[];for(const p of pts)barro.push(p.x*1.13,.02,p.y*1.13);barro.push(0,.02,0);const bi=[];for(let k=0;k<n;k++)bi.push(n,(k+1)%n,k);
+    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(barro,3));bg.setIndex(bi);bg.computeVertexNormals();const bm=new THREE.Mesh(bg,new THREE.MeshStandardMaterial({color:0x4f4636,roughness:.55}));bm.position.set(c[0],g+.01,c[1]);bm.receiveShadow=true;scene.add(bm);
+    for(const [f,u] of[[1,0],[.8,.18],[.5,.4]])for(const p of pts){pos.push(p.x*f,0,p.y*f);uv.push(u,(p.x+p.y)*.5);}
+    pos.push(0,0,0);uv.push(.5,0);
+    for(let a=0;a<2;a++)for(let k=0;k<n;k++){const o=a*n+k,o2=a*n+(k+1)%n;idx.push(o,o+n,o2,o2,o+n,o2+n);}
+    for(let k=0;k<n;k++)idx.push(2*n+k,3*n,2*n+(k+1)%n);
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+    const nor=new Float32Array(pos.length);for(let i=1;i<nor.length;i+=3)nor[i]=1;geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+    const m=new THREE.Mesh(geo,LAGUNA_MAT());m.position.set(c[0],g+.07,c[1]);m.renderOrder=1;scene.add(m);}
   const w=[42,152],gw=groundY(w[0],w[1]);
   const br=new THREE.Mesh(new THREE.CylinderGeometry(.95,1,.85,16,1,true),MATX.granite);br.position.set(w[0],gw+.4,w[1]);br.castShadow=true;scene.add(br);
   const tp=new THREE.Mesh(new THREE.RingGeometry(.7,1,16),MATX.ashlar);tp.rotation.x=-Math.PI/2;tp.position.set(w[0],gw+.83,w[1]);scene.add(tp);
@@ -1139,9 +1177,9 @@ function paintGround(){
   // the arroyo bed
   g.save();g.lineJoin='round';g.strokeStyle='rgba(45,35,25,.10)';for(const w of[4.4,3,1.6]){g.lineWidth=w;for(const b of DATA.blocks){poly(g,b.p);g.stroke();}}g.restore();
   for(const s of DATA.streets){if(s.w>=4.5){stroke(g,s.p,.55,'rgba(80,72,60,.55)');}}
-  stroke(g,STREAM,9,'rgba(110,120,70,.6)');stroke(g,STREAM,4.5,'#8a8468');stroke(g,STREAM,2,'#64757a');
+  stroke(g,STREAM,9,'rgba(104,116,66,.6)');stroke(g,STREAM,6.2,'#958a70');stroke(g,STREAM,3.4,'#857a62');
   stroke(mg,STREAM,9,'#000');
-  for(const s2 of S2){stroke(g,s2.p,s2.w*4,'rgba(110,120,70,.5)');stroke(g,s2.p,s2.w*2,'#8a8468');stroke(g,s2.p,s2.w,'#64757a');}
+  for(const s2 of S2){stroke(g,s2.p,s2.w*4,'rgba(110,120,70,.5)');stroke(g,s2.p,s2.w*2,'#8f856c');stroke(g,s2.p,s2.w,'#7d735c');}
   // grain
   g.setTransform(1,0,0,1,0,0);
   const id=g.getImageData(0,0,CW,CH),d=id.data;for(let i=0;i<d.length;i+=4){const n=(R()-.5)*16;d[i]+=n;d[i+1]+=n*.9;d[i+2]+=n*.8;}g.putImageData(id,0,0);
@@ -1528,6 +1566,11 @@ function buildCerca(){
   const cajas=[];for(let i=0;i<5;i++)cajas.push([new THREE.BoxGeometry(.028,1.06,.02),[1,1,1],TM(-.42+i*.21,.5,0)]);for(const y of[.22,.78])cajas.push([new THREE.BoxGeometry(1.08,.022,.026),[1,1,1],TM(0,y,0)]);
   const rm=new THREE.InstancedMesh(mergeColored(cajas),new THREE.MeshStandardMaterial({color:0x1b1916,roughness:.6,metalness:.35}),Math.max(1,REJAS.length)),M=new THREE.Matrix4();
   REJAS.forEach((r,i)=>{M.set(r.t[0]*r.w,0,r.o[0],r.x, 0,r.h,0,r.y, r.t[1]*r.w,0,r.o[1],r.z, 0,0,0,1);rm.setMatrixAt(i,M);});rm.frustumCulled=false;rm.castShadow=rm.receiveShadow=true;scene.add(rm);CERCA.rejas=rm;
+  // luz de candil tras una de cada seis ventanas bajas (hipótesis): solo se ve al amanecer y al anochecer
+  {const lc=cv(64,64),lg=lc.getContext('2d'),gr=lg.createRadialGradient(32,40,2,32,36,34);gr.addColorStop(0,'rgba(255,214,150,1)');gr.addColorStop(.45,'rgba(255,170,90,.75)');gr.addColorStop(1,'rgba(120,60,20,.25)');lg.fillStyle=gr;lg.fillRect(0,0,64,64);
+    const con=REJAS.filter(r=>hash(Math.round(r.x*3),Math.round(r.z*3))<.17),pl=new THREE.PlaneGeometry(.9,.94);pl.translate(0,.5,-.045);   // entre la carpintería y la reja
+    const cm=new THREE.InstancedMesh(pl,new THREE.MeshBasicMaterial({map:tx(lc,false),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),Math.max(1,con.length));
+    con.forEach((r,i)=>{M.set(r.t[0]*r.w,0,r.o[0],r.x, 0,r.h,0,r.y, r.t[1]*r.w,0,r.o[1],r.z, 0,0,0,1);cm.setMatrixAt(i,M);});cm.count=con.length;cm.frustumCulled=false;cm.visible=false;scene.add(cm);CANDIL.m=cm;CANDIL.n=con.length;CANDIL.pos=con.slice(0,40).map(r=>[r.x,r.y,r.z,r.o[0],r.o[1]]);}
 }
 function detalleCercano(x,z,alt,ya=false,dt=.016){
   if(!CERCA.tejas)return;const pres=Math.max(3,Math.min(60,dt*200));   // milisegundos por fotograma para preparar detalle
@@ -1558,19 +1601,42 @@ function detalleCercano(x,z,alt,ya=false,dt=.016){
 const inTownRapido=(x,z)=>x>BB.x0&&x<BB.x1&&z>BB.z0&&z<BB.z1;
 
 // ---------- the arroyo ----------
-function buildStream(){for(const s of S2)ribbon(s.p,s.w*.75,.12);ribbon(STREAM,1.3,.22);}
-function ribbon(LINE,w,yo){
-  const pts=[];const STREAM_=LINE;for(let i=0;i<STREAM_.length-1;i++){const a=STREAM_[i],b=STREAM_[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<L;s+=2.5){const t=s/L;pts.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}
-  pts.push(LINE[LINE.length-1]);
-  const pos=[];
-  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;
-    const ya=groundY(a[0],a[1])+yo,yb=groundY(b[0],b[1])+yo;
-    const al=[a[0]+nx*w,ya,a[1]+nz*w],ar=[a[0]-nx*w,ya,a[1]-nz*w],bl=[b[0]+nx*w,yb,b[1]+nz*w],br=[b[0]-nx*w,yb,b[1]-nz*w];
-    pos.push(...al,...bl,...ar,...ar,...bl,...br);}
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
-  const uv=[];for(let i=0;i<pos.length;i+=3)uv.push(pos[i]*.25,pos[i+2]*.25);geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-  const n=geo.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);
-  const m=new THREE.Mesh(geo,WATER);m.receiveShadow=true;scene.add(m);
+function buildStream(){for(const s of S2)ribbon(s.p,s.w*.75,.12,false);ribbon(STREAM,1.3,.22,true);buildRibera();}
+// Lámina de agua: en el arroyo principal serpentea y cambia de anchura dentro del cauce de grava (6 m de fondo llano)
+const meandro=s=>Math.sin(s*.045+1.3)*.75+Math.sin(s*.11)*.35, anchoAgua=s=>1.55+.55*Math.sin(s*.07+.5)+.3*Math.sin(s*.23);
+function ribbon(LINE,w,yo,principal){
+  const pts=[];let ac=0;for(let i=0;i<LINE.length-1;i++){const a=LINE[i],b=LINE[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<L;s+=2){const t=s/L;pts.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,ac+s]);}ac+=L;}
+  pts.push([...LINE[LINE.length-1],ac]);
+  const pos=[],uv=[],idx=[],N=pts.length;
+  for(let i=0;i<N;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(N-1,i+1)],p=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,s=p[2];
+    let of=0,hw=w*(1+.15*Math.sin(s*.19));if(principal){of=meandro(s);hw=Math.min(anchoAgua(s),2.85-Math.abs(of));}
+    const y=groundY(p[0],p[1])+yo;
+    for(const k of[-1,0,1]){pos.push(p[0]+nx*(of+k*hw),y,p[1]+nz*(of+k*hw));uv.push((k+1)/2,s);}
+    if(i<N-1){const o=i*3;idx.push(o,o+3,o+1,o+1,o+3,o+4,o+1,o+4,o+2,o+2,o+4,o+5);}}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+  const nor=new Float32Array(pos.length);for(let i=1;i<nor.length;i+=3)nor[i]=1;geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  const m=new THREE.Mesh(geo,WATER);m.renderOrder=1;scene.add(m);
+}
+// Ribera del arroyo en el tramo del pueblo: cantos rodados en el cauce y matas de junco en las orillas (hipótesis)
+function buildRibera(){
+  const rq=mulberry(417),lo=QUALITY==='basica',M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=new THREE.Vector3(),S=new THREE.Vector3(),col=new THREE.Color();
+  const cruces=[...DATA.cross].map(c=>[c.x,c.z]),juncos=[],cantos=[];let ac=0;
+  for(let i=0;i<STREAM.length-1;i++){const a=STREAM[i],b=STREAM[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),tx_=(b[0]-a[0])/L,tz=(b[1]-a[1])/L,nx=-tz,nz=tx_;
+    for(let s=0;s<L;s+=.85){const x=a[0]+tx_*s,z=a[1]+tz*s,sg=ac+s;if(z<-560||z>620)continue;
+      const paso=cruces.some(c=>Math.hypot(c[0]-x,c[1]-z)<5.5),of=meandro(sg),hw=Math.min(anchoAgua(sg),2.85-Math.abs(of));
+      if(!paso)for(const lado of[-1,1]){if(rq()<.62){const d=lado*(3.0+rq()*1.7)+(rq()-.5)*.3;juncos.push([x+nx*d+tx_*(rq()-.5),z+nz*d+tz*(rq()-.5),1.25+rq()*.95,rq()]);}
+        if(rq()<.16){const d=of+lado*(hw-.25+rq()*.5);juncos.push([x+nx*d,z+nz*d,1.0+rq()*.6,rq()]);}}
+      if(rq()<.55){const d=(rq()*2-1)*2.9;cantos.push([x+nx*d,z+nz*d,.07+rq()*rq()*.34,rq()]);}}
+    ac+=L;}
+  const nj=lo?Math.floor(juncos.length*.4):juncos.length,nc=lo?Math.floor(cantos.length*.5):cantos.length;
+  const mj=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide});addWind(mj,.10,.05);hierbaLuz(mj);
+  const J=new THREE.InstancedMesh(geoMata(),mj,nj);
+  for(let i=0;i<nj;i++){const [x,z,e,t]=juncos[i];Q.setFromEuler(E.set(0,t*6.28,0));M.compose(P.set(x,groundY(x,z)-.04,z),Q,S.set(e*.8,e,e*.8));J.setMatrixAt(i,M);J.setColorAt(i,col.setRGB(.30+t*.16,.46+t*.14,.20+t*.08));}
+  J.receiveShadow=true;J.frustumCulled=false;scene.add(J);
+  const pg=new THREE.IcosahedronGeometry(1,1),pp=pg.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i),z=pp.getZ(i),k=1+.3*SNX.noise3d(x*1.2+5,y*1.2,z*1.2);pp.setXYZ(i,x*k,y*k*.58,z*k);}pg.computeVertexNormals();
+  const K=new THREE.InstancedMesh(pg,new THREE.MeshStandardMaterial({roughness:.95}),nc);
+  for(let i=0;i<nc;i++){const [x,z,e,t]=cantos[i];Q.setFromEuler(E.set(t*.5,t*6.28,(t-.5)*.6));M.compose(P.set(x,groundY(x,z)+e*.12,z),Q,S.set(e*(1+t*.5),e,e));K.setMatrixAt(i,M);const g=.26+t*.2;K.setColorAt(i,col.setRGB(g*1.03,g*.98,g*.88));}
+  K.receiveShadow=K.castShadow=true;K.frustumCulled=false;scene.add(K);
 }
 
 // ---------- sky, sun, distant Gredos ----------
@@ -1611,21 +1677,24 @@ function buildSky(){
   scene.add(sun);scene.add(sun.target);
   fog=new THREE.FogExp2(0xd8dccf,.00042);scene.fog=fog;   // niebla exponencial
 }
-const sunDir=new THREE.Vector3();
+const sunDir=new THREE.Vector3(),CANDIL={m:null};
 let curHour=10.5;
 function setHour(h){curHour=h;
   const el=Math.max(-4,64*Math.sin(Math.PI*(h-6.2)/13.6)),az=90+180*(h-6.2)/13.6;
   const e=el*Math.PI/180,a=az*Math.PI/180;sunDir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)).normalize();
-  const day=smooth(-2,22,el),gold=1-smooth(2,26,el);
-  const sc=new THREE.Color(0xfff1dc).lerp(new THREE.Color(0xffa45c),gold*.85);
-  sun.color.copy(sc);sun.intensity=.15+3.1*day;
-  hemi.intensity=(.32+.75*day)*HEMIK;hemi.color.set(0xcfe0f0).lerp(new THREE.Color(0xf0c49a),gold*.5);
-  const top=new THREE.Color(0x3f7cc6).lerp(new THREE.Color(0x2a3a5c),1-day),hor=new THREE.Color(0xd7e2e6).lerp(new THREE.Color(0xf0b27a),gold*.8).lerp(new THREE.Color(0x6b6a78),1-day);
+  // Con el sol bajo el cielo sigue dando mucha luz y el ojo se acostumbra: el día no se apaga hasta después de la puesta.
+  // day: claridad del cielo · sol: luz directa · gold: tono dorado · azul: hora azul, con el sol ya oculto
+  const day=smooth(-9,8,el),sol=smooth(-1.5,14,el)*smooth(-1.2,.6,el),gold=1-smooth(2,26,el),azul=1-smooth(-4,2,el);
+  const sc=new THREE.Color(0xfff1dc).lerp(new THREE.Color(0xffa45c),gold*.85).lerp(new THREE.Color(0xff7b3d),(1-smooth(0,7,el))*.45);
+  sun.color.copy(sc);sun.intensity=3.25*sol;
+  hemi.intensity=(.30+.77*day)*HEMIK;hemi.color.set(0xcfe0f0).lerp(new THREE.Color(0xf0c49a),gold*.5*(1-azul)).lerp(new THREE.Color(0x9db2dc),azul*.8);
+  const top=new THREE.Color(0x3f7cc6).lerp(new THREE.Color(0x263a66),1-day),hor=new THREE.Color(0xd7e2e6).lerp(new THREE.Color(0xf0b27a),gold*.8).lerp(new THREE.Color(0x857f92),(1-day)*.8);
   skyMat.uniforms.top.value.copy(top);skyMat.uniforms.hor.value.copy(hor);skyMat.uniforms.sunDir.value.copy(sunDir);skyMat.uniforms.sunCol.value.copy(sc);
-  fog.color.copy(hor).lerp(new THREE.Color(0xb7a983),.08);
+  fog.color.copy(hor).lerp(new THREE.Color(0xb7a983),.08);AGUA.cielo.value.copy(hor).lerp(top,.45);
   mountainMat.color.setRGB(.55+.4*day,.56+.4*day,.62+.36*day).lerp(new THREE.Color(0xffc8a0),gold*.3);
-  renderer.toneMappingExposure=.85+.2*day;
-  if(FX.smoke){const u=FX.smoke.material.uniforms;u.uCol.value.setRGB(.8,.79,.77).lerp(hor,.35).multiplyScalar(.45+.55*day);u.uFogC.value.copy(fog.color);}
+  renderer.toneMappingExposure=1.05+.6*(1-smooth(-1,9,el));
+  if(CANDIL.m){const k=1-smooth(-.5,5,el);CANDIL.m.visible=k>.02;CANDIL.m.material.opacity=k*.6;}   // candiles tras algunas ventanas cuando cae la luz
+  if(FX.smoke){const u=FX.smoke.material.uniforms;u.uCol.value.setRGB(.8,.79,.77).lerp(hor,.35).multiplyScalar(.28+.72*smooth(-4,9,el));u.uFogC.value.copy(fog.color);}
   for(const m of[FX.swallows,FX.storks])if(m)m.material.uniforms.uLight.value=.35+.65*day;
   if(scene.environment)updateEnv(false);
   const hh=Math.floor(h),mm=Math.round((h-hh)*60);$('#hourv').textContent=`${hh}:${String(mm).padStart(2,'0')}`;
@@ -1861,7 +1930,6 @@ function update(dt){
     const f=mapFrac(player.x,player.z);for(const id of['#me1','#me2']){const me=$(id);me.style.left=(f[0]*100)+'%';me.style.top=(f[1]*100)+'%';me.style.transform=`rotate(${deg}deg)`;}}
 }
 function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta()),now=performance.now()/1000;skyMat.uniforms.uT.value=now;UT.value=now;animateLife(now);updateBirds(now);VIDA.actualizar(now,dt,camera.position);
-  if(WATER&&WATER.normalMap)WATER.normalMap.offset.set(now*.018,now*.03);
   if(CINE.on)cineUpdate(dt);else if(started)update(dt);else{const t=now*.04;camera.position.set(60+Math.cos(t)*260,95,-20+Math.sin(t)*260);camera.lookAt(20,0,10);setShadowExt(260);sunFollow(20,0,10);}
   if(started){const ref=CINE.on?camera.position:player;Amb.tick(dt,ref.x,ref.z,CINE.on?camera.rotation.y:player.yaw,curHour,CINE.on?camera.position.y-groundY(camera.position.x,camera.position.z)>25:player.air);}
   {const p=camera.position;detalleCercano(p.x,p.z,p.y-groundY(p.x,p.z),false,dt);}

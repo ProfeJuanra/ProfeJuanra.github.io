@@ -3,6 +3,7 @@
 ## Qué es fuente y qué es hipótesis
 - **Fuentes**: plano de Francisco Coello, *Diccionario* de Pascual Madoz, trazado actual del casco antiguo (OpenStreetMap) y relieve del Instituto Geográfico Nacional (MDT05 y MDT25, CC BY 4.0: «Contiene información derivada de © Instituto Geográfico Nacional»). Cada ficha del paseo cita la suya.
 - **Hipótesis**: alturas, fachadas, color y desgaste de los materiales, desconchones, humedades, líquenes, hierba, guijarros, reparto de tejas, rejas de las ventanas, y la carrera y los canecillos de madera del balcón del ayuntamiento. Son soluciones habituales de la arquitectura popular, contrastadas a la vista con las fotografías antiguas de la galería, que son del siglo XX: no prueban cómo estaba cada casa en 1850.
+- **Arroyo y luz** (hipótesis): la lámina de agua que serpentea por el cauce, los cantos rodados, las matas de junco de las orillas y el cerco de barro de la laguna son escenografía; el trazado del arroyo y de los regatos no cambia. La luz de candil que asoma tras una de cada seis ventanas bajas al amanecer y al anochecer también es una hipótesis: no hay ningún dato sobre qué casas tenían luz.
 - **Sierra de Gredos**: el perfil es un dibujo, no el real. Su altura aparente (3-4 grados sobre el horizonte) es un cálculo aproximado.
 
 ## Vecinos, ganado y objetos (`vida.js`, `modelos/`)
