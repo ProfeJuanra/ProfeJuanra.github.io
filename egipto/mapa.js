@@ -303,7 +303,7 @@
         const b = el('button', { type: 'button', 'data-id': e.id, 'aria-current': 'false' },
           window.EGIPTO.iconoTipo(e.tipo),
           el('span', { class: 'nombre', text: e.nombre }),
-          VIDEOS[e.id] ? el('span', { class: 'con-video', text: '▶ Vídeo' }) : null,
+          VIDEOS[e.id] ? el('span', { class: 'con-video', title: 'Tiene vídeo' }, el('span', { 'aria-hidden': 'true', text: '▶' }), el('span', { class: 'vh', text: 'Con vídeo' })) : null,
           el('span', { class: 'tipo-txt', text: window.TIPOS_ENCLAVE[e.tipo].nombre }));
         b.addEventListener('click', () => seleccionar(e.id, true));
         ul.append(el('li', {}, b));
