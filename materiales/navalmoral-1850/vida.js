@@ -248,6 +248,21 @@ function ESCENAS() {
   // --- Cabras hacia el sierro y vacas en el prado del arroyo (Madoz: ganado «cabrío», «400 vacas»)
   { const c = [-42, 332]; for (let i = 0; i < 7; i++) { const a = R() * 6.28, d = 1 + R() * 7; a_(i % 3 ? 'cabra_pasta' : 'cabra_pie', [c[0] + Math.cos(a) * d, c[1] + Math.sin(a) * d], R() * 6.28, { s: 0.9 + R() * 0.2, sol: 0 }); } }
   { const c = [118, 468]; for (let i = 0; i < 5; i++) { const a = R() * 6.28, d = 2 + R() * 9; a_(i === 2 ? 'buey_negro' : i === 4 ? 'buey_pie' : 'vaca_pasta', [c[0] + Math.cos(a) * d, c[1] + Math.sin(a) * d], R() * 6.28, { s: 1.08 + R() * 0.1, sol: 0 }); } }
+  // --- Lo que había a la puerta de las casas (hipótesis): poyos de granito, cántaros, cestos y haces de leña.
+  //     Se reparten con un azar fijo según el sitio de cada puerta: más o menos una de cada siete tiene algo.
+  { const h = (d, k) => { let n = (Math.imul(Math.round(d.x * 10), 374761393) + Math.imul(Math.round(d.z * 10), 668265263) + k * 97) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+    let n = 0;
+    for (const d of DOORS) { if (d.kind === 'pajar' || h(d, 1) > 0.15 || n >= 70) continue;
+      const lado = h(d, 2) < 0.5 ? 1 : -1, k = d.w / 2 + 0.95, q = [d.x + d.t[0] * lado * k + d.o[0] * 0.36, d.z + d.t[1] * lado * k + d.o[1] * 0.36], ry = Math.atan2(d.o[0], d.o[1]);
+      const libre = (a, b) => !C.occAt(d.x + d.t[0] * lado * a + d.o[0] * b, d.z + d.t[1] * lado * a + d.o[1] * b);
+      if (PLAN.some(e => Math.hypot(e.pos[0] - q[0], e.pos[1] - q[1]) < 4) || !libre(k, 0.9) || !libre(k + 0.7, 0.9) || !libre(k - 0.7, 0.9) || libre(k, -0.5) || libre(k + 0.7, -0.5)) continue;   // con pared detrás y calle delante
+      const que = h(d, 3); n++;
+      if (que < 0.5) { o_('poyo', q, ry, { y: -0.1, sol: 0.5 }); if (h(d, 4) < 0.35) o_('cantaro', local(q, ry, 0.3 * lado, 0.02), h(d, 5) * 6, { y: 0.3 }); }
+      else if (que < 0.72) o_('cantaro', local(q, ry, 0, -0.1), h(d, 5) * 6);
+      else if (que < 0.88) o_('cesto', local(q, ry, 0, -0.05), h(d, 5) * 6);
+      else o_('carga_lena', local(q, ry, 0, -0.12), ry + 1.57, { y: 0.12, s: 0.8 });
+    }
+  }
   // --- Fuente de la Bamba (Madoz: «buen agua y la que generalmente se bebe»)
   { const l = LM.bamba, F = frame(l.cx, l.cz, l.rot), q = F.p(0.6, -2.6); p_('aguadora', q, hacia(q, F.p(1.6, 1.4)), { lleva: ['spine_01', 'cantaro', [0.335, 0.69, 0.06], [0, 0, -0.3]] }); o_('cantaro', F.p(0.9, -1.08), 0.5, { y: 0.7 }); }
 }
@@ -277,7 +292,7 @@ async function cargar() {
       else { const c = pieza(e.lleva[0]); c.position.fromArray(e.lleva[1]); o.add(c); }
     }
     o.visible = false; grupo.add(o);
-    ENT.push({ o, x, z, persona: e.t === 'p', mov: e.mov || 0, fase: (x * 7.3 + z * 3.1) % 6.28, pequeno: /^(gallina|cantaro|ropa|cesto|losa)/.test(e.n) });
+    ENT.push({ o, x, z, persona: e.t === 'p', mov: e.mov || 0, fase: (x * 7.3 + z * 3.1) % 6.28, pequeno: /^(gallina|cantaro|ropa|cesto|losa|poyo|carga_lena)/.test(e.n) && !e.lleva });
   }
   C.scene.add(grupo); listo = true; reloj = 1;
   return ENT.length;
