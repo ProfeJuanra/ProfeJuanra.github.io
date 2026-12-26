@@ -5,6 +5,14 @@
 - **Hipótesis**: alturas, fachadas, color y desgaste de los materiales, desconchones, humedades, líquenes, hierba, guijarros, reparto de tejas, rejas de las ventanas, y la carrera y los canecillos de madera del balcón del ayuntamiento. Son soluciones habituales de la arquitectura popular, contrastadas a la vista con las fotografías antiguas de la galería, que son del siglo XX: no prueban cómo estaba cada casa en 1850.
 - **Sierra de Gredos**: el perfil es un dibujo, no el real. Su altura aparente (3-4 grados sobre el horizonte) es un cálculo aproximado.
 
+## Vecinos, ganado y objetos (`vida.js`, `modelos/`)
+- **Son una hipótesis** (escenografía): ninguna figura representa a una persona concreta, y sus rostros, edades, gestos, colores de la ropa y sitio exacto son inventados.
+- **Qué hacen y dónde** sí sale de Madoz: el ganado bebe en el pilar redondo, la ropa se lava en las charcas, hay casa de postas con parada de 16 caballos y una fábrica de curtidos. Del ganado dice que «se mantienen ganado lanar, cabrío, de cerda, sobre 170 yuntas de bueyes, 400 vacas, 420 caballerías menores» (esta cita se tomó de la transcripción de diccionariomadoz.com: conviene cotejarla con el original).
+- **La ropa** sigue lo que recoge Juan M. Valadés Sierra, «La indumentaria tradicional en la construcción de la identidad extremeña», *Revista de Dialectología y Tradiciones Populares* (CSIC), <https://dra.revistas.csic.es/index.php/dra/article/view/301>: el labrador extremeño del grabado de Ribelles y Carrafa (1825), con sombrero de ala ancha y copa baja, chaleco, camisa amplia, faja y calzón abrochado bajo la rodilla, y la labradora con saya larga, delantal, jubón y pañuelo; y la descripción de 1847 de un mozo con calañés, chaleco negro, faja encarnada, calzón, calceta blanca y botín, y de una moza con jubón negro y pañuelo blanco. Son trajes de grabado y de fiesta: la ropa de diario sería más pobre y remendada.
+- No se ha encontrado una fuente sobre el vestido en Navalmoral ni en el Campo Arañuelo hacia 1850: se ha aplicado la de Extremadura en general.
+- Las figuras parten del **cuerpo base de MakeHuman** (esqueleto, pesos, variaciones de forma y textura del ojo), con licencia **CC0 1.0**, del MakeHuman Team. La ropa, el pelo, el calzado, los animales y los objetos están modelados por programa para este proyecto (`herramientas/`).
+- Las texturas `piel`, `piel-n`, `pelo`, `pelaje`, `lana`, `grano` y `tela` son las del poblado de Valdecañas: de creación propia (la piel, a partir de las máscaras y la textura del ojo de MakeHuman, CC0), salvo la trama de `tela`, que procede de `rough_linen`, de Poly Haven (CC0).
+
 ## Software
 - [Three.js](https://threejs.org/) 0.160, licencia MIT, desde jsDelivr.
 

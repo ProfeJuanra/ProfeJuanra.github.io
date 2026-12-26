@@ -97,8 +97,11 @@ Cómo aplicarlo sin romper lo demás:
 
 ## Notas
 - `materiales/navalmoral-1850/` — paseo 3D «Navalmoral de la Mata hacia 1850»: `index.html`
-  (todo el código; three.js 0.160 desde jsDelivr), `texturas/` (Poly Haven, CC0; `-r` relieve y
-  rugosidad, `-p` versión pequeña para calidad básica) y `CREDITOS.md`. Las tejas, la hierba, los
+  (casi todo el código; three.js 0.160 desde jsDelivr), `texturas/` (Poly Haven, CC0; `-r` relieve y
+  rugosidad, `-p` versión pequeña para calidad básica) y `CREDITOS.md`. Los vecinos, el ganado y sus objetos van aparte:
+  `vida.js` (apartado «ESCENAS»: dónde está cada figura y qué cita de Madoz la justifica), `modelos/*.bin` (mismo formato
+  que Valdecañas) y `herramientas/` (guiones; ropa de 1850 en `personas.py`). Siempre son hipótesis. Al cambiar `vida.js`,
+  sube el número de `vida.js?v=` en `index.html`. Las figuras se colocan antes de `buildCollision` (`VIDA.preparar`). Las tejas, la hierba, los
   guijarros y los árboles completos solo existen alrededor de quien pasea (`detalleCercano`,
   `ORG.cerca`). **No añadir llamadas a `R()`** antes de `buildTown`: cambiaría el pueblo entero;
   para detalles nuevos, usar otro generador (`mulberry(...)`, `hash`).
