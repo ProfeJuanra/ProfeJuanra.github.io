@@ -181,10 +181,19 @@
       l.forEach(t => { t.h = V.alturaNatural(t.x, t.y) - 0.06; t.r = (t.x * 7 + t.y * 3) % 6.28; t.c = 0.92 + 0.22 * V.fbm(t.x / 5, t.y / 5); t.d = 0; });
       tipos.push(T);
     });
+    // Sombra de mentira (una mancha suave en el suelo) para los árboles que quedan fuera de las sombras de verdad:
+    // sin ella, de lejos parecen recortables posados en el campo.
+    const nArb = tipos.reduce((a, T) => a + (T.E.mata ? 0 : T.l.length), 0), cs = document.createElement('canvas'); cs.width = cs.height = 64;
+    { const g = cs.getContext('2d'), gr = g.createRadialGradient(32, 32, 3, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.7)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+    const gs = new THREE.PlaneGeometry(1, 1); gs.rotateX(-Math.PI / 2);
+    const som = new THREE.InstancedMesh(gs, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cs), color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), Math.max(1, nArb));
+    som.count = 0; som.frustumCulled = false; som.renderOrder = 1; som.name = 'sombraArbol'; ctx.scene.add(som);
+    const dS = v3(), nS = v3(), qS = new THREE.Quaternion(); let horaVista = -1;
     // Reparto por distancia a la cámara (se rehace al moverse unos metros)
     const R0 = baja ? 0 : 42, R1 = baja ? 55 : 130, ult = v3(1e9, 0, 0), cen = v3();
     function repartir() {
-      const c = ctx.camera.position; if (c.distanceToSquared(ult) < 25) return; ult.copy(c); cen.copy(c);
+      const c = ctx.camera.position; if (c.distanceToSquared(ult) < 25 && horaVista === ctx.horaActual) return; ult.copy(c); cen.copy(c); horaVista = ctx.horaActual;
+      let ns = 0; const sol = ctx.sol, alc = sol ? sol.shadow.camera.right * 0.92 : 60; if (sol) { dS.copy(sol.position).sub(sol.target.position).normalize(); som.material.opacity = 0.42 * Math.min(1, sol.intensity / 0.8); }
       for (const T of tipos) {
         const ver = !T.cuando || (T.cuando === 'hoy') === !!ctx.esHoy; T.m.forEach(g => g.forEach(o => { o.visible = ver; })); if (!ver) continue;
         const k = T.E.mata ? 0.55 : 1, cu = [0, 0, 0];
@@ -196,9 +205,15 @@
           m4.compose(p3.set(t.x, t.h, -t.y), q.setFromAxisAngle(Y, t.r), s3.setScalar(t.s));
           for (const o of T.m[n]) { m4.toArray(o.instanceMatrix.array, cu[n] * 16); col.setScalar(t.c).toArray(o.userData.col.array, cu[n] * 3); }
           cu[n]++;
+          if (sol && !T.E.mata && (n === 2 || t.d > alc) && ns < nArb) {
+            if (t.nx === undefined) { t.nx = -(V.alturaNatural(t.x + 1.5, t.y) - V.alturaNatural(t.x - 1.5, t.y)) / 3; t.nz = (V.alturaNatural(t.x, t.y + 1.5) - V.alturaNatural(t.x, t.y - 1.5)) / 3; }
+            const rc = (T.E.copa[0] + T.E.rl) * t.s, k = Math.min(1.6, 0.55 / Math.max(dS.y, 0.2)) * rc;
+            m4.compose(p3.set(t.x - dS.x * k, t.h + 0.14, -t.y - dS.z * k), qS.setFromUnitVectors(Y, nS.set(t.nx, 1, t.nz).normalize()), s3.set(rc * 2.7, 1, rc * 2.7)); m4.toArray(som.instanceMatrix.array, ns++ * 16);
+          }
         }
         T.m.forEach((g, n) => g.forEach(o => { o.count = cu[n]; o.instanceMatrix.needsUpdate = o.userData.col.needsUpdate = true; }));
       }
+      som.count = ns; som.instanceMatrix.needsUpdate = true;
     }
     ctx.antesDeDibujar.push(repartir);
     ctx.rehacerBosque = () => { ult.set(1e9, 0, 0); };

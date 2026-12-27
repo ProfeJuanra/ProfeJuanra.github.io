@@ -95,8 +95,8 @@
         void main() {
           vec3 v = normalize(cameraPosition - vW); vec2 p = vW.xz; float d = length(cameraPosition - vW), f1 = 1.0 - smoothstep(15.0, 170.0, d), f2 = 1.0 - smoothstep(150.0, 1500.0, d);
           vec2 a = texture2D(tRu, p / 11.0 + vec2(uT * 0.012, uT * 0.004)).rg * 0.6 + texture2D(tRu, p / 4.3 - vec2(uT * 0.015, uT * 0.021)).gr * 0.6 - 0.6, b = (texture2D(tRu, p / 67.0 + uT * 0.003).rg + texture2D(tRu, mat2(0.8, 0.6, -0.6, 0.8) * p / 149.0 - uT * 0.002).gr - 1.0) * 0.8; float vi = texture2D(tRu, p / 900.0).r;
-          vec3 n = normalize(vec3(a.x * 0.075 * f1 + b.x * 0.075 * f2, 1.0, a.y * 0.075 * f1 + b.y * 0.075 * f2)); float fr = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0); fr = min(fr, 0.72);
-          vec3 r = reflect(-v, n), ci = mix(hor, top, pow(max(r.y, 0.0), 0.56)) * 0.86;
+          vec3 n = normalize(vec3(a.x * 0.085 * f1 + b.x * 0.038 * f2, 1.0, a.y * 0.085 * f1 + b.y * 0.038 * f2)); float fr = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0); fr = min(fr, 0.72);
+          vec3 r = reflect(-v, n), ci = mix(hor, top, pow(max(r.y, 0.0), 0.40)) * 0.90;
           vec3 agua = mix(vec3(0.150, 0.118, 0.062), vec3(0.105, 0.098, 0.058), vi) * (0.25 + 0.85 * dia);
           vec3 c = mix(agua, ci, fr) + colSol * pow(max(dot(r, dirSol), 0.0), 320.0) * 0.9 * dia;
           gl_FragColor = vec4(mix(c, fogColor, 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth)), 1.0);
