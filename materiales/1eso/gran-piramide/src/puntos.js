@@ -79,7 +79,7 @@ window.PUNTOS = [
     facil: 'En tiempos de Keops el río llegaba cerca de la pirámide. Había un puerto. Allí descargaban las piedras de los barcos. En verano y otoño el Nilo crecía y cubría los campos.' },
 
   { n: 0, id: 'mastabas', lejos: 190, titulo: 'Las mastabas de la corte', pos: [-235, 9, 0], modo: 'fuera', estado: 'ambos', nivel: 'Documentado', fuentes: ['gizaproject', 'lehner1997'],
-    texto: 'Al este y al oeste se ordenaron en calles las tumbas de la familia y de los altos cargos del rey. Se llaman mastabas: son construcciones bajas, con las paredes inclinadas, y la cámara funeraria va en un pozo excavado en la roca. Los cementerios se empezaron con Keops y se siguieron usando durante siglos. El número y la forma de las que se dibujan son aproximados.',
+    texto: 'Al este y al oeste se ordenaron en calles las tumbas de la familia y de los altos cargos del rey. Se llaman mastabas: son construcciones bajas, con las paredes inclinadas, y la cámara funeraria va en un pozo excavado en la roca. Los cementerios se empezaron con Keops y se siguieron usando durante siglos. El número y la forma de las que se dibujan son aproximados. En tiempos de Keops la sala de ofrendas se adosaba a la cara este de la tumba (Wikipedia en inglés, «Mastaba of Kaninisut»): las casetas de adobe que se ven son una hipótesis en tamaño y posición.',
     facil: 'Son las tumbas de la familia y de los ayudantes del rey. Se llaman mastabas.' },
 
   // --------- En obras (hipótesis) ---------

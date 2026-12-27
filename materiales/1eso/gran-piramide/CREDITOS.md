@@ -33,3 +33,7 @@ Cada punto de interés y cada dato lleva su fuente en la propia web (`egipto/pir
 - La pirámide, el conjunto, el agua, el cielo y el interior los dibuja el propio programa (`src/escena/`).
 - Las personas y los objetos (`assets/modelos/*.bin`) se generan con los guiones de `herramientas/`.
 - No hay modelos 3D de terceros ni imágenes generadas por IA.
+
+## Añadidos de diciembre de 2026
+- **Capillas de las mastabas** (hipótesis): las casetas de adobe adosadas a la cara este siguen lo que dice el artículo «Mastaba of Kaninisut» de Wikipedia en inglés (antes de finales del reinado de Keops las salas de culto se añadían a la fachada este; a veces con un pórtico de adobe). Su tamaño, su número y el punto exacto de la fachada son inventados; convendría contrastarlo con Reisner, *A History of the Giza Necropolis*.
+- **El Cairo en «Hoy»**: los cuerpos añadidos sobre algunos edificios solo rompen la repetición; el trazado sigue siendo inventado.

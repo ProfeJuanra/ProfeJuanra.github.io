@@ -75,12 +75,15 @@
     const pozoS = new THREE.Group(), bs = []; for (const cx of [-24, 24]) { const q = hoyo([[-16.3, -2.5], [-16.3, 2.5], [16.3, 2.5], [16.3, -2.5]], 4.5, 0.2); q.position.set(cx, 0, A + 17.2); pozoS.add(q); } for (const cx of [-24, 24]) for (const s of [-1, 1]) bs.push(caja(33.6, 0.6, 0.9, cx, -0.2, A + 17.2 + s * 2.8)); HOY.add(pozoS, malla(bs, borde));
 
     // ---------- Mastabas de los cementerios del este y del oeste ----------
-    const hacerM = (ep) => { const L = [], r = V.semilla(31), pon = (x, z, w, d, h) => { const y = Math.min(suelo(x - w / 2, z - d / 2, ep), suelo(x + w / 2, z + d / 2, ep), suelo(x, z, ep)); L.push(V.talud(w, d, h * (ep === 'hoy' ? 0.55 + 0.45 * r() : 1) + 1, 0.10, x, y - 1, z)); };
+    const hacerM = (ep) => { const L = [], K = [], r = V.semilla(31), pon = (x, z, w, d, h) => { const y = Math.min(suelo(x - w / 2, z - d / 2, ep), suelo(x + w / 2, z + d / 2, ep), suelo(x, z, ep)); L.push(V.talud(w, d, h * (ep === 'hoy' ? 0.55 + 0.45 * r() : 1) + 1, 0.10, x, y - 1, z));
+        // capilla de ofrendas de adobe adosada a la cara este (su tamaño y su sitio a lo largo de la cara son hipótesis)
+        if (ep === 'antes') { const k = Math.min(1.5, w / 12), zc = z + d * (0.22 + 0.12 * V.hash(Math.round(x), Math.round(z))); K.push(V.talud(3.6 * k, 5.4 * k, 2.7 * k, 0.05, x + w / 2 + 1.1 * k, suelo(x + w / 2 + 1.5, zc, ep) - 0.6, zc)); } };
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (!(i === 3 && j < 3)) pon(246 + i * 31, 2 + j * 46, 18, 38, 6.2); pon(349, 62, 48, 100, 7.5);
       for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) if (V.hash(i, j) > 0.06) pon(-171 - i * 25.5, -84 + j * 33, 11.5, 25.5, 5.2);
       pon(-409, -162, 52, 100, 7.5); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) pon(-270 - i * 26, -192 + j * 31, 11, 24, 5); for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) pon(-505 - i * 26, -185 + j * 44, 11, 25, 5);
       if (ep === 'hoy') { for (let i = 0; i < 9; i++) pon(-103 + i * 29.5 + r() * 4, 158 + r() * 4, 15, 28, 5); for (let i = 0; i < 60; i++) pon(-165 - r() * 200, -90 + r() * 200, 5 + r() * 5, 8 + r() * 8, 2.6); for (let i = 0; i < 34; i++) pon(240 + r() * 150, 190 + r() * 130, 6 + r() * 8, 9 + r() * 10, 3); }
-      return malla(L, ep === 'hoy' ? V.matSillar(Object.assign({}, LOCAL, { vario: 0.4, relieve: 1.4 })) : V.matSillar(Object.assign({}, BLANCA, { color: [0.63, 0.54, 0.40] }))); };
+      const m = malla(L, ep === 'hoy' ? V.matSillar(Object.assign({}, LOCAL, { vario: 0.4, relieve: 1.4 })) : V.matSillar(Object.assign({}, BLANCA, { color: [0.63, 0.54, 0.40] }))); if (!K.length) return m;
+      const g = new THREE.Group(); g.add(m, malla(K, V.matSillar({ color: [0.40, 0.31, 0.215], alto: 0.32, ancho: 0.62, junta: 0.02, rug: 0.95, vario: 0.2, relieve: 0.8 }))); return g; };
     C.add(hacerM('antes')); const mh = hacerM('hoy'); HOY.add(mh); este.push();
 
     // ---------- Kefrén y Micerino, posteriores ----------
@@ -106,6 +109,7 @@
     const paso = baja ? 46 : 31; for (let x = -1500; x < 4200; x += paso) for (let z = -4200; z < 3600; z += paso) {
       const px = x + (r() - 0.5) * 9, pz = z + (r() - 0.5) * 9, q = r(), q2 = r(), q3 = r(), d = Math.hypot(px - 600, pz); if (q < 0.10 + 0.5 * V.paso(1400, 5200, d)) continue; if (V.fbm(px / 420, pz / 420) > 0.34) continue;
       const h = V.altura(px, pz, 'hoy'); if (h > -36.5 || px < 430 && pz > -500 || px < 640 && Math.abs(pz) < 420) continue; L.push([px, h - 1, pz, paso * (0.5 + 0.34 * q2), 5 + q3 * q3 * 15 + 9 * V.paso(500, 2200, d) * q3, paso * (0.5 + 0.34 * q), V.fbm(px / 700, pz / 700) * 0.35, q3]); }
+    if (!baja) for (let i = 0, n = L.length; i < n; i++) { const l = L[i], k = V.hash(i, 5); if (k < 0.42) L.push([l[0] + (k - 0.2) * l[3] * 0.5, l[1] + l[4], l[2] + (V.hash(i, 9) - 0.5) * l[5] * 0.35, l[3] * (0.45 + k * 0.6), l[4] * (0.18 + 0.5 * V.hash(i, 3)), l[5] * (0.5 + k * 0.5), l[6], V.hash(i, 7)]); else if (k > 0.93) L[i][4] *= 1.7; }
     const m = new THREE.MeshLambertMaterial(); V.parchear(m, 'ciudad', V.MW_V, [['#include <common>', '#include <common>\nvarying vec3 vMw;'], ['#include <color_fragment>', `#include <color_fragment>
       vec3 nw = normalize(cross(dFdx(vMw), dFdy(vMw))); if (abs(nw.y) < 0.5) { vec2 q = vec2(abs(nw.x) > 0.5 ? vMw.z : vMw.x, vMw.y) / vec2(3.1, 3.05), p = fract(q), w = fwidth(q); float v = smoothstep(0.30, 0.34, p.x) * smoothstep(0.74, 0.70, p.x) * smoothstep(0.32, 0.36, p.y) * smoothstep(0.80, 0.76, p.y); diffuseColor.rgb *= 1.0 - mix(v * 0.62, 0.13, smoothstep(0.25, 0.8, max(w.x, w.y))); }`]]);
     const M = new THREE.InstancedMesh(g, m, L.length), o = new THREE.Object3D(), c = new THREE.Color(), pal = [[0.36, 0.285, 0.215], [0.41, 0.35, 0.28], [0.31, 0.215, 0.16], [0.44, 0.395, 0.33], [0.38, 0.32, 0.25]];
