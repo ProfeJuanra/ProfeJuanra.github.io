@@ -4,7 +4,7 @@
   Cada vídeo aparece en la ficha de su lugar y el mapa y la lista lo señalan con ▶.
   Para añadir otro lugar:
   1. Sube tres archivos a la carpeta egipto/videos/ con el id del enclave (el de enclaves.js):
-     abidos.mp4 (el vídeo), abidos.vtt (los subtítulos) y abidos.webp (la imagen de portada).
+     menfis.mp4 (el vídeo), menfis.vtt (los subtítulos) y menfis.webp (la imagen de portada).
   2. Copia una de las líneas de abajo y cambia el texto. Si el id lleva guion, escríbelo entre comillas.
   · titulo: qué se ve en el vídeo
   · dura: duración aproximada
@@ -21,4 +21,7 @@ window.VIDEOS_ENCLAVE = {
   dahshur: { titulo: 'La pirámide Acodada y la Roja', dura: '43 s', supuesto: 'Los sonidos, los gestos y los rostros son una suposición.' },
   luxor:   { titulo: 'El patio del templo y la fiesta de Opet', dura: '43 s', supuesto: 'Los sonidos, los gestos y los rostros son una suposición.' },
   alejandria: { titulo: 'El puerto del Faro y una casa griega', dura: '43 s', supuesto: 'Los sonidos, los gestos y los rostros son una suposición.' },
+  asuan:   { titulo: 'La cantera de granito y la primera catarata', dura: '43 s', supuesto: 'Los sonidos, los gestos y los rostros son una suposición.' },
+  abidos:  { titulo: 'El templo de Seti I y las ofrendas a Osiris', dura: '43 s', supuesto: 'Los sonidos, los gestos y los rostros son una suposición.' },
+  'abu-simbel': { titulo: 'El templo de Ramsés II y su rescate en 1966', dura: '43 s', supuesto: 'Los sonidos, los gestos y los rostros son una suposición.' },
 };
