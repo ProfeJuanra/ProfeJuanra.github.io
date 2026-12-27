@@ -74,8 +74,9 @@
       const dia = V.paso(-7, 17, altG), oro = 1 - V.paso(2, 26, altG);   // oro: 1 al amanecer o atardecer
       uC.sunDir.value.copy(dirSol).normalize();
       sol.color.copy(mezclaColor(0xfff1dc, 0xffa45c, oro * 0.85));
-      sol.intensity = 0.02 + 1.28 * dia;
-      ctx.hemiBase = (0.30 + 0.27 * dia) * (ctx.dentro ? 1.25 : 1); hemi.intensity = ctx.hemiBase; hemi.color.copy(mezclaColor(0xcfe0f0, 0xf0c49a, oro * 0.5));
+      sol.intensity = 0.02 + 1.09 * dia;
+      // La luz del cielo y la que rebota en la arena clara rellenan mucho las sombras: una cara en penumbra sigue viéndose de caliza blanca
+      ctx.hemiBase = (ctx.dentro ? (0.30 + 0.27 * dia) * 1.25 : 0.32 + 0.62 * dia); hemi.intensity = ctx.hemiBase; hemi.color.copy(mezclaColor(0xdde6ee, 0xf0c49a, oro * 0.5));
       const cenit = mezclaColor(0x2363c4, 0x2a3a5c, 1 - dia);
       const horizonte = mezclaColor(0xcfdbe2, 0xf0b27a, oro * 0.8).lerp(new THREE.Color(0x6b6a78), 1 - dia);
       uC.top.value.copy(cenit); uC.hor.value.copy(horizonte); uC.sunCol.value.copy(sol.color);
