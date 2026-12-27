@@ -121,7 +121,7 @@ Cómo aplicarlo sin romper lo demás:
   Al cambiar algo, sube `VERSION` en `index.html`. La ubicación exacta tampoco se da.
 - `materiales/1eso/gran-piramide/` — mismo sistema que Valdecañas y el dolmen, espacio de nombres `window.KEOPS` (`V`).
   Origen en el centro de la base (x al este, z al sur, y sobre la base). Tres momentos: «En obras», «Recién terminada» y
-  «Hoy»; relieve real en `assets/relieve.bin`. La Esfinge (`assets/modelos/esfinge.bin`, silueta simplificada con sus tres medidas publicadas) solo sale en «Hoy», porque su autoría se discute. En `imagen.js` (aquí, en el dolmen y en Valdecañas) el ajuste de tono se hace **una sola vez**, al final.
+  «Hoy»; relieve real en `assets/relieve.bin`. La Esfinge (`assets/modelos/esfinge.bin`, silueta simplificada con sus tres medidas publicadas) sale en «Hoy» y, como duda (ficha de nivel «Hipótesis»), en «Recién terminada», porque su autoría se discute. En `imagen.js` (aquí, en el dolmen y en Valdecañas) el ajuste de tono se hace **una sola vez**, al final.
   Los puntos de `src/puntos.js` llevan nivel, fuentes y `estado`. Las imágenes `img/egipto/piramide-*-reco` se sacan del
   modelo con la cámara que se indica en `herramientas/LEEME.md`: si cambia el aspecto, hay que volver a sacarlas.
 - Los commits recientes se hicieron subiendo archivos desde la web de GitHub
