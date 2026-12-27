@@ -54,6 +54,9 @@ window.PUNTOS = [
     texto: 'Al este hay tres pirámides pequeñas, de unos 46-50 m de lado y unos 30 m de altura, para reinas de la familia de Keops. La del sur es la que mejor se conserva.',
     facil: 'Estas tres pirámides pequeñas eran para reinas de la familia de Keops.' },
 
+  { n: 0, id: 'esfinge', lejos: 150, titulo: 'La Gran Esfinge', pos: [329, -28, 433], modo: 'fuera', estado: 'hoy', nivel: 'Documentado',
+    texto: 'Un león tumbado con cabeza humana, tallado en la propia roca de la meseta y mirando al este. Mide 73 m de las garras a la cola, 20 m de alto y 19 m de ancho. No hay acuerdo sobre quién la mandó hacer: se atribuye a Kefrén o a Keops, y ninguna inscripción de la época lo aclara; por eso solo se muestra en «Hoy». Le falta la nariz, arrancada a propósito en fecha desconocida. La figura es una silueta simplificada, sin los rasgos de la cara; su posición sale de las coordenadas publicadas. Fuente: Wikipedia en inglés, «Great Sphinx of Giza».',
+    facil: 'Es un león con cabeza de persona, tallado en la roca. Mide 73 metros de largo. No se sabe seguro qué faraón la mandó hacer.' },
   { n: 18, id: 'posteriores', lejos: 330, titulo: 'Kefrén y Micerino, posteriores', pos: [-331, 156, 343], modo: 'fuera', estado: 'hoy', nivel: 'Documentado', fuentes: ['lehner1997', 'nova'],
     texto: 'Las otras dos grandes pirámides de Giza se construyeron después: la de Kefrén, hijo de Keops, y la de Micerino. Por eso no aparecen en la vista «Recién terminada». Kefrén conserva parte del revestimiento en la punta, y Micerino tenía las hiladas de abajo de granito rojo de Asuán. Posiciones y medidas aproximadas.',
     facil: 'Estas dos pirámides se hicieron más tarde, por eso no salen en la vista «Recién terminada».' },

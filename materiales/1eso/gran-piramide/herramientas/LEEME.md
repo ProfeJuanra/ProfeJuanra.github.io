@@ -19,3 +19,6 @@ Se dibujan en calidad alta a 1600 × 1200, vista «Recién terminada», con esta
 | `piramide-lejos-reco` | -233.19, 15.12, 329.00 | 52.43 | -0.7346 | 0.0964 | -0.0432 | 10,6 |
 
 Se calculó ajustando las aristas del modelo «Hoy» a las de cada foto.
+
+## La Esfinge
+`modelos/esfinge.py` esculpe la silueta (necesita los mismos módulos que los animales de Valdecañas), `ao.py` le da la sombra propia y `juntar2.py` escribe `assets/modelos/esfinge.bin`.

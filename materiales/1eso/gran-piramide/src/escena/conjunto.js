@@ -97,6 +97,13 @@
     for (let i = 0; i < 3; i++) { const q = V.nucleo({ a: [22, 15.6, 15.6][i], h: [28, 21, 21][i], alto: [24, 17, 18][i], y: V.hiladas(26, [28, 21, 21][i], 1, 70 + i), meter: 1, sem: 70 + i, w: 2.4, dano: 0.15 }); q.position.set(-564 + [48, 0, -48][i], 9, 726 + 86); post.add(q); }
     HOY.add(post);
 
+    // ---------- La Gran Esfinge (solo en «Hoy»: su fecha se discute entre Keops y Kefrén) ----------
+    // Posición: diferencia entre las coordenadas publicadas de la Esfinge (29,97526 N, 31,13758 E) y de la Gran Pirámide
+    // (29,97917 N, 31,13417 E): unos 329 m al este y 433 m al sur. Mira al este. Medidas de conjunto: 73 × 19 × 20 m.
+    // La figura es una silueta simplificada, sin rasgos en la cara (herramientas/modelos/esfinge.py).
+    { const e = V.pieza('esfinge'), ex = 329, ez = 433; let y = 1e9; for (const [a, b] of [[0, 0], [-30, 0], [30, 0], [0, 9], [0, -9]]) y = Math.min(y, suelo(ex + a, ez + b, 'hoy'));
+      e.position.set(ex, y - 0.2, ez); e.rotation.y = Math.PI / 2; e.name = 'esfinge'; HOY.add(e); V.ESFINGE = [ex, y, ez]; }
+
     // ---------- Casas de adobe junto a la dársena (hipótesis) y ciudad actual ----------
     const casas = [], rc = V.semilla(61); [[1010, -160], [980, 60], [1420, 20], [1330, -350], [560, 210]].forEach(([cx, cz], k) => { for (let i = 0; i < (k === 3 ? 26 : 34); i++) { const x = cx + (rc() - 0.5) * 190, z = cz + (rc() - 0.5) * 120, y = suelo(x, z); if (y < -45.5) continue; const w = 5 + rc() * 7, d = 5 + rc() * 6, h = 2.7 + rc() * 0.9 + (rc() < 0.15 ? 2.4 : 0), g = [caja(w, h + 1, d, 0, -1, 0)]; for (const s of [-1, 1]) { g.push(caja(w, 0.5, 0.4, 0, h, s * (d / 2 - 0.2))); g.push(caja(0.4, 0.5, d, s * (w / 2 - 0.2), h, 0)); } g.push(caja(w * 0.8, 0.25, 2.0, 0, h - 0.6, d / 2 + 1)); const a = (rc() - 0.5) * 0.3 + (rc() < 0.5 ? 0 : Math.PI / 2), G = V.unir(g); G.rotateY(a); G.translate(x, y, z); casas.push(G); } });
     if (casas.length) C.add(malla(casas, V.matSillar({ color: [0.335, 0.245, 0.155], alto: 60, ancho: 90, junta: 0, relieve: 0.8 })));

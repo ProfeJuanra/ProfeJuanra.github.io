@@ -147,7 +147,7 @@
   const M = V.modelos = { geo: {}, extra: {} };
   V.pedirModelos = function () {
     const R = 'assets/modelos/';
-    return Promise.all(['objetos.bin', 'personas.bin'].map(a => V.cargarModelos(R + a).then(m => {
+    return Promise.all(['objetos.bin', 'personas.bin', 'esfinge.bin'].map(a => V.cargarModelos(R + a).then(m => {
       Object.assign(M.geo, m.geo); Object.assign(M.extra, m.extra);
     }).catch(e => console.warn('Sin modelos de', a, e))));
   };
