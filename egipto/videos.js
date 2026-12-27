@@ -24,4 +24,5 @@ window.VIDEOS_ENCLAVE = {
   asuan:   { titulo: 'La cantera de granito y la primera catarata', dura: '43 s', supuesto: 'Los sonidos, los gestos y los rostros son una suposición.' },
   abidos:  { titulo: 'El templo de Seti I y las ofrendas a Osiris', dura: '43 s', supuesto: 'Los sonidos, los gestos y los rostros son una suposición.' },
   'abu-simbel': { titulo: 'El templo de Ramsés II y su rescate en 1966', dura: '43 s', supuesto: 'Los sonidos, los gestos y los rostros son una suposición.' },
+  'valle-reyes': { titulo: 'La entrada al valle y un pintor en una tumba', dura: '43 s', supuesto: 'Los sonidos, los gestos y los rostros son una suposición.' },
 };
