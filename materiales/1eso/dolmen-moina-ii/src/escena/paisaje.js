@@ -50,7 +50,7 @@
     for (let k = 0; k < p.count; k++) {
       const x = p.getX(k), y = -p.getZ(k), n = 0.5 + 0.5 * V.fbm(x / 19, y / 19), l = 0.5 + 0.5 * V.fbm(x / 70 + 3, y / 70);
       if (hoy) c.setRGB(0.60, 0.525, 0.365).lerp(c2.setRGB(0.53, 0.478, 0.325), n * 0.7).lerp(c2.setRGB(0.47, 0.448, 0.30), l * 0.35);
-      else c.setRGB(0.375, 0.415, 0.215).lerp(c2.setRGB(0.475, 0.465, 0.275), n * 0.75).lerp(c2.setRGB(0.325, 0.365, 0.19), l * 0.5);
+      else c.setRGB(0.405, 0.405, 0.225).lerp(c2.setRGB(0.495, 0.465, 0.285), n * 0.75).lerp(c2.setRGB(0.355, 0.36, 0.205), l * 0.5);
       c.convertSRGBToLinear(); col.setXYZ(k, c.r, c.g, c.b); hi.setX(k, V.hierbaEn(x, y));
     }
     col.needsUpdate = hi.needsUpdate = true;

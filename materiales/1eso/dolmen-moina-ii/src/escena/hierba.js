@@ -44,6 +44,7 @@
     const listo = o => { o.instanceMatrix.needsUpdate = o.userData.col.needsUpdate = true; };
     const tCampo = V.textura('assets/texturas/campo.webp', { color: true, repite: false, medio: '' });
     const mLam = V.parchear(new THREE.MeshLambertMaterial({ map: tCampo, alphaTest: 0.36, side: THREE.DoubleSide, vertexColors: true }), 'lamCampo', [['#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);']], null);
+    mLam.color.setRGB(1.24, 0.93, 0.84);   // hierba de dehesa: verde apagado, tirando a oliva, no césped
     // Lambert calcula la luz en los vértices: las dos caras deben verse igual
     V.parchear(mLam, 'dos', null, [['#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;']]);
 

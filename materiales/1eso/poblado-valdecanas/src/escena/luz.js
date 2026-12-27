@@ -80,7 +80,7 @@
       const horizonte = mezclaColor(0xd7e2e6, 0xf0b27a, oro * 0.8).lerp(new THREE.Color(0x6b6a78), 1 - dia);
       uC.top.value.copy(cenit); uC.hor.value.copy(horizonte); uC.sunCol.value.copy(sol.color);
       scene.fog.color.copy(horizonte);
-      ctx.renderer.toneMappingExposure = 1.22 - 0.30 * dia;
+      ctx.renderer.toneMappingExposure = 1.40 - 0.48 * dia;
       if (ctx.sierras) ctx.sierras.material.color.setRGB(0.42 + 0.54 * dia, 0.44 + 0.53 * dia, 0.52 + 0.45 * dia).lerp(new THREE.Color(0xffc8a0), oro * 0.3);
       ctx.horaActual = hora;
       ctx.pedirRender && ctx.pedirRender();
