@@ -80,7 +80,7 @@
 (function () {
   var v = Date.now();
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'src/estilo.css?v=' + v; document.head.appendChild(css);
-  ['src/vendor/three.min.js', 'src/vendor/OrbitControls.js', 'src/datos.js', 'src/escena/comun.js', 'src/escena/modelos.js', 'src/escena/luz.js', 'src/escena/terreno.js', 'src/escena/edificios.js', 'src/escena/imagen.js', 'src/escena.js', 'src/main.js'].forEach(function (s) {
+  ['src/vendor/three.min.js', 'src/vendor/OrbitControls.js', 'src/datos.js', 'src/escena/comun.js', 'src/escena/modelos.js', 'src/escena/luz.js', 'src/escena/terreno.js', 'src/escena/edificios.js', 'src/escena/vegetacion.js', 'src/escena/imagen.js', 'src/escena.js', 'src/main.js'].forEach(function (s) {
     document.write('<script src="' + s + (s.indexOf('vendor') < 0 ? '?v=' + v : '') + '"><\/script>');
   });
 })();

@@ -74,9 +74,29 @@
       const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); fg.setIndex(I); fg.computeVertexNormals(); g.add(new THREE.Mesh(fg, mat));
     }
     g.name = 'terreno'; ctx.scene.add(g);
-    // El Eurotas: cinta de agua sobre el cauce (trazado aproximado)
-    { const P = [], I = [], n = 260, an = 13; for (let i = 0; i <= n; i++) { const p = V.CAUCE.getPoint(i / n), t = V.CAUCE.getTangent(i / n), l = Math.hypot(t.x, t.z) || 1; for (const s of [-1, 1]) { const x = p.x - t.z / l * an * s, z = p.z + t.x / l * an * s; P.push(x, V.altura(p.x, p.z) + 0.9, z); } if (i < n) I.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); }
-      const gr = new THREE.BufferGeometry(); gr.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gr.setIndex(I); gr.computeVertexNormals();
-      const agua = new THREE.Mesh(gr, new THREE.MeshStandardMaterial({ color: 0x3f6a66, roughness: 0.25, metalness: 0.1, side: THREE.DoubleSide })); agua.receiveShadow = true; ctx.scene.add(agua); }
+    // El Eurotas: playas de grava a los lados y, encima, el agua (trazado aproximado)
+    { const n = 320, su = baja ? '-p' : '';
+      const cinta = (an, dy) => { const P = [], U = [], I = []; for (let i = 0; i <= n; i++) { const p = V.CAUCE.getPoint(i / n), t = V.CAUCE.getTangent(i / n), l = Math.hypot(t.x, t.z) || 1, w = an * (0.8 + 0.4 * V.fbm(i / 9, 3.1)); for (const s of [-1, 1]) { const x = p.x - t.z / l * w * s, z = p.z + t.x / l * w * s; P.push(x, V.altura(p.x, p.z) + dy, z); U.push(s * 0.5 + 0.5, i * 4.5 / 14); } if (i < n) I.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); }
+        const gr = new THREE.BufferGeometry(); gr.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gr.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); gr.setIndex(I); gr.computeVertexNormals(); return gr; };
+      const tg = V.textura(T + 'grava' + su + '.webp', { color: true, medio: 'rgb(170,155,130)' }); 
+      const playa = new THREE.Mesh(cinta(24, 0.55), V.parchear(new THREE.MeshStandardMaterial({ roughness: 1, transparent: true, depthWrite: false }), 'playa', V.MW_V, [
+        ['#include <common>', '#include <common>\nvarying vec3 vMw; uniform sampler2D tGr, tRu;'],
+        ['#include <color_fragment>', `#include <color_fragment>
+          float bo = abs(vUv.x - 0.5) * 2.0, g = texture2D(tRu, vMw.xz / 23.0).r;
+          diffuseColor.rgb = texture2D(tGr, vMw.xz / 5.0).rgb * vec3(1.12, 1.08, 1.0) * (0.85 + 0.3 * g); diffuseColor.a = 1.0 - smoothstep(0.55 + 0.3 * g, 1.0, bo);`]], { tGr: { value: tg }, tRu: V.uPiedra.tRu }));
+      playa.material.defines = { USE_UV: '' }; playa.receiveShadow = true; playa.renderOrder = 1; ctx.scene.add(playa);
+      // Agua: somera y verdosa en las orillas, más oscura en el centro; rizada (relieve de ruido) y con el reflejo del cielo al mirarla de lado
+      const agua = new THREE.Mesh(cinta(13, 0.95), V.parchear(new THREE.MeshStandardMaterial({ roughness: 0.16, metalness: 0.0, transparent: true, depthWrite: false }), 'agua', V.MW_V, [
+        ['#include <common>', '#include <common>\nvarying vec3 vMw; uniform sampler2D tRu; vec3 relS;'],
+        ['#include <color_fragment>', `#include <color_fragment>
+          float bo = abs(vUv.x - 0.5) * 2.0; vec2 q = vec2(vUv.x * 3.0, vUv.y);
+          vec3 r1 = texture2D(tRu, q * 0.9).rgb, r2 = texture2D(tRu, q * 2.7 + 0.37).rgb; relS = vec3(r1.r + r2.g - 1.0, 0.0, r1.g + r2.r - 1.0);
+          float fr = pow(1.0 - clamp(dot(normalize(vViewPosition), normalize(vNormal)), 0.0, 1.0), 3.0);
+          vec3 hondo = vec3(0.05, 0.16, 0.15), somero = vec3(0.27, 0.34, 0.22), cielo = vec3(0.50, 0.63, 0.74);
+          vec3 c = mix(hondo, somero, smoothstep(0.35, 0.95, bo + (r1.b - 0.5) * 0.3)); c *= 0.75 + 0.5 * r2.r; c = mix(c, cielo, 0.04 + 0.45 * fr);
+          c += vec3(0.5) * smoothstep(0.74, 0.86, r2.b * r1.g * 1.6) * (0.3 + 0.7 * smoothstep(0.5, 0.9, bo));     // espumas y brillos en los rápidos de la orilla
+          diffuseColor.rgb = c; diffuseColor.a = (0.82 + 0.16 * fr) * (1.0 - smoothstep(0.82, 1.0, bo));`],
+        ['#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(relS, 0.0)).xyz * 0.6);']], { tRu: V.uPiedra.tRu }));
+      agua.material.defines = { USE_UV: '' }; agua.renderOrder = 2; ctx.scene.add(agua); }
   };
 })(window.ESPARTA);

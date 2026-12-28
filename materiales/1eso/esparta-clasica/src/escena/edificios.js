@@ -126,6 +126,10 @@
       bronce: new THREE.MeshStandardMaterial({ color: 0x8a6a36, roughness: 0.45, metalness: 0.75 }),
       casa: V.matCasa(),
     };
+    // Sillares del Meneleo: la memoria da bloques de hasta 1,50 m de largo y 0,65 de alto, muy bien ajustados
+    MAT.meneleo = V.matSillar({ color: [0.66, 0.60, 0.48], alto: 0.65, ancho: 1.4, junta: 0.008, vario: 0.2, relieve: 0.9 });
+    // Mampostería de piedra menuda sin labrar (cercas y muretes)
+    MAT.mampuesto = V.matSillar({ color: [0.52, 0.49, 0.43], alto: 0.26, ancho: 0.42, junta: 0.028, vario: 0.5, relieve: 2.0, rug: 1 });
     const E = V.EDIFICIOS = {};
     const anota = (id, o, extra) => { E[id] = Object.assign({ x: o.x, z: o.z, y: o.alto || o.y }, extra); return o; };
     const L = V.LUGARES;   // posiciones (src/datos.js)
@@ -133,7 +137,7 @@
     // Meneleo (Terapne): plataforma de 16,60 × 23,80 m y al menos 5 m de alto, con rampa; encima, un pequeño edificio del siglo V a. C.
     // del que no se conoce la forma (Wace, Thompson y Droop, BSA 15). La plataforma se orienta con los puntos cardinales (supuesto).
     { const [x, z] = V.geo(...L.meneleo), y = V.altura(x, z) - 0.5, o = obra(x, z, 0, y);
-      o.a('caliza', caja(23.8, 5.5, 16.6, 0, 0, 0)); o.a('podio', caja(25.4, 1.6, 18.2, 0, 0, 0));
+      o.a('meneleo', caja(23.8, 5.5, 16.6, 0, 0, 0)); o.a('meneleo', caja(25.4, 1.6, 18.2, 0, 0, 0));
       { const g = new THREE.BoxGeometry(11, 0.5, 3.4); g.rotateZ(Math.atan2(5.2, 11)); g.translate(-17.2, 2.6, -6); o.a('podio', g); }      // rampa por el oeste
       o.a('caliza', caja(8.5, 0.35, 5.6, 0, 5.5, 0)); o.a('caliza', caja(7.6, 3.6, 4.8, 0, 5.85, 0)); o.a('teja', dosAguas(8.6, 5.8, 9.45, 15)); o.alto = y + 11; anota('meneleo', o); }
 
@@ -144,7 +148,7 @@
       for (const b of [-1.4, 1.4]) o.col('dorica', 6.9, 0.4, b, 0.78, 4.6, 0); for (const b of [-3.3, 3.3]) o.a('caliza', caja(3.6, 4.6, 0.6, 6.4, 0.4, b));
       friso(o, 8.31, 0, Math.PI / 2, 7.4, 5.55, 0.6, 1.2, 0.2); o.a('teja', dosAguas(17.2, 8.0, 6.2, 15));
       o.a('caliza', caja(2.6, 1.2, 9.0, 27, 0, 0)); o.a('podio', caja(4.0, 0.25, 10.4, 27, 0, 0));                                             // altar (2,60 m de ancho)
-      for (const s of [-1, 1]) o.a('podio', caja(46, 1.3, 0.6, 9, 0, s * 15)); o.a('podio', caja(0.6, 1.3, 30.6, -14, 0, 0));                 // cerca del recinto (supuesta)
+      for (const s of [-1, 1]) o.a('mampuesto', caja(46, 1.3, 0.6, 9, 0, s * 15)); o.a('mampuesto', caja(0.6, 1.3, 30.6, -14, 0, 0));                 // cerca del recinto (supuesta)
       o.alto = y + 8; anota('ortia', o); }
 
     // Gran altar junto al Eurotas: plataforma de 23,60 × 6,60 m y 1,90 m de alto (Dickins, BSA 12). Lugar aproximado, en la orilla.

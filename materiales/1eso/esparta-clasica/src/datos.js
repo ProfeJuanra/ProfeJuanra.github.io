@@ -96,8 +96,17 @@ window.ESPARTA_DATOS = {
       fuentes: ['wpEsparta', 'wpIlotas', 'relieve'] },
   ],
 
-  // ---------------- Fotografías (se añadirán como en Atenas) ----------------
-  FOTOS: {},
+  // ---------------- Fotografías ----------------
+  // «hoy» (cómo está ahora), «reco» (reconstrucción ideal) u «objeto» (un hallazgo del lugar). Wikimedia Commons, licencias libres;
+  // la ficha muestra autor y licencia y enlaza con el original. Archivos en img/grecia/esparta/<id>.jpg y <id>-mini.jpg (reducidas).
+  FOTOS: {
+    teatro: { tipo: 'hoy', pie: 'Ruinas del teatro, de época romana, con la Esparta actual y el Taigeto al fondo.', alt: 'Ruinas del teatro de Esparta con la ciudad actual y el Taigeto', autor: 'ulrichstill', licencia: 'CC BY-SA 2.0 DE', cambios: 'reducida', url: 'https://commons.wikimedia.org/wiki/File:Sparti_in-river-Eurotas-valley_flanked-by-Taygetos-mountains.jpg', w: 330, h: 229 },
+    limnas: { tipo: 'objeto', pie: 'Figurilla de plomo de una diosa alada, quizá Ártemis Ortia (siglos VII-VI a. C., 4,4 cm). Se hallaron muchísimas como esta en el santuario.', alt: 'Figurilla de plomo de una diosa alada', autor: 'Metropolitan Museum of Art (donación de A. J. B. Wace)', licencia: 'CC0 1.0', cambios: '', url: 'https://commons.wikimedia.org/wiki/File:Lead_figure_of_a_winged_goddess%2C_possibly_Artemis_Orthia_MET_DP118294.jpg', w: 337, h: 450 },
+    ortia: { tipo: 'hoy', pie: 'Restos del templo de Ártemis Ortia.', alt: 'Restos del templo de Ártemis Ortia', autor: 'George E. Koronaios', licencia: 'CC0 1.0', cambios: '', url: 'https://commons.wikimedia.org/wiki/File:The_remains_of_the_Temple_of_Artemis_Orthia_in_Sparta_on_15_May_2019.jpg', w: 330, h: 220 },
+    eurotas: { tipo: 'hoy', pie: 'El Eurotas, con sus playas de grava y sus cañaverales.', alt: 'El río Eurotas en la actualidad', autor: 'Aeleftherios', licencia: 'CC BY-SA 3.0', cambios: 'reducida', url: 'https://commons.wikimedia.org/wiki/File:Eurotas.JPG', w: 450, h: 338 },
+    meneleo: { tipo: 'hoy', pie: 'El Meneleo, con el Taigeto al fondo.', alt: 'El Meneleo en la actualidad', autor: 'George E. Koronaios', licencia: 'CC BY-SA 4.0', cambios: 'reducida', url: 'https://commons.wikimedia.org/wiki/File:The_Menelaion_%28Sanctuary_of_Menelaus_and_Helen%29_in_Sparta.jpg', w: 450, h: 300 },
+    taigeto: { tipo: 'hoy', pie: 'El Taigeto visto desde la Esparta actual.', alt: 'El monte Taigeto visto desde Esparta', autor: 'AlMare', licencia: 'CC BY-SA 2.5', cambios: 'reducida', url: 'https://commons.wikimedia.org/wiki/File:Taygetos_From_Sparti.jpg', w: 330, h: 214 },
+  },
 
   // ---------------- Las instituciones ----------------
   INSTITUCIONES: {

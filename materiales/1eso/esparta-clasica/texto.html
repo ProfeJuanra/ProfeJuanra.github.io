@@ -67,7 +67,7 @@
       var fo = D.FOTOS && D.FOTOS[x.id];
       if (fo) { var fg = document.createElement('figure'), im = document.createElement('img'), fc = document.createElement('figcaption'), lk = document.createElement('a');
         im.src = '../../../img/grecia/esparta/' + x.id + '-mini.jpg'; im.alt = fo.alt; im.width = fo.w; im.height = fo.h; im.loading = 'lazy'; im.style.maxWidth = Math.round(fo.w * 1.4) + 'px';
-        lk.href = fo.url; lk.rel = 'noopener'; lk.textContent = fo.autor; fc.append((fo.tipo === 'hoy' ? 'Así está hoy. ' : 'Reconstrucción ideal. ') + fo.pie + ' ', lk, ', ' + fo.licencia + (fo.cambios ? ' (' + fo.cambios + ')' : '') + '.'); fg.append(im, fc); a.append(fg); }
+        lk.href = fo.url; lk.rel = 'noopener'; lk.textContent = fo.autor; fc.append({ hoy: 'Así está hoy. ', reco: 'Reconstrucción ideal. ', objeto: 'Hallazgo. ' }[fo.tipo] + fo.pie + ' ', lk, ', ' + fo.licencia + (fo.cambios ? ' (' + fo.cambios + ')' : '') + '.'); fg.append(im, fc); a.append(fg); }
       a.append(p('', facil ? x.facil : x.texto));
       var I = x.inst && D.INSTITUCIONES[x.inst]; if (I) a.append(p('inst', (facil ? I.facil : I.quien + ' ' + I.texto), I.nombre + '. '));
       if (x.modelo) a.append(p('modelo', x.modelo, 'En el modelo: '));

@@ -201,7 +201,7 @@
     if (fo) {
       const ruta = '../../../img/grecia/esparta/' + p.id;
       fig.append(el('a', { href: fo.url, target: '_blank', rel: 'noopener', title: 'Ver la imagen original en Wikimedia Commons' }, el('img', { src: ruta + '-mini.jpg', alt: fo.alt, width: String(fo.w || 450), height: String(fo.h || 300), loading: 'lazy', style: 'max-width:' + Math.round((fo.w || 450) * 1.4) + 'px' })),
-        el('figcaption', {}, el('b', { text: fo.tipo === 'hoy' ? 'Así está hoy. ' : 'Reconstrucción ideal. ' }), fo.pie + ' ', el('a', { href: fo.url, target: '_blank', rel: 'noopener', text: fo.autor }), ', ' + fo.licencia + (fo.cambios ? ' (' + fo.cambios + ')' : '') + '.'));
+        el('figcaption', {}, el('b', { text: { hoy: 'Así está hoy. ', reco: 'Reconstrucción ideal. ', objeto: 'Hallazgo. ' }[fo.tipo] }), fo.pie + ' ', el('a', { href: fo.url, target: '_blank', rel: 'noopener', text: fo.autor }), ', ' + fo.licencia + (fo.cambios ? ' (' + fo.cambios + ')' : '') + '.'));
     }
     const ic = $('#panel-inst'), I = p.inst && D.INSTITUCIONES[p.inst]; ic.textContent = ''; ic.hidden = !I;
     if (I) ic.append(el('p', { class: 'inst-cab', text: '🏛 ' + I.nombre }), el('p', { class: 'inst-quien', text: I.quien }), el('p', { text: facil ? I.facil : I.texto }));

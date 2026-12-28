@@ -17,7 +17,14 @@ no se han consultado directamente. Los artículos sobre el santuario de Ortia, l
   de Atenea Calcieco, del ágora y de las aldeas de Pitana y Limnas; el tamaño del templo de Ortia.
 - **Supuesto:** todos los alzados y cubiertas, el edificio de lo alto del Meneleo, el de Atenea Calcieco, los campos y **todas las casas**.
 - **No se dibuja porque no existía:** la muralla (siglo II a. C.) y el teatro en su forma conocida (época de Augusto).
-- **Sin fotos todavía:** `FOTOS` está vacío; se pueden añadir como en Atenas.
 
 ## Relieve, texturas y programas
 Terrain Tiles (Mapzen; datos abiertos en AWS). Texturas: las mismas de Atenas (Poly Haven, CC0). three.js r147 (MIT), copia local.
+
+## Fotografías de las fichas
+Seis imágenes de Wikimedia Commons con licencia libre (autor, licencia y enlace en `src/datos.js`, apartado `FOTOS`, y en cada ficha);
+solo se han reducido. Archivos en `img/grecia/esparta/`. Sin foto libre localizada: ágora, gran altar, Amiclas, Pitana y acrópolis.
+
+## Agua, hierba y muros
+El agua del Eurotas (somera en las orillas, con reflejo del cielo), las playas de grava, los cañaverales y la hierba son procedimentales
+(`terreno.js`, `vegetacion.js`). Los sillares del Meneleo siguen el tamaño que da la memoria (hasta 1,50 × 0,65 m). La vegetación es relleno.

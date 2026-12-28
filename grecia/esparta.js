@@ -13,7 +13,7 @@
   function foto(p) {
     const fo = D.FOTOS && D.FOTOS[p.id]; if (!fo) return null;
     return el('figure', { class: 'foto-lugar' }, el('img', { src: 'img/grecia/esparta/' + p.id + '-mini.jpg', alt: fo.alt, width: String(fo.w), height: String(fo.h), loading: 'lazy', style: 'max-width:' + Math.round(fo.w * 1.4) + 'px' }),
-      el('figcaption', {}, el('b', { text: fo.tipo === 'hoy' ? 'Así está hoy. ' : 'Reconstrucción ideal. ' }), fo.pie + ' ', el('a', { href: fo.url, target: '_blank', rel: 'noopener', text: fo.autor }), ', ' + fo.licencia + (fo.cambios ? ' (' + fo.cambios + ')' : '') + '.'));
+      el('figcaption', {}, el('b', { text: { hoy: 'Así está hoy. ', reco: 'Reconstrucción ideal. ', objeto: 'Hallazgo. ' }[fo.tipo] }), fo.pie + ' ', el('a', { href: fo.url, target: '_blank', rel: 'noopener', text: fo.autor }), ', ' + fo.licencia + (fo.cambios ? ' (' + fo.cambios + ')' : '') + '.'));
   }
   function pintar() {
     $('#boton-facil').setAttribute('aria-pressed', String(facil)); $('#facil-estado').textContent = facil ? 'activada' : 'desactivada';
