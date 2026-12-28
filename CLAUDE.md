@@ -54,8 +54,9 @@ claros y cercanos, con rigor histórico.
   Relieve real en `assets/relieve.bin` (`herramientas/relieve.py`); la meseta de la Acrópolis y su muro son aproximados (`terreno.js`).
   Edificios en `src/escena/edificios.js` (`templo`, `estoa`, `sala`), cada uno con las medidas publicadas; fichas, instituciones y fuentes en
   `src/datos.js` (nivel Medido / Documentado / Hipótesis y campo `modelo`: qué es supuesto). Las casas son hipótesis. No hay muralla,
-  esculturas ni personas: no se añaden sin fuente. Las fuentes son artículos de Wikipedia en inglés (ver `CREDITOS.md`): pendiente contrastar
-  con las publicaciones de la excavación del Ágora (ASCSA).
+  esculturas ni personas: no se añaden sin fuente. El Ágora está contrastada con la excavación (ASCSA: Camp 2003, Camp y Dinsmoor 1984, agathe.gr, que
+  pide la cookie `lang=en`); el friso dórico pintado (`friso()`) sigue su restauración. Acrópolis, Pnyx e instituciones: Wikipedia en inglés,
+  pendiente de contrastar con bibliografía especializada (ver `CREDITOS.md`).
 - `mesopotamia.html` — 1.º ESO: pirámide social de Mesopotamia (ilustración IA con logo en `img/mesopotamia/`).
 - `materiales/1eso/gran-piramide/` — reconstrucción 3D de la Gran Pirámide (three.js r147 local),
   usa los datos de `egipto/piramide-datos.js` (ver Notas). Fotos propias para comparar en `img/egipto/`.

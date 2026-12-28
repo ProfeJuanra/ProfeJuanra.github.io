@@ -44,6 +44,24 @@
     for (const s of [-1, 1]) { const v = new THREE.CylinderGeometry(0.115, 0.115, 0.96, baja ? 8 : 14); v.rotateX(Math.PI / 2); v.translate(s * 0.58, 0.93, 0); g.push(v.toNonIndexed()); }
     return V.unir(g);
   }
+  // ---------- Friso dórico pintado ----------
+  // Triglifos azules, metopas claras y filetes rojos, como en la acuarela de restauración de la Estoa Media que publica la excavación del
+  // Ágora (Camp 2003, fig. 39: «los colores usados para decorar este y la mayoría de los edificios griegos»). Aplicado por analogía.
+  const FRISO = { P: [], N: [], U: [] };
+  // tramo de friso de «largo» metros centrado en (a, b) de los ejes de la obra, mirando hacia el ángulo «cara»; «u0» alinea los triglifos con las columnas
+  function friso(o, a, b, cara, largo, y, alto, unidad, u0) {
+    const c = Math.cos(o.giro), s = Math.sin(o.giro), cx = o.x + a * c + b * s, cz = o.z - a * s + b * c, g = o.giro + cara, nx = Math.sin(g), nz = Math.cos(g), tx = Math.cos(g), tz = -Math.sin(g), h = largo / 2, y0 = o.y + y, y1 = y0 + alto;
+    const v = (t, yy, uu, vv) => { FRISO.P.push(cx + tx * t + nx * 0.04, yy, cz + tz * t + nz * 0.04); FRISO.N.push(nx, 0, nz); FRISO.U.push(uu, vv); }, ua = (u0 || 0), ub = ua + largo / unidad;
+    v(-h, y0, ua, 0); v(h, y0, ub, 0); v(h, y1, ub, 1); v(-h, y0, ua, 0); v(h, y1, ub, 1); v(-h, y1, ua, 1);
+  }
+  function texturaFriso() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d');
+    x.fillStyle = '#e9e4d8'; x.fillRect(0, 0, 128, 64);                         // metopa
+    x.fillStyle = '#23407f'; x.fillRect(0, 6, 52, 50);                           // triglifo
+    x.fillStyle = '#16294f'; for (const u of [9, 25, 41]) x.fillRect(u, 8, 4, 46);   // sus tres canales
+    x.fillStyle = '#9c2a1c'; x.fillRect(0, 0, 128, 7); x.fillRect(0, 59, 128, 5);    // filetes rojos
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = V.anisotropia || 1; return t;
+  }
   const COL = { dorica: [], jonica: [] };
   const columna = (orden, x, y, z, D, H, giro) => COL[orden].push([x, y, z, D, H, giro || 0]);
 
@@ -70,6 +88,8 @@
     const pt = nL ? D * 2.6 : 0, pf = op.pronaos === undefined ? D * 2.9 : op.pronaos;   // pasillo del peristilo y pórticos
     o.a(op.piedra || 'marmol', caja(L - 2 * pf - 2 * m, Hc, W - 2 * pt - (nL ? 2 * m : 0.3), 0, ye, 0));
     o.a(op.piedra || 'marmol', caja(L - 0.15, He, W - 0.15, 0, ye + Hc, 0)); o.a(op.piedra || 'marmol', caja(L + 0.5, He * 0.16, W + 0.5, 0, ye + Hc + He, 0));
+    if (orden === 'dorica') { const uf = (W - 2 * m) / (nF - 1) / 2, ul = (L - 2 * m) / (nL - 1) / 2, yf = ye + Hc + He * 0.5, hf = He * 0.48;
+      for (const sg of [-1, 1]) { friso(o, sg * (L / 2 - 0.075), 0, sg * Math.PI / 2, W - 0.15, yf, hf, uf, 0.3 - (m - 0.075) / uf); friso(o, 0, sg * (W / 2 - 0.075), sg > 0 ? 0 : Math.PI, L - 0.15, yf, hf, ul, 0.3 - (m - 0.075) / ul); } }
     o.a(op.teja || 'tejaMarmol', dosAguas(L + 0.9, W + 0.9, ye + Hc + He * 1.16, op.pend || 13.5));
     o.alto = yb + ye + Hc + He; return o;
   }
@@ -81,6 +101,7 @@
     for (let i = 0; i < n; i++) o.col(orden || 'dorica', -L / 2 + g + D + (L - 2 * g - 2 * D) * i / (n - 1), ye, -W / 2 + D * 0.6, D, Hc, -Math.PI / 2);
     if (op.interior) for (let i = 0; i < op.interior; i++) o.col('jonica', -L / 2 + L * (i + 0.5) / op.interior, ye, 0, D * 0.8, Hc + He * 0.6, -Math.PI / 2);
     o.a('caliza', caja(L, He, D * 1.1, 0, ye + Hc, -W / 2 + D * 0.6));
+    if ((orden || 'dorica') === 'dorica') { const sp = (L - 2 * g - 2 * D) / (n - 1) / 2; friso(o, 0, -W / 2 + D * 0.05, Math.PI, L, ye + Hc + He * 0.5, He * 0.46, sp, 0.3 - (g + D) / sp); }
     if (op.fondo) o.a('caliza', caja(L, Hc + He, 0.5, 0, ye, W / 2 - op.fondo));   // tabique de las salas del fondo
     o.a('teja', dosAguas(L + 0.8, W + 1.0, ye + Hc + He, op.pend || 16)); o.alto = yb + ye + Hc + He; return o;
   }
@@ -101,6 +122,7 @@
       teja: V.matSillar({ color: [0.56, 0.30, 0.19], alto: 0.42, ancho: 0.28, junta: 0.03, vario: 0.35, relieve: 0.9, rug: 0.95, doble: true }),
       tejaMarmol: V.matSillar({ color: [0.78, 0.76, 0.71], alto: 0.6, ancho: 0.7, junta: 0.02, vario: 0.1, relieve: 0.5, doble: true }),
       madera: V.matSillar({ color: [0.34, 0.24, 0.15], alto: 0.22, ancho: 3, junta: 0.012, vario: 0.3, relieve: 0.8, doble: true }),
+      eleusis: V.matSillar({ color: [0.20, 0.22, 0.27], alto: 0.55, ancho: 1.4, junta: 0.006, vario: 0.08, relieve: 0.3, rug: 0.6 }),
       bronce: new THREE.MeshStandardMaterial({ color: 0x8a6a36, roughness: 0.45, metalness: 0.75 }),
       casa: V.matSillar({ color: [0.72, 0.64, 0.50], alto: 60, ancho: 60, junta: 0, vario: 0, relieve: 0.7 }),
     };
@@ -131,7 +153,7 @@
     { const [x, z] = A(0, 0); anota('partenon', templo({ x, z, giro: R, L: 69.5, W: 30.9, nF: 8, nL: 17, D: 1.9, Hc: 10.43, orden: 'dorica', cota: V.cotaAcro(0) - 0.6 })); }
     // Erecteion: templo jónico de planta irregular. Medidas aproximadas (no figuran en la fuente consultada).
     { const [x, z] = A(-12, -64), y = V.cotaAcro(-12) - 0.4, o = obra(x, z, R, y);
-      o.a('marmol', caja(22.5, 0.8, 11.8, 0, 0, 0)); o.a('marmol', caja(20.5, 7.4, 10.4, 0, 0.8, 0)); o.a('marmol', caja(21.2, 1.3, 11.2, 0, 8.2, 0)); o.a('tejaMarmol', dosAguas(21.8, 11.9, 9.5, 14));
+      o.a('marmol', caja(22.5, 0.8, 11.8, 0, 0, 0)); o.a('marmol', caja(20.5, 7.4, 10.4, 0, 0.8, 0)); o.a('marmol', caja(21.2, 1.3, 11.2, 0, 8.2, 0)); o.a('eleusis', caja(21.3, 0.55, 11.3, 0, 8.75, 0)); o.a('tejaMarmol', dosAguas(21.8, 11.9, 9.5, 14));
       for (let i = 0; i < 6; i++) o.col('jonica', 11.6, 0.8, -4.6 + i * 1.84, 0.7, 6.6, 0);                                   // pórtico este, de seis columnas
       o.a('marmol', caja(7.4, 0.7, 10.6, -7.6, -3.0, -10.4)); for (let i = 0; i < 4; i++) o.col('jonica', -10.6 + i * 2.0, -2.3, -14.6, 0.82, 7.6, -Math.PI / 2); for (const a of [-10.6, -4.6]) o.col('jonica', a, -2.3, -11.6, 0.82, 7.6, -Math.PI / 2);
       o.a('marmol', caja(7.6, 1.2, 10.4, -7.6, 5.3, -10.4)); o.a('tejaMarmol', poner(dosAguas(10.6, 7.9, 0, 14), -7.6, 6.5, -10.4, Math.PI / 2));   // pórtico norte, más bajo
@@ -143,6 +165,7 @@
       for (const s of [-1, 1]) { for (let i = 0; i < 6; i++) o.col('dorica', s * 11.6, 0.9, -8.9 + i * 3.56, 1.56, 8.6, s > 0 ? 0 : Math.PI); o.a('marmol', caja(1.1, 8.6, 5.2, 4.2, 0.9, s * 8.2)); }
       for (const b of [-8.4, 8.4]) o.a('marmol', caja(23, 8.6, 1.2, 0, 0.9, b)); for (const b of [-3.4, 3.4]) o.a('marmol', caja(1.1, 8.6, 2.4, 4.2, 0.9, b));
       o.a('marmol', caja(24.6, 2.6, 19.4, 0, 9.5, 0)); o.a('tejaMarmol', dosAguas(25.4, 20.2, 12.1, 13.5));
+      for (const sg of [-1, 1]) friso(o, sg * 12.3, 0, sg * Math.PI / 2, 19.4, 10.8, 1.2, 1.78, 0.3 - 0.8 / 1.78);
       for (const s of [-1, 1]) { o.a('marmol', caja(12, 6.4, 9.4, -5.5, 0.4, s * 15.6)); o.a('tejaMarmol', poner(piramide(12.6, 10, 0, 1.6, 0), -5.5, 6.8, s * 15.6)); for (let i = 0; i < 3; i++) o.col('dorica', -9.2 + i * 3.6, 0.9, s * 10.3, 1.05, 5.8, s * Math.PI / 2); }
       anota('propileos', o, { y: y + 14 }); }
     // Templo de Atenea Niké: 8 × 5,5 m y 7 m de alto; cuatro columnas jónicas delante y cuatro detrás, sobre su bastión
@@ -172,10 +195,10 @@
     // Estoa Pecile (años 460 a. C.): 12,6 m de fondo y al menos 46 de largo; columnata dórica y jónica interior. Abierta al sur.
     { const [x, z] = V.geo(37.9763, 23.7230); anota('pecile', estoa({ x, z, giro: Math.PI, L: 46, W: 12.6, n: 22, D: 0.8, Hc: 5.2, interior: 10 })); }
     // Estoa Real o Basileios: 17,72 × 7,18 m, ocho columnas dóricas (fustes de 0,58 m). Abierta al este.
-    { const [x, z] = V.geo(37.9761, 23.7223); anota('basileios', estoa({ x, z, giro: -Math.PI / 2, L: 17.72, W: 7.18, n: 8, D: 0.58, Hc: 3.6, interior: 2 })); }
+    { const [x, z] = V.geo(37.9761, 23.7223); anota('basileios', estoa({ x, z, giro: -Math.PI / 2, L: 17.72, W: 7.18, n: 8, D: 0.58, Hc: 3.6, interior: 4 })); }
     // Estoa de Zeus Eleuterio (425-410 a. C.): 43,56 × 10,73 m, con dos alas adelantadas. Abierta al este.
     { const [x, z] = V.geo(37.9757, 23.7221), o = estoa({ x, z, giro: -Math.PI / 2, L: 43.56, W: 10.73, n: 14, D: 0.85, Hc: 5.4, interior: 7 });
-      for (const s of [-1, 1]) { o.a('caliza', caja(10.5, 6.6, 0.6, s * 16.5, 0.1, -9.5)); o.a('teja', poner(dosAguas(7.4, 11.3, 0, 16), s * 16.5, 7.0, -8.0, Math.PI / 2)); for (let i = 0; i < 4; i++) o.col('dorica', s * 16.5 - 4.2 + i * 2.8, 0.1, -10.3, 0.85, 5.4, -Math.PI / 2); }
+      for (const s of [-1, 1]) { o.a('caliza', caja(10.5, 1.5, 0.95, s * 16.5, 5.5, -9.9)); for (const q of [-1, 1]) o.a('caliza', caja(0.6, 6.9, 5.2, s * 16.5 + q * 4.95, 0.1, -7.6)); o.a('caliza', caja(10.5, 0.3, 5.4, s * 16.5, -0.2, -7.6)); o.a('teja', poner(dosAguas(7.4, 11.3, 0, 16), s * 16.5, 7.0, -8.0, Math.PI / 2)); for (let i = 0; i < 4; i++) o.col('dorica', s * 16.5 - 4.2 + i * 2.8, 0.1, -9.9, 0.85, 5.4, -Math.PI / 2); friso(o, s * 16.5, -10.4, Math.PI, 10.5, 6.25, 0.7, 1.4, 0.3 - 1.05 / 1.4); }
       anota('zeus', o); }
     // Altar de los Doce Dioses (522/521 a. C.): recinto de unos 9,5 m de lado; desde aquí se medían las distancias
     { const [x, z] = V.geo(37.9758, 23.7228), y = V.altura(x, z), o = obra(x, z, 0, y); for (const s of [-1, 1]) { o.a('caliza', caja(9.5, 1.25, 0.3, 0, 0, s * 4.6)); o.a('caliza', caja(0.3, 1.25, 9.5, s * 4.6, 0, 0)); } o.a('caliza', caja(3.2, 1.1, 1.6, 0, 0, 0)); anota('altar', o, { y: y + 3 }); }
@@ -201,6 +224,9 @@
       L.forEach((c, i) => { o3.position.set(c[0], c[1], c[2]); o3.scale.set(c[3], c[4], c[3]); o3.rotation.y = c[5]; o3.updateMatrix(); m.setMatrixAt(i, o3.matrix); });
       m.castShadow = m.receiveShadow = true; m.frustumCulled = false; G.add(m);
     }
+
+    { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(FRISO.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(FRISO.N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(FRISO.U, 2));
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: texturaFriso(), roughness: 0.8, side: THREE.DoubleSide })); m.receiveShadow = true; G.add(m); }
 
     // ---------- Vía Panatenaica: del Dipilón al pie de la Acrópolis, cruzando el Ágora en diagonal ----------
     { const pts = [V.geo(37.97833, 23.71889), [-520, -640], [-372, -540], [-300, -420], [-250, -330], V.geo(37.97349, 23.72489), [-175, -150], [-196, -66], A(-176, -8)].map(p => new THREE.Vector3(p[0], 0, p[1]));

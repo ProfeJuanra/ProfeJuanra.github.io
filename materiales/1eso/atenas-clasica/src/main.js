@@ -54,6 +54,7 @@
   // Lugares sin edificio propio
   LUG.agoraPlaza = { x: -345, z: -440, y: alt(-345, -440) + 6 }; LUG.tribunales = { x: -330, z: -360, y: alt(-330, -360) + 6 }; LUG.roca = { x: 60, z: -95, y: 152 };
   { const g = window.ATENAS.geo, v = g(37.97349, 23.72489), d = g(37.97833, 23.71889); LUG.via = { x: v[0], z: v[1], y: alt(v[0], v[1]) + 5 }; LUG.dipilon = { x: d[0], z: d[1], y: alt(d[0], d[1]) + 8 }; LUG.casas = { x: 330, z: -330, y: alt(330, -330) + 9 }; }
+  LUG.colores = { x: LUG.partenon.x + 33, z: LUG.partenon.z + 6, y: LUG.partenon.y + 1 };
   for (const p of D.PUNTOS) { const l = LUG[p.lugar]; p.pos = [l.x, l.y + 2.5, l.z]; }
   window.PUNTOS = D.PUNTOS;
   const VISTAS = {
