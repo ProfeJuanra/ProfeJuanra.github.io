@@ -45,3 +45,8 @@ Texturas de caliza y arena: las mismas de la Gran Pirámide (Poly Haven, CC0). T
 barro (`clay_plaster`) y grava de caliza (`stadium_limestone_gravel_floor`): Poly Haven, CC0. El mármol (veteado y pátina) y el friso
 pintado son procedimentales. Las casas llevan zócalo de piedra, enlucido y puerta de madera: materiales documentados (Camp y Dinsmoor 1984),
 forma supuesta. three.js r147 (licencia MIT), copia local en `src/vendor/`.
+
+## Fotografías de las fichas
+Una imagen por lugar («Así está hoy» o «Reconstrucción ideal»), de Wikimedia Commons, con licencia libre (CC0, CC BY, CC BY-SA o dominio
+público). El autor, la licencia y el enlace al original están en `src/datos.js` (apartado `FOTOS`) y se muestran en cada ficha. Solo se han
+reducido de tamaño, sin recortar. Archivos en `img/grecia/atenas/`. Sin foto libre localizada: Altar de los Doce Dioses y Dipilón.

@@ -25,6 +25,9 @@
   .facil-boton{font:inherit;font-weight:600;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:6px 14px;cursor:pointer}
   .facil-boton[aria-pressed="true"]{background:var(--azul);color:#fff}
   .modelo{font-size:.88rem}
+  figure{margin:10px 0 0}
+  figure img{max-width:100%;height:auto;border-radius:8px;display:block}
+  figcaption{font-size:.78rem;color:var(--suave);margin-top:4px}
   .inst{background:#f4f6fb;border-radius:10px;padding:8px 12px}
   ol.fuentes{font-size:.9rem;color:var(--suave);padding-left:22px}
 </style>
@@ -60,6 +63,10 @@
       if (x.zona !== zona) { zona = x.zona; var h = document.createElement('h3'); h.textContent = D.ZONAS[zona]; c.append(h); }
       var a = document.createElement('article'), t = document.createElement('h3'); t.textContent = x.n + '. ' + x.titulo; a.append(t);
       var n = document.createElement('span'); n.className = 'nivel'; n.textContent = x.nivel; a.append(n);
+      var fo = D.FOTOS && D.FOTOS[x.id];
+      if (fo) { var fg = document.createElement('figure'), im = document.createElement('img'), fc = document.createElement('figcaption'), lk = document.createElement('a');
+        im.src = '../../../img/grecia/atenas/' + x.id + '-mini.jpg'; im.alt = fo.alt; im.width = fo.w; im.height = fo.h; im.loading = 'lazy'; im.style.maxWidth = Math.round(fo.w * 1.4) + 'px';
+        lk.href = fo.url; lk.rel = 'noopener'; lk.textContent = fo.autor; fc.append((fo.tipo === 'hoy' ? 'Así está hoy. ' : 'Reconstrucción ideal. ') + fo.pie + ' ', lk, ', ' + fo.licencia + (fo.cambios ? ' (' + fo.cambios + ')' : '') + '.'); fg.append(im, fc); a.append(fg); }
       a.append(p('', facil ? x.facil : x.texto));
       var I = x.inst && D.INSTITUCIONES[x.inst]; if (I) a.append(p('inst', (facil ? I.facil : I.quien + ' ' + I.texto), I.nombre + '. '));
       if (x.modelo) a.append(p('modelo', x.modelo, 'En el modelo: '));

@@ -9,6 +9,12 @@
   const enlace = id => R3D + '?punto=' + id + (facil ? '&facil=1' : '');
   const citas = ff => ff.length ? el('p', { class: 'cita-fuentes', text: 'Fuentes: ' + ff.map(k => D.FUENTES[k].cita).join(' · ') }) : null;
 
+  // Foto del lugar hoy o reconstrucción ideal (Wikimedia Commons, licencias libres)
+  function foto(p) {
+    const fo = D.FOTOS && D.FOTOS[p.id]; if (!fo) return null;
+    return el('figure', { class: 'foto-lugar' }, el('img', { src: 'img/grecia/atenas/' + p.id + '-mini.jpg', alt: fo.alt, width: String(fo.w), height: String(fo.h), loading: 'lazy', style: 'max-width:' + Math.round(fo.w * 1.4) + 'px' }),
+      el('figcaption', {}, el('b', { text: fo.tipo === 'hoy' ? 'Así está hoy. ' : 'Reconstrucción ideal. ' }), fo.pie + ' ', el('a', { href: fo.url, target: '_blank', rel: 'noopener', text: fo.autor }), ', ' + fo.licencia + (fo.cambios ? ' (' + fo.cambios + ')' : '') + '.'));
+  }
   function pintar() {
     $('#boton-facil').setAttribute('aria-pressed', String(facil)); $('#facil-estado').textContent = facil ? 'activada' : 'desactivada';
     document.documentElement.classList.toggle('lectura-facil', facil);
@@ -34,7 +40,7 @@
       const ul = el('ul', { class: 'lista-lugares-atenas' });
       for (const p of D.PUNTOS.filter(x => x.zona === z)) {
         ul.append(el('li', {}, el('a', { href: enlace(p.id) }, el('span', { class: 'n', text: String(p.n) }), el('b', { text: p.titulo })), ' ',
-          el('span', { class: 'nivel ' + NIVEL[p.nivel][1], text: NIVEL[p.nivel][0] + ' ' + p.nivel }), el('p', { text: facil ? p.facil : p.texto })));
+          el('span', { class: 'nivel ' + NIVEL[p.nivel][1], text: NIVEL[p.nivel][0] + ' ' + p.nivel }), foto(p), el('p', { text: facil ? p.facil : p.texto })));
       }
       cl.append(ul);
     }

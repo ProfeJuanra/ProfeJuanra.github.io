@@ -123,3 +123,5 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .panel-foto img{aspect-ratio:auto;object-fit:cover;max-height:230px}
 .panel-foto figcaption b{color:var(--tinta)}
+.panel-foto{margin:8px 0 10px}
+.panel-foto img{max-height:190px;width:100%}

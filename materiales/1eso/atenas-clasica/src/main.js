@@ -202,7 +202,7 @@
     const fig = $('#panel-foto'), fo = D.FOTOS && D.FOTOS[p.id]; fig.textContent = ''; fig.hidden = !fo;
     if (fo) {
       const ruta = '../../../img/grecia/atenas/' + p.id;
-      fig.append(el('a', { href: ruta + '.jpg', target: '_blank', rel: 'noopener', title: 'Ver la imagen en grande' }, el('img', { src: ruta + '-mini.jpg', alt: fo.alt, width: String(fo.w || 450), height: String(fo.h || 300), loading: 'lazy' })),
+      fig.append(el('a', { href: fo.url, target: '_blank', rel: 'noopener', title: 'Ver la imagen original en Wikimedia Commons' }, el('img', { src: ruta + '-mini.jpg', alt: fo.alt, width: String(fo.w || 450), height: String(fo.h || 300), loading: 'lazy', style: 'max-width:' + Math.round((fo.w || 450) * 1.4) + 'px' })),
         el('figcaption', {}, el('b', { text: fo.tipo === 'hoy' ? 'Así está hoy. ' : 'Reconstrucción ideal. ' }), fo.pie + ' ', el('a', { href: fo.url, target: '_blank', rel: 'noopener', text: fo.autor }), ', ' + fo.licencia + (fo.cambios ? ' (' + fo.cambios + ')' : '') + '.'));
     }
     const ic = $('#panel-inst'), I = p.inst && D.INSTITUCIONES[p.inst]; ic.textContent = ''; ic.hidden = !I;
