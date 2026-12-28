@@ -544,6 +544,12 @@ function aguaMat(ondas,orilla,alfa,color,quieta){
         #ifdef ORILLA
           diffuseColor.a*=smoothstep(0.,.34,min(vAU.x,1.-vAU.x)*2.);
         #endif
+        #ifdef CORRE
+          // orillas someras, más claras y verdosas, y espumillas que bajan con la corriente donde el agua roza la orilla
+          float bo=abs(vAU.x-.5)*2.,es=texture2D(tOnda,vec2(vAU.x*2.3,vAU.y*.33-uT*.16)).x*texture2D(tOnda,vec2(vAU.x*5.1+.2,vAU.y*.71-uT*.23)).y;
+          outgoingLight+=vec3(.045,.06,.035)*smoothstep(.35,.95,bo);
+          outgoingLight+=vec3(.50,.54,.52)*smoothstep(.31,.40,es)*(.12+.88*smoothstep(.3,.85,bo))*.6;
+        #endif
         #include <opaque_fragment>`);};
   return m;}
 function place(geo,origin,X,Z,mat,tile){
@@ -1621,14 +1627,15 @@ function detalleCercano(x,z,alt,ya=false,dt=.016){
   if(CERCA.cola!==null){const t0=performance.now(),L=CERCA.lista;while(CERCA.cola<L.length&&(ya||performance.now()-t0<pres))tejasDe(L[CERCA.cola++][0]);
     if(CERCA.cola>=L.length){const n=[0,0];for(const [f,d] of L){if(!f.m)continue;for(let k=0;k<2;k++){if(k===0&&!f.lomo&&(!hi||d>CERCA.R0))continue;const m=CERCA.tejas[k],c=f.m[k].length/16;if(n[k]+c>CAPT[k])continue;m.instanceMatrix.array.set(f.m[k],n[k]*16);m.instanceColor.array.set(f.c[k],n[k]*3);n[k]+=c;}}
       for(let k=0;k<2;k++){const m=CERCA.tejas[k];m.count=n[k];m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;}CERCA.cola=null;}}
-  if(ya||Math.hypot(x-CERCA.hx,z-CERCA.hz)>3.5){CERCA.hx=x;CERCA.hz=z;const paso=hi?.32:.46,Rg=hi?22:17,H=CERCA.hierba,P=CERCA.piedras,mh=H.instanceMatrix.array,ch=H.instanceColor.array,mp=P.instanceMatrix.array,cp=P.instanceColor.array;let n=0,np=0;
+  if(ya||Math.hypot(x-CERCA.hx,z-CERCA.hz)>3.5){CERCA.hx=x;CERCA.hz=z;const paso=hi?.32:.46,Rg=hi?29:17,Rd=hi?19:99,H=CERCA.hierba,P=CERCA.piedras,mh=H.instanceMatrix.array,ch=H.instanceColor.array,mp=P.instanceMatrix.array,cp=P.instanceColor.array;let n=0,np=0;
     const i0=Math.floor((x-Rg)/paso),i1=Math.ceil((x+Rg)/paso),j0=Math.floor((z-Rg)/paso),j1=Math.ceil((z+Rg)/paso);
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const a=hash(i,j),b=hash(i+911,j-377),px=(i+a)*paso,pz=(j+b)*paso,d=Math.hypot(px-x,pz-z);if(d>Rg)continue;
       const v=vegEn(px,pz),c=hash(i-53,j+619),man=vnoise(px*.23,pz*.23),cu=v>.3&&v<.66?cultivoEn(px,pz):0;
       if((cu===1||cu===2||cu===4)&&n<MATAS){if(c>(cu===1?.93:cu===2?.6:.5))continue;const e=(cu===1?.92+.3*b:cu===2?.14+.08*b:.26+.12*b)*(1-smooth(.78,1,d/Rg)),an=a*6.28,s=Math.sin(an)*e*(cu===1?.5:1.1),co=Math.cos(an)*e*(cu===1?.5:1.1),o=n*16;
         mh[o]=co;mh[o+1]=0;mh[o+2]=-s;mh[o+3]=0;mh[o+4]=0;mh[o+5]=e;mh[o+6]=0;mh[o+7]=0;mh[o+8]=s;mh[o+9]=0;mh[o+10]=co;mh[o+11]=0;mh[o+12]=px;mh[o+13]=groundY(px,pz)-.02;mh[o+14]=pz;mh[o+15]=1;
         if(cu===4){ch[n*3]=.24+.1*a;ch[n*3+1]=.42+.1*a;ch[n*3+2]=.14;}else{ch[n*3]=.74+.14*a;ch[n*3+1]=.58+.12*a;ch[n*3+2]=.22+.08*a;}n++;}
-      else if(v>.2&&c<v*(.3+1.2*man)*.95&&n<MATAS){if(v<.5&&occAt(px,pz)&&inTownRapido(px,pz))continue;const e=(.2+.26*b+.2*man)*(1-smooth(.72,1,d/Rg)),an=a*6.28,s=Math.sin(an)*e*1.25,co=Math.cos(an)*e*1.25,y=groundY(px,pz)-.02,o=n*16;
+      else if(v>.2&&c<v*(.3+1.2*man)*.95&&n<MATAS){if(d>Rd&&hash(i+7,j-3)<smooth(Rd,Rg,d)*.8)continue;   // más allá, la hierba se aclara y las matas crecen para tapar igual
+        if(v<.5&&occAt(px,pz)&&inTownRapido(px,pz))continue;const e=(.2+.26*b+.2*man)*(1+.5*smooth(Rd,Rg,d))*(1-smooth(.86,1,d/Rg)),an=a*6.28,s=Math.sin(an)*e*1.25,co=Math.cos(an)*e*1.25,y=groundY(px,pz)-.02,o=n*16;
         mh[o]=co;mh[o+1]=0;mh[o+2]=-s;mh[o+3]=0;mh[o+4]=0;mh[o+5]=e;mh[o+6]=0;mh[o+7]=0;mh[o+8]=s;mh[o+9]=0;mh[o+10]=co;mh[o+11]=0;mh[o+12]=px;mh[o+13]=y;mh[o+14]=pz;mh[o+15]=1;
         const se=smooth(.35,.75,vnoise(px*.09+7,pz*.09))*.75+a*.35-(v>.75?.3:0);ch[n*3]=.30+.42*se;ch[n*3+1]=.42+.20*se;ch[n*3+2]=.12+.12*se;n++;}
       else if(c>.955&&np<PIEDRAS){const e=(.018+.075*b*b*b)*(1-smooth(.75,1,d/Rg)),an=a*6.28,s=Math.sin(an)*e,co=Math.cos(an)*e,o=np*16,k=.24+.22*hash(i,j+77);
