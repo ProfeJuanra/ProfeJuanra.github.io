@@ -43,7 +43,7 @@ Terrain Tiles (Mapzen; datos abiertos en AWS), a partir de SRTM y otros modelos 
 ## Texturas y programas
 Texturas de caliza y arena: las mismas de la Gran Pirámide (Poly Haven, CC0). Teja curva de barro (`clay_roof_tiles_02`), enlucido de
 barro (`clay_plaster`) y grava de caliza (`stadium_limestone_gravel_floor`): Poly Haven, CC0. El mármol (veteado y pátina), el friso
-pintado y la madera de puertas, contraventanas y vigas de las casas son procedimentales. Las casas llevan zócalo de piedra, enlucido, cubierta de teja y carpintería de madera: materiales documentados (Camp y Dinsmoor 1984), forma supuesta. three.js r147 (licencia MIT), copia local en `src/vendor/`.
+pintado y la madera de puertas y vigas de las casas son procedimentales. Las casas llevan zócalo de piedra, enlucido, cubierta de teja y carpintería de madera: materiales documentados (Camp y Dinsmoor 1984), forma supuesta. Siguiendo esa fuente, las puertas llevan jambas de madera, los zócalos son de piedra menuda y las pocas ventanas a la calle son rendijas estrechas y altas, sin contraventanas. three.js r147 (licencia MIT), copia local en `src/vendor/`.
 
 ## Fotografías de las fichas
 Una imagen por lugar («Así está hoy» o «Reconstrucción ideal»), de Wikimedia Commons, con licencia libre (CC0, CC BY, CC BY-SA o dominio

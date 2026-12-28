@@ -116,7 +116,7 @@ window.ATENAS = window.ATENAS || {};
         vec3 rr; vec3 pz = piedra1(vMw, nw, 1.3, rr, a1); float zoc = 1.0 - smoothstep(0.46, 0.56, h + (g - 0.5) * 0.14);
         c = mix(c, vec3(0.47, 0.44, 0.38) * pz * (0.58 + 0.42 * a1), zoc); relS = mix(relS, rr * 1.65, zoc);
         float px = vLoc.x - (vAz - 0.5) * vMed.x, puerta = step(vMed.z - 0.03, vLoc.z) * step(abs(px), 0.52) * step(h, 1.92) * step(0.0, h);
-        ${baja ? '' : 'puerta *= smoothstep(195.0, 245.0, vViewPosition.z);'}
+        ${baja ? '' : 'puerta *= smoothstep(110.0, 150.0, vViewPosition.z);'}
         c = mix(c, vec3(0.15, 0.10, 0.06) * (0.7 + 0.6 * texture2D(tRu, vec2(px * 3.0, h / 5.0)).r), puerta);`}
         diffuseColor.rgb *= c;`],
       ['#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(relS, 0.0)).xyz * 1.25);'],

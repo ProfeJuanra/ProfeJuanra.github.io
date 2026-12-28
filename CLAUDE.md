@@ -55,7 +55,8 @@ claros y cercanos, con rigor histórico.
   Edificios en `src/escena/edificios.js` (`templo`, `estoa`, `sala`), cada uno con las medidas publicadas; fichas, instituciones y fuentes en
   `src/datos.js` (nivel Medido / Documentado / Hipótesis y campo `modelo`: qué es supuesto). Cada ficha lleva una foto de Wikimedia Commons (`FOTOS` en `datos.js`, archivos en `img/grecia/atenas/`, con autor y
   licencia visibles; Wikimedia solo sirve miniaturas ya generadas a clientes sin identificar). Materiales en `comun.js`: `matSillar` (con `marmol: true` para el mármol), `V.matTeja` (teja tendida según la
-  pendiente; usa la normal de la malla, no derivadas) y `V.matCasa`. Las casas son hipótesis. No hay muralla,
+  pendiente; usa la normal de la malla, no derivadas) y `V.matCasa`. Las casas son hipótesis (en alta, las más cercanas llevan zócalo, puerta, vigas y alguna rendija alta por ventana; sin contraventanas, que la fuente no menciona).
+  Olivos, matorral y hierba (`vegetacion.js`) solo en calidad alta y fuera del caserío; son hipótesis. No hay muralla,
   esculturas ni personas: no se añaden sin fuente. El Ágora está contrastada con la excavación (ASCSA: Camp 2003, Camp y Dinsmoor 1984, agathe.gr, que
   pide la cookie `lang=en`); el friso dórico pintado (`friso()`) sigue su restauración. La Pnyx (segundo periodo, 404/403 a. C.) sigue su memoria de
   excavación (Hesperia 1932) y la Acrópolis las fichas de YSMA y varios artículos de Hesperia (PDF en abierto en ascsa.edu.gr). Solo quedan

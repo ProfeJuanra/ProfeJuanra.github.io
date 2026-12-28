@@ -273,21 +273,21 @@
           const y0 = V.altura(px, pz), p1 = Math.abs(V.altura(px + 6, pz) - y0) + Math.abs(V.altura(px, pz + 6) - y0); if (p1 > 3.4) continue;
           libre.push([px, y0 - 1.6, pz, cw * (0.9 + 0.1 * u), 2.8 + v * v * 3.4 + 1.6, cl * (0.86 + 0.14 * v), ang + (u < 0.5 ? 0 : Math.PI / 2) * 0, u]); } }
       // Cubierta de casa limpia con espesor real en aleros (sin franjas flotantes) y cumbrera en calidad alta
-      function tejadoCasa(conCumbrera) {
+      function tejadoCasa(conCumbrera, ligero) {
         const a = 0.545, b = 0.56, t = 0.085, P = [];
         const tri = (...v) => P.push(...v);
         const quad = (A, B, C, D) => { tri(...A, ...B, ...C, ...A, ...C, ...D); };
         // Faldones superiores (alero en y=0, cumbrera en y=1)
         quad([-a, 0, b], [a, 0, b], [a, 1, 0], [-a, 1, 0]);
         quad([a, 0, -b], [-a, 0, -b], [-a, 1, 0], [a, 1, 0]);
-        // Cara inferior (sofitos)
-        quad([a, -t, b], [-a, -t, b], [-a, 1 - t, 0], [a, 1 - t, 0]);
-        quad([-a, -t, -b], [a, -t, -b], [a, 1 - t, 0], [-a, 1 - t, 0]);
+        // Cara inferior (sofitos); en calidad baja se ahorra, igual que los cantos laterales
+        if (!ligero) { quad([a, -t, b], [-a, -t, b], [-a, 1 - t, 0], [a, 1 - t, 0]);
+          quad([-a, -t, -b], [a, -t, -b], [a, 1 - t, 0], [-a, 1 - t, 0]); }
         // Cantos frontales del alero
         quad([-a, -t, b], [a, -t, b], [a, 0, b], [-a, 0, b]);
         quad([a, -t, -b], [-a, -t, -b], [-a, 0, -b], [a, 0, -b]);
         // Cantos laterales en hastiales
-        for (const s of [-1, 1]) {
+        if (!ligero) for (const s of [-1, 1]) {
           if (s > 0) {
             quad([a, -t, b], [a, 0, b], [a, 1, 0], [a, 1 - t, 0]);
             quad([a, 1 - t, 0], [a, 1, 0], [a, 0, -b], [a, -t, -b]);
@@ -311,7 +311,7 @@
       }
 
       const cuerpo = new THREE.BoxGeometry(1, 1, 1); cuerpo.translate(0, 0.5, 0);
-      const cub = tejadoCasa(!baja), frt = frontonCasa();
+      const cub = tejadoCasa(false, baja), frt = frontonCasa();   // sin pieza de cumbrera: eran 80 000 triángulos (con sombras) para un detalle que apenas se ve
       const mc = new THREE.InstancedMesh(cuerpo.toNonIndexed(), MAT.casa, libre.length);
       const mg = new THREE.InstancedMesh(frt, MAT.casaFronton, libre.length);
       const mt = new THREE.InstancedMesh(cub, MAT.tejaCasa, libre.length);
@@ -333,7 +333,7 @@
       V.NCASAS = libre.length;
 
       // Relieve arquitectónico 3D en las casas cercanas (solo en calidad alta): zócalo saliente, puerta retranqueada
-      // con dintel y jambas de madera, ventanas altas con contraventanas y vigas salientes bajo el alero.
+      // con dintel y jambas de madera, alguna rendija alta por ventana y vigas salientes bajo el alero.
       if (!baja) {
         const texMad = (() => {
           const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), rr = V.semilla(617);
@@ -350,7 +350,7 @@
           L.forEach(g => { P.set(g.attributes.position.array, k * 3); N.set(g.attributes.normal.array, k * 3); if (g.attributes.uv) U.set(g.attributes.uv.array, k * 2); k += g.attributes.position.count; });
           const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.BufferAttribute(P, 3)); r.setAttribute('normal', new THREE.BufferAttribute(N, 3)); r.setAttribute('uv', new THREE.BufferAttribute(U, 2)); return r;
         };
-        // Geometrías en metros reales (sin deformación): puerta con marco/dintel, ventana alta con contraventanas, vigas
+        // Geometrías en metros reales (sin deformación): puerta con marco/dintel, rendija alta, vigas
         const geoPuerta = unirUV([
           caja(0.14, 2.02, 0.16, -0.58, 0, 0.06), caja(0.14, 2.02, 0.16, 0.58, 0, 0.06),   // jambas
           caja(1.50, 0.20, 0.22, 0, 2.00, 0.08),                                             // dintel saliente
@@ -358,22 +358,20 @@
           caja(0.96, 0.09, 0.04, 0, 0.52, 0.06), caja(0.96, 0.09, 0.04, 0, 1.52, 0.06),     // travesaños
         ]);
         const geoPuertaOsc = V.unir([caja(1.16, 2.00, 0.03, 0, 0.02, 0.008), caja(1.42, 0.08, 0.12, 0, 1.94, 0.06)]);
-        const geoVentMad = unirUV([
-          caja(0.86, 0.11, 0.17, 0, 0.66, 0.07), caja(0.80, 0.09, 0.15, 0, -0.07, 0.06),    // dintel y alféizar
-          caja(0.09, 0.66, 0.13, -0.34, 0, 0.05), caja(0.09, 0.66, 0.13, 0.34, 0, 0.05),    // jambas
-          caja(0.28, 0.60, 0.04, -0.50, 0.03, 0.055), caja(0.28, 0.60, 0.04, 0.50, 0.03, 0.055), // contraventanas abiertas
-        ]);
-        const geoVentOsc = caja(0.62, 0.64, 0.04, 0, 0.01, 0.015).toNonIndexed();
+        // Ventana: solo una rendija estrecha y alta con su dintel de madera. La fuente (Camp y Dinsmoor 1984) habla de aberturas
+        // «muy estrechas y altas», tapadas en invierno con tela aceitada; no menciona contraventanas, así que no se ponen.
+        const geoVentMad = unirUV([caja(0.42, 0.09, 0.14, 0, 0.66, 0.05)]);
+        const geoVentOsc = caja(0.26, 0.64, 0.04, 0, 0.01, 0.015).toNonIndexed();
         const geoVigas = unirUV((() => {
           const gs = [];
-          for (let k = -2; k <= 2; k++) for (const s of [-1, 1]) gs.push(caja(0.020, 0.14, 0.055, k * 0.205, -0.14, s * 0.52));
+          for (let k = -1; k <= 1; k++) for (const s of [-1, 1]) gs.push(caja(0.020, 0.14, 0.055, k * 0.34, -0.14, s * 0.52));
           return gs;
         })());
         const geoZoc = new THREE.BoxGeometry(1, 1, 1); geoZoc.translate(0, 0.5, 0);
 
-        const NCH = Math.min(libre.length, 550);
+        const NCH = Math.min(libre.length, 240);
         const mkDet = (g, m, n, nom, som) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = som; o.receiveShadow = true; o.name = nom; G.add(o); return o; };
-        const mZoc = mkDet(geoZoc.toNonIndexed(), MAT.podio, NCH, 'casas-zocalo', false);
+        const mZoc = mkDet(geoZoc.toNonIndexed(), V.matSillar({ color: [0.47, 0.44, 0.38], alto: 60, ancho: 60, junta: 0, vario: 0, relieve: 2.4, rug: 1 }), NCH, 'casas-zocalo', false);   // piedra tosca sin hiladas ni juntas dibujadas
         const mPM = mkDet(geoPuerta, matMadC, NCH, 'casas-puerta-mad', true);
         const mPO = mkDet(geoPuertaOsc, matOsc, NCH, 'casas-puerta-osc', false);
         const mVM = mkDet(geoVentMad, matMadC, NCH * 2, 'casas-vent-mad', false);
@@ -398,7 +396,7 @@
           const cerc = [];
           for (const it of casasD) {
             const d = Math.hypot(it.c[0] - cam.x, it.c[2] - cam.z);
-            if (d < 245) { it.d = d; cerc.push(it); }
+            if (d < 150) { it.d = d; cerc.push(it); }
           }
           cerc.sort((a, b) => a.d - b.d);
           const nc = Math.min(cerc.length, NCH);
@@ -416,13 +414,13 @@
             const pxP = ((az < 0 ? az + 1 : az) - 0.5) * Wx * 0.45;
             const mP = ponLocal(c, pxP, yG, Dz * 0.5 + 0.06, 0, 1, 1, 1);
             mPM.setMatrixAt(i, mP); mPO.setMatrixAt(i, mP);
-            // 1 o 2 ventanas altas pequeñas con contraventanas (típicas de las casas clásicas hacia la calle)
+            // una rendija alta en algunas casas: las viviendas miraban a un patio interior y apenas tenían huecos a la calle
             const yV = yE - 0.96;
-            if (yV > yG + 1.95) {
+            if (yV > yG + 1.95 && h2 < 0.6) {
               const vx1 = pxP > 0 ? -Wx * 0.27 : Wx * 0.27;
               const mV1 = ponLocal(c, vx1, yV, Dz * 0.5, 0, 1, 1, 1);
               mVM.setMatrixAt(nv, mV1); mVO.setMatrixAt(nv, mV1); nv++;
-              if (Htot > 5.2 && nv < NCH * 2) {
+              if (false) {   // sin segunda ventana
                 const vx2 = h2 > 0.5 ? -vx1 * 0.85 : 0;
                 const mV2 = ponLocal(c, vx2, yV, -Dz * 0.5, Math.PI, 1, 1, 1);
                 mVM.setMatrixAt(nv, mV2); mVO.setMatrixAt(nv, mV2); nv++;

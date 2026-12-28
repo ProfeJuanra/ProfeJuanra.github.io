@@ -748,7 +748,7 @@
           const rr = (0.36 + h1 * 0.14) * (1 - seca) + (0.50 + h1 * 0.14) * seca;
           const gg = (0.41 + h2 * 0.12) * (1 - seca) + (0.44 + h2 * 0.10) * seca;
           const bb = (0.19 + h1 * 0.06) * (1 - seca) + (0.21 + h2 * 0.05) * seca;
-          m.setColorAt(k, col.setRGB(rr, gg, bb)); k++;
+          m.setColorAt(k, col.setRGB(rr * 0.5, gg * 0.56, bb * 0.5)); k++;   // en lineal: sin esta rebaja, a pleno sol la hierba salía casi blanca
         }
         m.count = k; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
       });
