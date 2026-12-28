@@ -60,6 +60,11 @@ claros y cercanos, con rigor histórico.
   pide la cookie `lang=en`); el friso dórico pintado (`friso()`) sigue su restauración. La Pnyx (segundo periodo, 404/403 a. C.) sigue su memoria de
   excavación (Hesperia 1932) y la Acrópolis las fichas de YSMA y varios artículos de Hesperia (PDF en abierto en ascsa.edu.gr). Solo quedan
   de Wikipedia en inglés las medidas en planta de algunos templos y las instituciones (ver `CREDITOS.md`).
+- `esparta.html` + `grecia/esparta.js` (estilos en `grecia/atenas.css`) y `materiales/1eso/esparta-clasica/` — 1.º ESO: Esparta hacia 450-400 a. C.,
+  con el mismo sistema que Atenas (espacio de nombres `window.ESPARTA`, datos en `src/datos.js`, que además lleva `SOCIEDAD`, `NOTA_MODELO` y
+  `NOTA_FUENTES`). Se conserva muy poco: solo se levantan el Meneleo, el gran altar, el templo de Ortia y un volumen para Atenea Calcieco; no hay
+  muralla ni teatro porque son posteriores. Restos según el *Annual of the British School at Athens* (vols. 12-16 y 26, texto en
+  `archive.org/stream/…_djvu.txt`); instituciones según Wikipedia en inglés. El cauce del Eurotas (`RIO` en `terreno.js`) es aproximado. `FOTOS` está vacío.
 - `mesopotamia.html` — 1.º ESO: pirámide social de Mesopotamia (ilustración IA con logo en `img/mesopotamia/`).
 - `materiales/1eso/gran-piramide/` — reconstrucción 3D de la Gran Pirámide (three.js r147 local),
   usa los datos de `egipto/piramide-datos.js` (ver Notas). Fotos propias para comparar en `img/egipto/`.

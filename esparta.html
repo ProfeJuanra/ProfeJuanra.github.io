@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esparta clásica: la ciudad y su gobierno · Profe JuanRa</title>
+<meta name="description" content="La Esparta clásica: reconstrucción 3D del valle del Eurotas, sus instituciones (dos reyes, Gerusía, éforos y asamblea), su sociedad y su historia. 1.º ESO.">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<script>/* Carga siempre la versión más reciente del estilo */
+var v0 = Date.now();
+document.write('<link rel="stylesheet" href="estilo.css?v=' + v0 + '"><link rel="stylesheet" href="grecia/grecia.css?v=' + v0 + '"><link rel="stylesheet" href="grecia/atenas.css?v=' + v0 + '">');</script>
+<noscript><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="grecia/grecia.css"><link rel="stylesheet" href="grecia/atenas.css"></noscript>
+</head>
+<body data-pagina="esparta">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div id="barra"></div>
+<main id="contenido">
+<div class="contenedor">
+
+  <section class="seccion">
+    <div class="etiqueta">1.º ESO · Grecia</div>
+    <h1 class="titulo-pagina">Esparta clásica: la ciudad y su gobierno</h1>
+    <p class="intro">Esparta fue la gran rival de Atenas y se gobernaba de otra manera: dos reyes, un consejo de ancianos y cinco éforos, con unos ciudadanos dedicados solo a la guerra. Recorre el valle del Eurotas y descubre por qué de aquella ciudad tan poderosa quedan tan pocos restos.</p>
+    <div class="barra-facil">
+      <button type="button" class="boton-facil" id="boton-facil" aria-pressed="false">
+        <span class="interruptor" aria-hidden="true"></span>
+        <span>Lectura fácil: <span class="estado" id="facil-estado">desactivada</span></span>
+      </button>
+      <span class="ayuda-facil">Textos con frases más cortas.</span>
+    </div>
+    <a class="boton-3d" href="materiales/1eso/esparta-clasica/index.html" id="enlace-3d">
+      <span class="icono" aria-hidden="true">🏛</span>
+      <span><b>Ver Esparta en 3D</b><span class="sub">Las aldeas, Ártemis Ortia y el Meneleo sobre el relieve real del valle del Eurotas</span></span>
+      <span class="flecha" aria-hidden="true">→</span>
+    </a>
+    <p class="nota-pequena">Si tu dispositivo no puede con el 3D, tienes <a href="materiales/1eso/esparta-clasica/texto.html">todas las fichas en modo solo texto</a>.</p>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-inst">
+    <div class="etiqueta">Instituciones</div>
+    <h2 id="t-inst">¿Quién mandaba en Esparta?</h2>
+    <p class="parrafo">Esparta mezclaba varias formas de gobierno: tenía reyes, pero eran dos y no mandaban solos; tenía asamblea, pero solo aprobaba o rechazaba. El poder de verdad estaba en pocas manos, las de los éforos y los ancianos de la Gerusía: por eso se la suele considerar una oligarquía, el «gobierno de unos pocos».</p>
+    <div class="esquema" role="img" aria-label="Esquema: dos reyes, una Gerusía de 28 ancianos y los reyes, cinco éforos elegidos cada año y la asamblea de ciudadanos, que elige a éforos y ancianos.">
+      <div class="esq-fila esq-4">
+        <div class="esq-caja"><i>hereditarios</i><b>2 reyes</b><span>mandan el ejército</span></div>
+        <div class="esq-caja"><i>de por vida</i><b>Gerusía</b><span>28 ancianos y los reyes</span></div>
+        <div class="esq-caja voto"><i>cada año</i><b>5 éforos</b><span>vigilan y gobiernan</span></div>
+        <div class="esq-caja"><i>a gritos</i><b>Asamblea</b><span>aprueba o rechaza</span></div>
+      </div>
+      <div class="esq-base esq-abajo"><b>Espartiatas</b><span>los ciudadanos: eligen a éforos y ancianos</span></div>
+    </div>
+    <div id="instituciones" class="tarjetas-inst"></div>
+    <h3 class="zona-titulo">La sociedad espartana</h3>
+    <div id="sociedad" class="tarjetas-inst"></div>
+    <div id="excluidos" class="aviso-excluidos"></div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-gob">
+    <div class="etiqueta">Formas de gobierno</div>
+    <h2 id="t-gob">Auge y caída de Esparta</h2>
+    <p class="parrafo">En orden cronológico, estos son los momentos clave de la historia de Esparta:</p>
+    <ol id="gobiernos" class="linea-tiempo"></ol>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-lug">
+    <div class="etiqueta">La ciudad</div>
+    <h2 id="t-lug">Los lugares de Esparta</h2>
+    <p class="nota-pequena">Cada ficha indica si lo que se ve en la reconstrucción está <b>medido</b> (medidas publicadas), <b>documentado</b> (lo cuentan los textos antiguos o la excavación) o es una <b>hipótesis</b>. Pulsa un lugar para verlo en 3D.</p>
+    <div id="lugares"></div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-fuentes">
+    <div class="etiqueta">Fuentes</div>
+    <h2 id="t-fuentes">De dónde salen los datos</h2>
+    <p class="nota-pequena" id="nota-fuentes"></p>
+    <details class="plegable">
+      <summary>Lista de fuentes</summary>
+      <ul id="fuentes-lista" class="fuentes"></ul>
+    </details>
+  </section>
+
+  <section class="seccion">
+    <div class="botones">
+      <a class="boton" href="1eso.html">← Volver a 1.º ESO</a>
+      <a class="boton oscuro" href="atenas.html">Atenas clásica</a>
+      <a class="boton oscuro" href="grecia.html">Mapas de la antigua Grecia</a>
+    </div>
+  </section>
+</div>
+</main>
+<div id="pie"></div>
+<script>/* Carga siempre la versión más reciente de los contenidos */
+var v = Date.now();
+document.write('<script src="contenidos.js?v=' + v + '"><\/script><script src="comun.js?v=' + v + '"><\/script>');
+document.write('<script src="materiales/1eso/esparta-clasica/src/datos.js?v=' + v + '"><\/script><script src="grecia/esparta.js?v=' + v + '"><\/script>');
+</script>
+<script data-goatcounter="https://profejuanra.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -43,3 +43,9 @@
 .foto-lugar img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;border-radius:10px}
 .foto-lugar figcaption{font-size:.75rem;color:var(--texto-2);margin-top:4px}
 .foto-lugar a{color:inherit}
+
+/* Esparta: esquema con la base abajo */
+.esq-fila.esq-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.esq-base.esq-abajo{margin:26px 0 0}
+.esq-base.esq-abajo::after{bottom:auto;top:-18px;border-top-color:transparent;border-bottom-color:var(--azul)}
+@media (max-width:900px){.esq-fila.esq-4{grid-template-columns:repeat(2,minmax(0,1fr))}}

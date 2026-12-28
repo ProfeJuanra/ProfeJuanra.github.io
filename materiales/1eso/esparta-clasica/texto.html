@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esparta clásica · solo texto</title>
+<meta name="description" content="Todas las fichas de la reconstrucción de la Esparta clásica, sin 3D.">
+<link rel="icon" href="../../../img/favicon.png">
+<style>
+  :root{--azul:#0d1033;--rosa:#c4104c;--suave:#4a5078;--borde:#dfe3ef}
+  body{margin:0;background:#eef1f8;color:var(--azul);font:16px/1.6 'Poppins','Segoe UI',system-ui,sans-serif}
+  main{max-width:820px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:1.7rem;line-height:1.2;margin:8px 0 4px}
+  h2{font-size:1.2rem;margin:28px 0 10px}
+  a{color:var(--rosa)}
+  :focus-visible{outline:3px solid #ff1a68;outline-offset:2px}
+  .aviso{background:#fff4e0;border-left:4px solid #ff8c2b;padding:10px 14px;border-radius:8px}
+  .boton{display:inline-block;background:#ff1a68;color:#fff;text-decoration:none;font-weight:600;padding:8px 18px;border-radius:999px;margin:4px 6px 4px 0}
+  .boton.oscuro{background:var(--azul)}
+  article{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:14px 18px;margin:0 0 10px}
+  article h3{margin:0 0 4px;font-size:1.05rem}
+  article p{margin:6px 0 0;color:var(--suave)}
+  .nivel{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 9px;border-radius:999px;border:1px solid #c5c9dc;color:var(--azul);background:#f4f6fb}
+  .valor{font-weight:700;color:var(--rosa)}
+  .facil-boton{font:inherit;font-weight:600;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:6px 14px;cursor:pointer}
+  .facil-boton[aria-pressed="true"]{background:var(--azul);color:#fff}
+  .modelo{font-size:.88rem}
+  figure{margin:10px 0 0}
+  figure img{max-width:100%;height:auto;border-radius:8px;display:block}
+  figcaption{font-size:.78rem;color:var(--suave);margin-top:4px}
+  .inst{background:#f4f6fb;border-radius:10px;padding:8px 12px}
+  ol.fuentes{font-size:.9rem;color:var(--suave);padding-left:22px}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../../../esparta.html">← Volver a «Esparta clásica: la ciudad y su gobierno»</a></p>
+  <h1>Esparta clásica, hacia 450-400 a. C.</h1>
+  <p class="aviso" id="aviso-3d" hidden>Este dispositivo no puede mostrar la reconstrucción en 3D, pero aquí tienes toda la información.</p>
+  <p><a class="boton" href="index.html">Abrir la reconstrucción 3D</a>
+     <button type="button" class="facil-boton" id="b-facil" aria-pressed="false">Lectura fácil</button></p>
+  <p id="nota-modelo"></p>
+
+  <h2>Lugares</h2>
+  <div id="puntos"></div>
+
+  <h2>Fuentes</h2>
+  <p id="nota-fuentes"></p>
+  <ol class="fuentes" id="fuentes"></ol>
+</main>
+<script src="src/datos.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.ESPARTA_DATOS;
+  document.getElementById('nota-modelo').textContent = D.NOTA_MODELO; document.getElementById('nota-fuentes').textContent = D.NOTA_FUENTES;
+  if (/sin3d=1/.test(location.search)) document.getElementById('aviso-3d').hidden = false;
+  var facil = /[?&]facil=1/.test(location.search);
+  try { if (!facil) facil = localStorage.getItem('grecia-facil') === '1'; } catch (e) {}
+  function p(clase, texto, negrita) { var e = document.createElement('p'); if (clase) e.className = clase; if (negrita) { var b = document.createElement('b'); b.textContent = negrita; e.append(b); } e.append(texto); return e; }
+  function pintar() {
+    var c = document.getElementById('puntos'); c.textContent = ''; var zona = '';
+    D.PUNTOS.forEach(function (x) {
+      if (x.zona !== zona) { zona = x.zona; var h = document.createElement('h3'); h.textContent = D.ZONAS[zona]; c.append(h); }
+      var a = document.createElement('article'), t = document.createElement('h3'); t.textContent = x.n + '. ' + x.titulo; a.append(t);
+      var n = document.createElement('span'); n.className = 'nivel'; n.textContent = x.nivel; a.append(n);
+      var fo = D.FOTOS && D.FOTOS[x.id];
+      if (fo) { var fg = document.createElement('figure'), im = document.createElement('img'), fc = document.createElement('figcaption'), lk = document.createElement('a');
+        im.src = '../../../img/grecia/esparta/' + x.id + '-mini.jpg'; im.alt = fo.alt; im.width = fo.w; im.height = fo.h; im.loading = 'lazy'; im.style.maxWidth = Math.round(fo.w * 1.4) + 'px';
+        lk.href = fo.url; lk.rel = 'noopener'; lk.textContent = fo.autor; fc.append((fo.tipo === 'hoy' ? 'Así está hoy. ' : 'Reconstrucción ideal. ') + fo.pie + ' ', lk, ', ' + fo.licencia + (fo.cambios ? ' (' + fo.cambios + ')' : '') + '.'); fg.append(im, fc); a.append(fg); }
+      a.append(p('', facil ? x.facil : x.texto));
+      var I = x.inst && D.INSTITUCIONES[x.inst]; if (I) a.append(p('inst', (facil ? I.facil : I.quien + ' ' + I.texto), I.nombre + '. '));
+      if (x.modelo) a.append(p('modelo', x.modelo, 'En el modelo: '));
+      var ff = (x.fuentes || []).concat(I ? I.fuentes : []).filter(function (k, i, l) { return l.indexOf(k) === i; });
+      if (ff.length) a.append(p('modelo', ff.map(function (k) { return D.FUENTES[k].cita; }).join(' · '), 'Fuentes: '));
+      c.append(a);
+    });
+    document.getElementById('b-facil').setAttribute('aria-pressed', String(facil));
+  }
+  document.getElementById('b-facil').addEventListener('click', function () { facil = !facil; try { localStorage.setItem('grecia-facil', facil ? '1' : '0'); } catch (e) {} pintar(); });
+  var o = document.getElementById('fuentes');
+  Object.keys(D.FUENTES).forEach(function (k) { var f = D.FUENTES[k], li = document.createElement('li'); if (f.url) { var a = document.createElement('a'); a.href = f.url; a.rel = 'noopener'; a.textContent = f.cita; li.append(a); } else li.textContent = f.cita; o.append(li); });
+  pintar();
+})();
+</script>
+<script data-goatcounter="https://profejuanra.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
