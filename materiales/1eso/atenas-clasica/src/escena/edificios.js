@@ -1,0 +1,237 @@
+// Edificios de la Atenas de hacia 400 a. C. Cada uno lleva en EDIFICIOS su sitio, sus medidas y de dónde salen.
+// Lo que no se conoce (alzados, cubiertas, casas) se resuelve con formas sencillas y se declara en las fichas.
+// Coordenadas: las que da Wikipedia en inglés para cada monumento, pasadas a metros con V.geo (±10 m o más).
+(function (V) {
+  'use strict';
+  const caja = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x || 0, (y || 0) + h / 2, z || 0); return g; };
+  const malla = (gs, mat, sombra) => V.sombras(new THREE.Mesh(V.unir(gs), mat), sombra);
+  // Cubierta a dos aguas: caballete a lo largo de X; L × W en planta, alero a «y», pendiente en grados
+  function dosAguas(L, W, y, pend, grosor) {
+    const h = W / 2 * Math.tan(pend * Math.PI / 180), a = L / 2, b = W / 2, t = grosor || 0.25, P = [];
+    const tri = (...v) => P.push(...v);
+    // faldones (con algo de grosor) y frontones
+    for (const s of [-1, 1]) {
+      tri(-a, y, s * b, a, y, s * b, a, y + h, 0, -a, y, s * b, a, y + h, 0, -a, y + h, 0);
+      tri(-a, y - t, s * b, a, y + h, 0, a, y - t, s * b);   // cierre inferior, para la sombra
+      tri(s * a, y, -b, s * a, y, b, s * a, y + h, 0);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    // caras hacia fuera
+    const p = g.attributes.position, c = new THREE.Vector3(0, y + h * 0.3, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), Cc = new THREE.Vector3(), n = new THREE.Vector3(), m = new THREE.Vector3();
+    for (let i = 0; i < p.count; i += 3) { A.fromBufferAttribute(p, i); B.fromBufferAttribute(p, i + 1); Cc.fromBufferAttribute(p, i + 2); n.subVectors(B, A).cross(m.subVectors(Cc, A)); m.copy(A).add(B).add(Cc).divideScalar(3).sub(c); if (n.dot(m) < 0) { p.setXYZ(i + 1, Cc.x, Cc.y, Cc.z); p.setXYZ(i + 2, B.x, B.y, B.z); } }
+    g.computeVertexNormals(); return g;
+  }
+  // Cubierta piramidal o cónica
+  const piramide = (w, d, y, h, lados) => { const g = new THREE.ConeGeometry(0.5, 1, lados || 4, 1, false, (lados || 4) === 4 ? Math.PI / 4 : 0); g.scale(lados ? w : w * Math.SQRT2, h, lados ? d : d * Math.SQRT2); g.translate(0, y + h / 2, 0); return g.toNonIndexed(); };
+  const poner = (g, x, y, z, giro) => { if (giro) g.rotateY(giro); g.translate(x, y, z); return g; };
+
+  // ---------- Columnas (una malla repetida por orden) ----------
+  // Altura 1 y diámetro inferior 1; se escalan al colocarlas. Veinte aristas en el fuste dórico y veinticuatro estrías en el jónico.
+  function fuste(perfil, lados, hondo) {
+    const P = [], N = [], I = [], n = perfil.length;
+    for (let j = 0; j < n; j++) for (let i = 0; i <= lados * 2; i++) { const a = i / (lados * 2) * Math.PI * 2, r = perfil[j][0] * (perfil[j][2] === 0 ? 1 : 1 - hondo * (i % 2)); P.push(Math.cos(a) * r, perfil[j][1], Math.sin(a) * r); N.push(0, 0, 0); }
+    const m = lados * 2 + 1; for (let j = 0; j < n - 1; j++) for (let i = 0; i < lados * 2; i++) { const k = j * m + i; I.push(k, k + m, k + 1, k + 1, k + m, k + m + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g.toNonIndexed();
+  }
+  function columnaDorica(baja) {
+    const pf = []; for (let i = 0; i <= 4; i++) { const t = i / 4; pf.push([0.5 - 0.105 * t + 0.012 * Math.sin(t * Math.PI), t * 0.915, 1]); }   // éntasis ligera
+    pf.push([0.40, 0.925, 0], [0.47, 0.945, 0], [0.585, 0.962, 0], [0.585, 0.962, 0]);
+    return V.unir([fuste(pf, baja ? 8 : 20, 0.045), caja(1.2, 0.038, 1.2, 0, 0.962, 0).toNonIndexed()]);
+  }
+  function columnaJonica(baja) {
+    const pf = [[0.66, 0, 0], [0.66, 0.012, 0], [0.56, 0.022, 0], [0.62, 0.034, 0], [0.50, 0.046, 0]]; for (let i = 0; i <= 3; i++) { const t = i / 3; pf.push([0.5 - 0.075 * t, 0.046 + t * 0.89, 1]); }
+    const g = [fuste(pf, baja ? 8 : 24, 0.035), caja(1.25, 0.03, 0.95, 0, 0.936, 0).toNonIndexed(), caja(1.0, 0.034, 1.0, 0, 0.966, 0).toNonIndexed()];
+    for (const s of [-1, 1]) { const v = new THREE.CylinderGeometry(0.115, 0.115, 0.96, baja ? 8 : 14); v.rotateX(Math.PI / 2); v.translate(s * 0.58, 0.93, 0); g.push(v.toNonIndexed()); }
+    return V.unir(g);
+  }
+  const COL = { dorica: [], jonica: [] };
+  const columna = (orden, x, y, z, D, H, giro) => COL[orden].push([x, y, z, D, H, giro || 0]);
+
+  // ---------- Piezas ----------
+  // Todo se construye en ejes propios (a: largo, b: ancho) y luego se gira y se lleva a su sitio.
+  function Obra(x, z, giro, y) {
+    const o = { x, z, giro: giro || 0, y: y === undefined ? V.altura(x, z) : y, g: {} };
+    o.a = (mat, geo) => { (o.g[mat] = o.g[mat] || []).push(poner(geo.index ? geo.toNonIndexed() : geo, x, o.y, z, o.giro)); return o; };
+    o.col = (orden, a, h, b, D, H, g) => { const c = Math.cos(o.giro), s = Math.sin(o.giro); columna(orden, x + a * c + b * s, o.y + h, z - a * s + b * c, D, H, o.giro + (g || 0)); return o; };
+    return o;
+  }
+  const OBRAS = [];
+  const obra = (...a) => { const o = Obra(...a); OBRAS.push(o); return o; };
+  // cota más baja del solar, para que el basamento no quede en el aire
+  function solar(x, z, giro, L, W) { let y = 1e9, t = -1e9; const c = Math.cos(giro), s = Math.sin(giro); for (const [a, b] of [[0, 0], [-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) { const h = V.altura(x + a * c + b * s, z - a * s + b * c); y = Math.min(y, h); t = Math.max(t, h); } return [y, t]; }
+
+  // Templo: gradas, columnas, cela, entablamento y cubierta a dos aguas. nF × nL columnas (0 en los lados: próstilo o anfipróstilo)
+  function templo(op) {
+    const { x, z, giro, L, W, nF, nL, D, Hc, orden } = op, [yb, yt] = op.cota !== undefined ? [op.cota, op.cota] : solar(x, z, giro, L, W), esc = 0.45 * (op.grada || 1), y0 = yt - yb + 0.05, o = obra(x, z, giro, yb);
+    o.a('podio', caja(L + 3.2 * esc * 2, y0 + esc, W + 3.2 * esc * 2, 0, -0.6, 0)); o.a(op.piedra || 'marmol', caja(L + 1.6 * esc * 2, esc, W + 1.6 * esc * 2, 0, y0 + esc - 0.6, 0)); o.a(op.piedra || 'marmol', caja(L, esc, W, 0, y0 + 2 * esc - 0.6, 0));
+    const ye = y0 + 3 * esc - 0.6, He = Hc * (orden === 'dorica' ? 0.315 : 0.24), m = D * 0.6;
+    for (const s of [-1, 1]) for (let i = 0; i < nF; i++) o.col(orden, s * (L / 2 - m), ye, -W / 2 + m + (W - 2 * m) * i / (nF - 1), D, Hc, s > 0 ? 0 : Math.PI);
+    for (const s of [-1, 1]) for (let i = 1; i < (nL || 0) - 1; i++) o.col(orden, -L / 2 + m + (L - 2 * m) * i / (nL - 1), ye, s * (W / 2 - m), D, Hc, Math.PI / 2);
+    const pt = nL ? D * 2.6 : 0, pf = op.pronaos === undefined ? D * 2.9 : op.pronaos;   // pasillo del peristilo y pórticos
+    o.a(op.piedra || 'marmol', caja(L - 2 * pf - 2 * m, Hc, W - 2 * pt - (nL ? 2 * m : 0.3), 0, ye, 0));
+    o.a(op.piedra || 'marmol', caja(L - 0.15, He, W - 0.15, 0, ye + Hc, 0)); o.a(op.piedra || 'marmol', caja(L + 0.5, He * 0.16, W + 0.5, 0, ye + Hc + He, 0));
+    o.a(op.teja || 'tejaMarmol', dosAguas(L + 0.9, W + 0.9, ye + Hc + He * 1.16, op.pend || 13.5));
+    o.alto = yb + ye + Hc + He; return o;
+  }
+  // Estoa: pórtico alargado, cerrado por detrás y abierto por delante (hacia -b). n columnas en el frente.
+  function estoa(op) {
+    const { x, z, giro, L, W, n, D, Hc, orden } = op, [yb, yt] = solar(x, z, giro, L, W), y0 = yt - yb + 0.3, o = obra(x, z, giro, yb), g = 0.6, He = Hc * 0.28;
+    o.a('podio', caja(L + 1.2, y0, W + 1.2, 0, -0.5, 0)); o.a('caliza', caja(L, 0.3, W, 0, y0 - 0.5, 0)); const ye = y0 - 0.2;
+    o.a('caliza', caja(L, Hc + He, g, 0, ye, W / 2 - g / 2)); for (const s of [-1, 1]) o.a('caliza', caja(g, Hc + He, W, s * (L / 2 - g / 2), ye, 0));
+    for (let i = 0; i < n; i++) o.col(orden || 'dorica', -L / 2 + g + D + (L - 2 * g - 2 * D) * i / (n - 1), ye, -W / 2 + D * 0.6, D, Hc, -Math.PI / 2);
+    if (op.interior) for (let i = 0; i < op.interior; i++) o.col('jonica', -L / 2 + L * (i + 0.5) / op.interior, ye, 0, D * 0.8, Hc + He * 0.6, -Math.PI / 2);
+    o.a('caliza', caja(L, He, D * 1.1, 0, ye + Hc, -W / 2 + D * 0.6));
+    if (op.fondo) o.a('caliza', caja(L, Hc + He, 0.5, 0, ye, W / 2 - op.fondo));   // tabique de las salas del fondo
+    o.a('teja', dosAguas(L + 0.8, W + 1.0, ye + Hc + He, op.pend || 16)); o.alto = yb + ye + Hc + He; return o;
+  }
+  // Sala rectangular cerrada, con cubierta a dos o cuatro aguas
+  function sala(op) {
+    const { x, z, giro, L, W, H } = op, [yb, yt] = solar(x, z, giro, L, W), y0 = yt - yb + 0.3, o = obra(x, z, giro, yb);
+    o.a('podio', caja(L + 0.8, y0, W + 0.8, 0, -0.5, 0)); o.a(op.piedra || 'caliza', caja(L, H, W, 0, y0 - 0.5, 0));
+    o.a(op.teja || 'teja', op.cuatro ? poner(piramide(L + 0.9, W + 0.9, 0, op.cumbre || W * 0.2, 0), 0, y0 - 0.5 + H, 0) : dosAguas(L + 0.8, W + 0.8, y0 - 0.5 + H, op.pend || 16)); o.alto = yb + y0 + H; return o;
+  }
+
+  V.construirEdificios = function (ctx) {
+    const baja = ctx.calidad === 'baja', G = V.gEdificios = new THREE.Group(); G.name = 'edificios'; ctx.scene.add(G);
+    const MAT = {
+      marmol: V.matSillar({ color: [0.80, 0.77, 0.70], alto: 0.52, ancho: 1.35, junta: 0.006, vario: 0.07, relieve: 0.35, rug: 0.7 }),
+      caliza: V.matSillar({ color: [0.70, 0.62, 0.47], alto: 0.48, ancho: 1.2, junta: 0.012, vario: 0.16, relieve: 0.8 }),
+      podio: V.matSillar({ color: [0.58, 0.52, 0.41], alto: 0.55, ancho: 1.3, junta: 0.016, vario: 0.22, relieve: 1.2 }),
+      muro: V.matSillar({ color: [0.63, 0.56, 0.43], alto: 0.6, ancho: 1.5, junta: 0.016, vario: 0.2, relieve: 1.1 }),
+      teja: V.matSillar({ color: [0.56, 0.30, 0.19], alto: 0.42, ancho: 0.28, junta: 0.03, vario: 0.35, relieve: 0.9, rug: 0.95, doble: true }),
+      tejaMarmol: V.matSillar({ color: [0.78, 0.76, 0.71], alto: 0.6, ancho: 0.7, junta: 0.02, vario: 0.1, relieve: 0.5, doble: true }),
+      madera: V.matSillar({ color: [0.34, 0.24, 0.15], alto: 0.22, ancho: 3, junta: 0.012, vario: 0.3, relieve: 0.8, doble: true }),
+      bronce: new THREE.MeshStandardMaterial({ color: 0x8a6a36, roughness: 0.45, metalness: 0.75 }),
+      casa: V.matSillar({ color: [0.72, 0.64, 0.50], alto: 60, ancho: 60, junta: 0, vario: 0, relieve: 0.7 }),
+    };
+    const R = V.GIRO_ACRO, A = (u, v) => V.acro(u, v), E = V.EDIFICIOS = {};
+    const anota = (id, o, extra) => { E[id] = Object.assign({ x: o.x, z: o.z, y: o.alto || o.y }, extra); return o; };
+
+    // ================= ACRÓPOLIS =================
+    // Muro: cinta de unos 5 m de grueso sobre el contorno, desde la ladera hasta el antepecho
+    { const C = V.CONTORNO_ACRO, n = C.length, P = [], tri = (a, b, c) => P.push(...a, ...b, ...c), quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); }, an = V.ANCHO_MURO - 0.4;
+      const fuera = C.map((p, i) => { const a = C[(i + n - 1) % n], b = C[(i + 1) % n], e1 = [p[0] - a[0], p[1] - a[1]], e2 = [b[0] - p[0], b[1] - p[1]], l1 = Math.hypot(...e1), l2 = Math.hypot(...e2), nx = e1[1] / l1 + e2[1] / l2, ny = -e1[0] / l1 - e2[0] / l2, l = Math.hypot(nx, ny); return [p[0] + nx / l * an, p[1] + ny / l * an]; });
+      // el contorno va en sentido horario visto desde arriba: se comprueba el lado de fuera con la distancia al contorno
+      const signo = V.dAcro(...A(...fuera[0])) > 0 ? 1 : -1; if (signo < 0) fuera.forEach((q, i) => { q[0] = 2 * C[i][0] - q[0]; q[1] = 2 * C[i][1] - q[1]; });
+      const sub = 6;
+      for (let i = 0; i < n; i++) for (let k = 0; k < sub; k++) {
+        const t0 = k / sub, t1 = (k + 1) / sub, j = (i + 1) % n, mez = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        const i0 = mez(C[i], C[j], t0), i1 = mez(C[i], C[j], t1), o0 = mez(fuera[i], fuera[j], t0), o1 = mez(fuera[i], fuera[j], t1);
+        const W = (q, y) => { const [x, z] = A(q[0], q[1]); return [x, y, z]; }, top = q => V.cotaAcro(q[0]) + 1.3 * V.paso(-172, -150, q[0]), pie = q => V.cotaAcro(q[0]) - V.altoMuro(q[0], q[1]) - 3;
+        quad(W(o0, pie(o0)), W(o1, pie(o1)), W(o1, top(o1)), W(o0, top(o0)));          // paramento exterior
+        quad(W(o0, top(o0)), W(o1, top(o1)), W(i1, top(i1)), W(i0, top(i0)));          // coronación
+        quad(W(i1, V.cotaAcro(i1[0]) - 0.3), W(i0, V.cotaAcro(i0[0]) - 0.3), W(i0, top(i0)), W(i1, top(i1)));  // antepecho hacia dentro
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals();
+      // caras hacia fuera: si la primera normal apunta hacia el centro, se invierte el orden
+      const nrm = g.attributes.normal, p0 = g.attributes.position; if (nrm.getX(0) * (p0.getX(0)) + nrm.getZ(0) * (p0.getZ(0) + 20) < 0) { const a = p0.array; for (let i = 0; i < a.length; i += 9) for (let k = 0; k < 3; k++) { const t = a[i + 3 + k]; a[i + 3 + k] = a[i + 6 + k]; a[i + 6 + k] = t; } g.computeVertexNormals(); }
+      const m = new THREE.Mesh(g, MAT.muro); m.castShadow = m.receiveShadow = true; G.add(m);
+    }
+    // Partenón: estilóbato de 69,5 × 30,9 m, 8 × 17 columnas dóricas; 13,72 m hasta lo alto del entablamento
+    { const [x, z] = A(0, 0); anota('partenon', templo({ x, z, giro: R, L: 69.5, W: 30.9, nF: 8, nL: 17, D: 1.9, Hc: 10.43, orden: 'dorica', cota: V.cotaAcro(0) - 0.6 })); }
+    // Erecteion: templo jónico de planta irregular. Medidas aproximadas (no figuran en la fuente consultada).
+    { const [x, z] = A(-12, -64), y = V.cotaAcro(-12) - 0.4, o = obra(x, z, R, y);
+      o.a('marmol', caja(22.5, 0.8, 11.8, 0, 0, 0)); o.a('marmol', caja(20.5, 7.4, 10.4, 0, 0.8, 0)); o.a('marmol', caja(21.2, 1.3, 11.2, 0, 8.2, 0)); o.a('tejaMarmol', dosAguas(21.8, 11.9, 9.5, 14));
+      for (let i = 0; i < 6; i++) o.col('jonica', 11.6, 0.8, -4.6 + i * 1.84, 0.7, 6.6, 0);                                   // pórtico este, de seis columnas
+      o.a('marmol', caja(7.4, 0.7, 10.6, -7.6, -3.0, -10.4)); for (let i = 0; i < 4; i++) o.col('jonica', -10.6 + i * 2.0, -2.3, -14.6, 0.82, 7.6, -Math.PI / 2); for (const a of [-10.6, -4.6]) o.col('jonica', a, -2.3, -11.6, 0.82, 7.6, -Math.PI / 2);
+      o.a('marmol', caja(7.6, 1.2, 10.4, -7.6, 5.3, -10.4)); o.a('tejaMarmol', poner(dosAguas(10.6, 7.9, 0, 14), -7.6, 6.5, -10.4, Math.PI / 2));   // pórtico norte, más bajo
+      o.a('marmol', caja(5.6, 1.8, 3.6, -7.0, 0.8, 7.0)); for (const [a, b] of [[-9.2, 8.4], [-7.7, 8.4], [-6.3, 8.4], [-4.8, 8.4], [-9.2, 6.4], [-4.8, 6.4]]) o.a('marmol', caja(0.62, 2.3, 0.5, a, 2.6, b)); o.a('marmol', caja(5.9, 0.5, 3.9, -7.0, 4.9, 7.0));   // tribuna de las cariátides (seis figuras, aquí simples pilares)
+      anota('erecteion', o, { y: y + 10 }); }
+    // Propíleos (437-432 a. C.): cuerpo central con seis columnas dóricas a cada lado y dos alas. Medidas aproximadas.
+    { const [x, z] = A(-138, -14), y = V.cotaAcro(-150) - 2.2, o = obra(x, z, R, y);
+      o.a('podio', caja(26, 3.0, 22, 0, -2.6, 0)); o.a('marmol', caja(25, 0.5, 21.5, 0, 0.4, 0));
+      for (const s of [-1, 1]) { for (let i = 0; i < 6; i++) o.col('dorica', s * 11.6, 0.9, -8.9 + i * 3.56, 1.56, 8.6, s > 0 ? 0 : Math.PI); o.a('marmol', caja(1.1, 8.6, 5.2, 4.2, 0.9, s * 8.2)); }
+      for (const b of [-8.4, 8.4]) o.a('marmol', caja(23, 8.6, 1.2, 0, 0.9, b)); for (const b of [-3.4, 3.4]) o.a('marmol', caja(1.1, 8.6, 2.4, 4.2, 0.9, b));
+      o.a('marmol', caja(24.6, 2.6, 19.4, 0, 9.5, 0)); o.a('tejaMarmol', dosAguas(25.4, 20.2, 12.1, 13.5));
+      for (const s of [-1, 1]) { o.a('marmol', caja(12, 6.4, 9.4, -5.5, 0.4, s * 15.6)); o.a('tejaMarmol', poner(piramide(12.6, 10, 0, 1.6, 0), -5.5, 6.8, s * 15.6)); for (let i = 0; i < 3; i++) o.col('dorica', -9.2 + i * 3.6, 0.9, s * 10.3, 1.05, 5.8, s * Math.PI / 2); }
+      anota('propileos', o, { y: y + 14 }); }
+    // Templo de Atenea Niké: 8 × 5,5 m y 7 m de alto; cuatro columnas jónicas delante y cuatro detrás, sobre su bastión
+    { const [x, z] = A(-158, 12), y = V.cotaAcro(-158) + 0.2, o = obra(x, z, R, y); o.a('muro', caja(11.5, 11, 9.5, 0, -10.6, 0));
+      o.a('marmol', caja(8.6, 0.5, 6.1, 0, 0.3, 0)); o.a('marmol', caja(5.2, 4.2, 4.6, 0, 0.8, 0)); o.a('marmol', caja(8.1, 1.0, 5.6, 0, 5.0, 0)); o.a('tejaMarmol', dosAguas(8.5, 6.0, 6.0, 14));
+      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) o.col('jonica', s * 3.7, 0.8, -2.25 + i * 1.5, 0.53, 4.2, s > 0 ? 0 : Math.PI);
+      anota('nike', o, { y: y + 9 }); }
+    // Atenea Prómacos: bronce de Fidias, unos 9 m con su base de 1,5 m. Se representa solo el volumen.
+    { const [x, z] = V.geo(37.97167, 23.72583), y = V.altura(x, z), o = obra(x, z, R + Math.PI, y); o.a('marmol', caja(5.2, 1.5, 5.2, 0, 0, 0));
+      const cu = new THREE.CylinderGeometry(0.62, 1.05, 5.6, 14); cu.translate(0, 4.3, 0); o.a('bronce', cu); const ca = new THREE.SphereGeometry(0.52, 14, 10); ca.translate(0, 7.55, 0); o.a('bronce', ca);
+      const la = new THREE.CylinderGeometry(0.06, 0.07, 8.2, 6); la.translate(1.25, 5.6, 0.2); o.a('bronce', la); const es = new THREE.CylinderGeometry(1.0, 1.0, 0.12, 18); es.rotateZ(Math.PI / 2); es.translate(-1.1, 4.0, 0.2); o.a('bronce', es);
+      anota('promacos', o, { y: y + 10 }); }
+    // Santuario de Ártemis Brauronia: pórtico de unos 38 × 6,8 m ante el muro sur, con dos alas de 9,3 m
+    { const [x0, z0] = V.geo(37.9715, 23.7255), [u] = V.enAcro(x0, z0), [x, z] = A(u, 30); const o = estoa({ x, z, giro: R + Math.PI, L: 38, W: 6.8, n: 10, D: 0.75, Hc: 4.4 }); for (const s of [-1, 1]) o.a('caliza', caja(6.8, 5.4, 9.3, s * 15.6, 0.1, 6.4)); anota('brauronion', o); }
+
+    // ================= LADERA SUR =================
+    // Odeón de Pericles (hacia 435 a. C.): cimientos de 62,40 × 68,60 m; cubierta piramidal sobre 90 pilares. Alturas supuestas.
+    { const [x, z] = V.geo(37.9706, 23.7287); anota('odeon', sala({ x, z, giro: R, L: 68.6, W: 62.4, H: 8, cuatro: true, cumbre: 13, teja: 'madera' })); }
+    // Teatro de Dioniso: en el siglo V a. C., gradas de madera (ikria) en la ladera, orquestra y escena de madera. Forma supuesta.
+    { const [x, z] = V.geo(37.97034, 23.727784), c = [x, z + 16], y = V.altura(c[0], c[1]) + 0.3, o = obra(c[0], c[1], 0, y), ring = new THREE.CylinderGeometry(12, 12, 0.3, 40); ring.translate(0, 0, 0); o.a('podio', ring);
+      for (let k = 0; k < 16; k++) { const r = 15 + k * 1.9, n = Math.round(r * 1.9); for (let i = 0; i < n; i++) { const a = Math.PI + (i + 0.5) / n * Math.PI, px = Math.cos(a) * r, pz = Math.sin(a) * r, h = V.altura(c[0] + px, c[1] + pz) - y; o.a('madera', poner(caja(Math.PI * r / n * 0.96, 0.42, 0.55, 0, 0, 0), px, Math.max(h, k * 0.55), pz, -a + Math.PI / 2)); } }
+      o.a('madera', caja(24, 4.2, 5, 0, 0, 16)); o.a('teja', poner(dosAguas(24.6, 5.8, 0, 14), 0, 4.2, 16)); anota('teatro', o, { y: y + 12 }); }
+
+    // ================= ÁGORA =================
+    // Hefestión (449-415 a. C.): 13,71 × 31,78 m, 6 × 13 columnas dóricas
+    { const [x, z] = V.geo(37.975617, 23.721392); anota('hefestion', templo({ x, z, giro: 0, L: 31.78, W: 13.71, nF: 6, nL: 13, D: 1.02, Hc: 5.7, orden: 'dorica' })); }
+    // Estoa Pecile (años 460 a. C.): 12,6 m de fondo y al menos 46 de largo; columnata dórica y jónica interior. Abierta al sur.
+    { const [x, z] = V.geo(37.9763, 23.7230); anota('pecile', estoa({ x, z, giro: Math.PI, L: 46, W: 12.6, n: 22, D: 0.8, Hc: 5.2, interior: 10 })); }
+    // Estoa Real o Basileios: 17,72 × 7,18 m, ocho columnas dóricas (fustes de 0,58 m). Abierta al este.
+    { const [x, z] = V.geo(37.9761, 23.7223); anota('basileios', estoa({ x, z, giro: -Math.PI / 2, L: 17.72, W: 7.18, n: 8, D: 0.58, Hc: 3.6, interior: 2 })); }
+    // Estoa de Zeus Eleuterio (425-410 a. C.): 43,56 × 10,73 m, con dos alas adelantadas. Abierta al este.
+    { const [x, z] = V.geo(37.9757, 23.7221), o = estoa({ x, z, giro: -Math.PI / 2, L: 43.56, W: 10.73, n: 14, D: 0.85, Hc: 5.4, interior: 7 });
+      for (const s of [-1, 1]) { o.a('caliza', caja(10.5, 6.6, 0.6, s * 16.5, 0.1, -9.5)); o.a('teja', poner(dosAguas(7.4, 11.3, 0, 16), s * 16.5, 7.0, -8.0, Math.PI / 2)); for (let i = 0; i < 4; i++) o.col('dorica', s * 16.5 - 4.2 + i * 2.8, 0.1, -10.3, 0.85, 5.4, -Math.PI / 2); }
+      anota('zeus', o); }
+    // Altar de los Doce Dioses (522/521 a. C.): recinto de unos 9,5 m de lado; desde aquí se medían las distancias
+    { const [x, z] = V.geo(37.9758, 23.7228), y = V.altura(x, z), o = obra(x, z, 0, y); for (const s of [-1, 1]) { o.a('caliza', caja(9.5, 1.25, 0.3, 0, 0, s * 4.6)); o.a('caliza', caja(0.3, 1.25, 9.5, s * 4.6, 0, 0)); } o.a('caliza', caja(3.2, 1.1, 1.6, 0, 0, 0)); anota('altar', o, { y: y + 3 }); }
+    // Buleuterio Viejo (23,5 × 23,8 m), Buleuterio Nuevo (17,5 × 22,5 m, finales del siglo V) y Tholos. Sitio aproximado, en el lado oeste.
+    { const [x, z] = V.geo(37.975214, 23.722077); anota('buleuterio', sala({ x, z, giro: 0, L: 23.5, W: 23.8, H: 7, cuatro: true, cumbre: 4.5 }));
+      anota('buleuterioNuevo', sala({ x: x - 27, z: z + 2, giro: Math.PI / 2, L: 22.5, W: 17.5, H: 7.5, pend: 15 })); V.XB = [x, z]; }
+    { const x = V.XB[0] - 3, z = V.XB[1] + 30, y = V.altura(x, z), o = obra(x, z, 0, y), r = 9.15, mu = new THREE.CylinderGeometry(r, r, 5.2, 36); mu.translate(0, 2.6, 0); o.a('caliza', mu); const te = new THREE.ConeGeometry(r + 0.5, 4.2, 36); te.translate(0, 7.3, 0); o.a('teja', te); o.alto = y + 8; anota('tholos', o); }
+    // Estrategeion (identificación dudosa): solo se señala el lugar que da la fuente
+    { const [x, z] = V.geo(37.974690, 23.721632); E.estrategeion = { x, z, y: V.altura(x, z) + 6 }; }
+    // Estoa Sur I (finales del siglo V): 80,45 × 14,89 m; 45 columnas dóricas delante y quince salas al fondo. Abierta al norte.
+    { const [x, z] = V.geo(37.9744, 23.7231); anota('estoaSur', estoa({ x, z, giro: 0, L: 80.45, W: 14.89, n: 45, D: 0.53, Hc: 4.0, interior: 22, fondo: 5.2 })); }
+
+    // ================= PNYX Y AREÓPAGO =================
+    // Pnyx: la tribuna (bema) tallada en la roca y un muro de contención curvo. La forma del graderío del siglo V no se conoce bien.
+    { const [x, z] = V.geo(37.971667, 23.719444), y = V.altura(x, z), o = obra(x, z, 0.5, y); o.a('podio', caja(9, 1.1, 6, 0, 0.2, 0)); o.a('podio', caja(4, 1.0, 3, 0, 1.3, 0)); for (let i = 0; i < 3; i++) o.a('podio', caja(5 - i, 0.3, 0.5, 0, 0.3 + i * 0.3, -3.4 + i * 0.4)); E.pnyx = { x, z, y: y + 8 }; }
+    { const [x, z] = V.geo(37.97222, 23.72361); E.areopago = { x, z, y: V.altura(x, z) + 8 }; }
+
+    // ---------- Mallas ----------
+    const junta = {}; OBRAS.forEach(o => { for (const k in o.g) (junta[k] = junta[k] || []).push(...o.g[k]); });
+    for (const k in junta) G.add(malla(junta[k], MAT[k]));
+    for (const orden of ['dorica', 'jonica']) {
+      const L = COL[orden], m = new THREE.InstancedMesh(orden === 'dorica' ? columnaDorica(baja) : columnaJonica(baja), MAT.marmol, L.length), o3 = new THREE.Object3D();
+      L.forEach((c, i) => { o3.position.set(c[0], c[1], c[2]); o3.scale.set(c[3], c[4], c[3]); o3.rotation.y = c[5]; o3.updateMatrix(); m.setMatrixAt(i, o3.matrix); });
+      m.castShadow = m.receiveShadow = true; m.frustumCulled = false; G.add(m);
+    }
+
+    // ---------- Vía Panatenaica: del Dipilón al pie de la Acrópolis, cruzando el Ágora en diagonal ----------
+    { const pts = [V.geo(37.97833, 23.71889), [-520, -640], [-372, -540], [-300, -420], [-250, -330], V.geo(37.97349, 23.72489), [-175, -150], [-196, -66], A(-176, -8)].map(p => new THREE.Vector3(p[0], 0, p[1]));
+      const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), n = 220, P = [], I = [], an = 5;
+      for (let i = 0; i <= n; i++) { const p = cur.getPoint(i / n), t = cur.getTangent(i / n), nx = -t.z, nz = t.x, l = Math.hypot(nx, nz) || 1; for (const s of [-1, 1]) { const x = p.x + nx / l * an * s, z = p.z + nz / l * an * s; P.push(x, V.altura(x, z) + 0.22, z); } if (i < n) I.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xb6a27c, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })); m.receiveShadow = true; G.add(m); V.VIA = cur; }
+
+    // ---------- Caserío (hipótesis): casas de adobe con cubierta de teja, donde no hay edificios ni espacios públicos ----------
+    { const r = V.semilla(403), libre = [], ocup = (x, z) => {
+        if (V.dAcro(x, z) < 55) return true;
+        if (x > -440 && x < -250 && z > -560 && z < -300) return true;                                  // plaza del Ágora y sus edificios
+        if (Math.hypot(x + 457, z + 457) < 55) return true;                                              // colina del Hefestión
+        for (const k in E) if (Math.hypot(x - E[k].x, z - E[k].z) < (k === 'pnyx' ? 95 : k === 'areopago' ? 55 : k === 'odeon' ? 62 : k === 'teatro' ? 60 : 26)) return true;
+        const t = V.VIA.getPoint(0); void t; for (let i = 0; i <= 40; i++) { const p = V.VIA.getPoint(i / 40); if (Math.hypot(x - p.x, z - p.z) < 14) return true; }
+        return false; };
+      // Manzanas: en cada barrio (celdas de 150 m) las casas siguen una misma orientación y se agrupan dejando calles
+      const RB = baja ? 620 : 900, cw = 10.5, cl = 9;
+      for (let bx = -8; bx < 6; bx++) for (let bz = -8; bz < 6; bz++) {
+        const ox = bx * 150 + 30, oz = bz * 150 - 20, ang = (V.hash(bx * 3 + 1, bz * 7 + 2) - 0.5) * 1.1, c = Math.cos(ang), s2 = Math.sin(ang), ni = 3 + (V.hash(bx, bz) * 3 | 0), nj = 3 + (V.hash(bz + 9, bx) * 2 | 0);
+        for (let i = -9; i < 9; i++) for (let j = -10; j < 10; j++) {
+          const u = r(), v = r(), t = r(); if (((i % ni) + ni) % ni === 0 || ((j % nj) + nj) % nj === 0) continue;
+          const a = (i + 0.5) * cw, b = (j + 0.5) * cl; if (Math.abs(a) > 75 || Math.abs(b) > 75) continue;
+          const px = ox + a * c + b * s2, pz = oz - a * s2 + b * c, d = Math.hypot(px + 230, pz + 230); if (d > RB || t < 0.06 + 0.8 * V.paso(RB * 0.62, RB, d + (V.fbm(px / 90, pz / 90)) * 160)) continue;
+          if (ocup(px, pz)) continue;
+          const y0 = V.altura(px, pz), p1 = Math.abs(V.altura(px + 6, pz) - y0) + Math.abs(V.altura(px, pz + 6) - y0); if (p1 > 3.4) continue;
+          libre.push([px, y0 - 1.6, pz, cw * (0.9 + 0.1 * u), 2.8 + v * v * 3.4 + 1.6, cl * (0.86 + 0.14 * v), ang + (u < 0.5 ? 0 : Math.PI / 2) * 0, u]); } }
+      const cuerpo = new THREE.BoxGeometry(1, 1, 1); cuerpo.translate(0, 0.5, 0); const cub = dosAguas(1.06, 1.08, 1, 20); cub.scale(1, 1, 1);
+      const mc = new THREE.InstancedMesh(cuerpo.toNonIndexed(), MAT.casa, libre.length), mt = new THREE.InstancedMesh(cub, MAT.teja, libre.length), o3 = new THREE.Object3D(), col = new THREE.Color();
+      libre.forEach((c, i) => { o3.position.set(c[0], c[1], c[2]); o3.rotation.y = c[6]; o3.scale.set(c[3], c[4], c[5]); o3.updateMatrix(); mc.setMatrixAt(i, o3.matrix); mc.setColorAt(i, col.setScalar(0.82 + 0.36 * c[7]));
+        o3.scale.set(c[3], c[5] * 0.55, c[5]); o3.position.y = c[1] + c[4] - c[5] * 0.55; o3.updateMatrix(); mt.setMatrixAt(i, o3.matrix); });
+      for (const m of [mc, mt]) { m.castShadow = !baja; m.receiveShadow = true; m.frustumCulled = false; G.add(m); } V.NCASAS = libre.length; }
+  };
+})(window.ATENAS);

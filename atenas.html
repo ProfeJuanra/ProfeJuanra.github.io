@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atenas clásica: la ciudad y su gobierno · Profe JuanRa</title>
+<meta name="description" content="La Atenas clásica hacia 400 a. C.: reconstrucción 3D de la Acrópolis, el Ágora y la Pnyx, las instituciones de la democracia y las formas de gobierno de la ciudad. 1.º ESO.">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<script>/* Carga siempre la versión más reciente del estilo */
+var v0 = Date.now();
+document.write('<link rel="stylesheet" href="estilo.css?v=' + v0 + '"><link rel="stylesheet" href="grecia/grecia.css?v=' + v0 + '"><link rel="stylesheet" href="grecia/atenas.css?v=' + v0 + '">');</script>
+<noscript><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="grecia/grecia.css"><link rel="stylesheet" href="grecia/atenas.css"></noscript>
+</head>
+<body data-pagina="atenas">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div id="barra"></div>
+<main id="contenido">
+<div class="contenedor">
+
+  <section class="seccion">
+    <div class="etiqueta">1.º ESO · Grecia</div>
+    <h1 class="titulo-pagina">Atenas clásica: la ciudad y su gobierno</h1>
+    <p class="intro">En el siglo V a. C. los atenienses inventaron una forma nueva de gobernarse: la democracia, el «poder del pueblo». Recorre la ciudad tal como era hacia el año 400 a. C. y descubre en qué lugar se tomaba cada decisión.</p>
+    <div class="barra-facil">
+      <button type="button" class="boton-facil" id="boton-facil" aria-pressed="false">
+        <span class="interruptor" aria-hidden="true"></span>
+        <span>Lectura fácil: <span class="estado" id="facil-estado">desactivada</span></span>
+      </button>
+      <span class="ayuda-facil">Textos con frases más cortas.</span>
+    </div>
+    <a class="boton-3d" href="materiales/1eso/atenas-clasica/index.html" id="enlace-3d">
+      <span class="icono" aria-hidden="true">🏛</span>
+      <span><b>Ver Atenas en 3D</b><span class="sub">La Acrópolis, el Ágora y la Pnyx sobre el relieve real, con la ficha de cada edificio</span></span>
+      <span class="flecha" aria-hidden="true">→</span>
+    </a>
+    <p class="nota-pequena">Si tu dispositivo no puede con el 3D, tienes <a href="materiales/1eso/atenas-clasica/texto.html">todas las fichas en modo solo texto</a>.</p>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-inst">
+    <div class="etiqueta">Instituciones</div>
+    <h2 id="t-inst">¿Cómo funcionaba la democracia?</h2>
+    <p class="parrafo">Los ciudadanos decidían directamente, sin elegir representantes. Casi todos los cargos se repartían por sorteo y duraban un año, para que nadie acumulara poder. Solo los generales se elegían por votación.</p>
+    <div class="esquema" role="img" aria-label="Esquema: los ciudadanos forman la Asamblea, y de ellos salen por sorteo el Consejo de los Quinientos, los jurados de los tribunales y los magistrados; los diez estrategos se eligen por votación.">
+      <div class="esq-base"><b>Ciudadanos</b><span>varones adultos atenienses</span></div>
+      <div class="esq-fila">
+        <div class="esq-caja"><i>todos</i><b>Asamblea</b><span>vota las leyes</span></div>
+        <div class="esq-caja"><i>por sorteo</i><b>Consejo de los 500</b><span>prepara los asuntos</span></div>
+        <div class="esq-caja"><i>por sorteo</i><b>Tribunales</b><span>juzgan</span></div>
+        <div class="esq-caja"><i>por sorteo</i><b>Magistrados</b><span>administran</span></div>
+        <div class="esq-caja voto"><i>por votación</i><b>10 estrategos</b><span>mandan el ejército</span></div>
+      </div>
+    </div>
+    <div id="instituciones" class="tarjetas-inst"></div>
+    <div id="excluidos" class="aviso-excluidos"></div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-gob">
+    <div class="etiqueta">Formas de gobierno</div>
+    <h2 id="t-gob">De la aristocracia a la democracia</h2>
+    <p class="parrafo">Atenas no fue siempre una democracia. En orden cronológico, estas fueron sus formas de gobierno:</p>
+    <ol id="gobiernos" class="linea-tiempo"></ol>
+    <ul class="glosario">
+      <li><b>Aristocracia:</b> gobierno de los nobles.</li>
+      <li><b>Oligarquía:</b> gobierno de unos pocos.</li>
+      <li><b>Tiranía:</b> gobierno de uno solo que ha tomado el poder sin ser elegido.</li>
+      <li><b>Democracia:</b> gobierno del pueblo (los ciudadanos).</li>
+    </ul>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-lug">
+    <div class="etiqueta">La ciudad</div>
+    <h2 id="t-lug">Los lugares de Atenas</h2>
+    <p class="nota-pequena">Cada ficha indica si lo que se ve en la reconstrucción está <b>medido</b> (medidas publicadas), <b>documentado</b> (lo cuentan los textos antiguos o la excavación) o es una <b>hipótesis</b>. Pulsa un lugar para verlo en 3D.</p>
+    <div id="lugares"></div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-fuentes">
+    <div class="etiqueta">Fuentes</div>
+    <h2 id="t-fuentes">De dónde salen los datos</h2>
+    <p class="nota-pequena">Las medidas, fechas y funciones se han tomado de los artículos de Wikipedia en inglés que se enumeran (consultados el 28 de diciembre de 2026), que a su vez recogen las publicaciones de las excavaciones y a los autores antiguos (Aristóteles, Tucídides, Plutarco, Pausanias). No se han consultado directamente las memorias de excavación. Las posiciones tienen un margen de unos 10 m o más.</p>
+    <details class="plegable">
+      <summary>Lista de fuentes</summary>
+      <ul id="fuentes-lista" class="fuentes"></ul>
+    </details>
+  </section>
+
+  <section class="seccion">
+    <div class="botones">
+      <a class="boton" href="1eso.html">← Volver a 1.º ESO</a>
+      <a class="boton oscuro" href="grecia.html">Mapas de la antigua Grecia</a>
+    </div>
+  </section>
+</div>
+</main>
+<div id="pie"></div>
+<script>/* Carga siempre la versión más reciente de los contenidos */
+var v = Date.now();
+document.write('<script src="contenidos.js?v=' + v + '"><\/script><script src="comun.js?v=' + v + '"><\/script>');
+document.write('<script src="materiales/1eso/atenas-clasica/src/datos.js?v=' + v + '"><\/script><script src="grecia/atenas.js?v=' + v + '"><\/script>');
+</script>
+<script data-goatcounter="https://profejuanra.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

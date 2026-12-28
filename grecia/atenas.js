@@ -1,0 +1,46 @@
+// Página «Atenas clásica: la ciudad y su gobierno». Los textos están en materiales/1eso/atenas-clasica/src/datos.js.
+(function () {
+  'use strict';
+  const D = window.ATENAS_DATOS, $ = s => document.querySelector(s), R3D = 'materiales/1eso/atenas-clasica/index.html';
+  const el = (tag, attrs, ...hijos) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'text') e.textContent = v; else if (k === 'class') e.className = v; else e.setAttribute(k, v); } for (const h of hijos) if (h != null) e.append(h); return e; };
+  let facil = /[?&]facil=1/.test(location.search);
+  try { if (!facil) facil = localStorage.getItem('grecia-facil') === '1'; } catch (e) { /* sin almacenamiento */ }
+  const NIVEL = { 'Medido': ['📏', 'medido'], 'Documentado': ['📜', 'documentado'], 'Hipótesis': ['?', 'hipotesis'] };
+  const enlace = id => R3D + '?punto=' + id + (facil ? '&facil=1' : '');
+  const citas = ff => ff.length ? el('p', { class: 'cita-fuentes', text: 'Fuentes: ' + ff.map(k => D.FUENTES[k].cita).join(' · ') }) : null;
+
+  function pintar() {
+    $('#boton-facil').setAttribute('aria-pressed', String(facil)); $('#facil-estado').textContent = facil ? 'activada' : 'desactivada';
+    document.documentElement.classList.toggle('lectura-facil', facil);
+    $('#enlace-3d').href = R3D + (facil ? '?facil=1' : '');
+    // Instituciones
+    const ci = $('#instituciones'); ci.textContent = '';
+    for (const [k, I] of Object.entries(D.INSTITUCIONES)) {
+      const p = D.PUNTOS.find(x => x.inst === k && x.id !== 'teatro');
+      ci.append(el('article', { class: 'tarjeta-inst' },
+        el('h3', { text: I.nombre }),
+        el('p', { class: 'inst-dato' }, el('b', { text: 'Dónde: ' }), p ? el('a', { href: enlace(p.id), text: I.donde }) : I.donde),
+        el('p', { class: 'inst-dato' }, el('b', { text: 'Quiénes: ' }), I.quien),
+        el('p', { text: facil ? I.facil : I.texto }), facil ? null : citas(I.fuentes)));
+    }
+    const ex = $('#excluidos'); ex.textContent = ''; ex.append(el('h3', { text: '¿Una democracia para todos?' }), el('p', { text: facil ? D.EXCLUIDOS.facil : D.EXCLUIDOS.texto }), facil ? null : citas(D.EXCLUIDOS.fuentes));
+    // Formas de gobierno
+    const og = $('#gobiernos'); og.textContent = '';
+    for (const g of D.GOBIERNOS) og.append(el('li', {}, el('span', { class: 'cuando', text: g.cuando }), el('b', { text: g.nombre }), el('p', { text: g.texto }), facil ? null : citas(g.fuentes)));
+    // Lugares, por zonas
+    const cl = $('#lugares'); cl.textContent = '';
+    for (const [z, nombre] of Object.entries(D.ZONAS)) {
+      cl.append(el('h3', { class: 'zona-titulo', text: nombre }));
+      const ul = el('ul', { class: 'lista-lugares-atenas' });
+      for (const p of D.PUNTOS.filter(x => x.zona === z)) {
+        ul.append(el('li', {}, el('a', { href: enlace(p.id) }, el('span', { class: 'n', text: String(p.n) }), el('b', { text: p.titulo })), ' ',
+          el('span', { class: 'nivel ' + NIVEL[p.nivel][1], text: NIVEL[p.nivel][0] + ' ' + p.nivel }), el('p', { text: facil ? p.facil : p.texto })));
+      }
+      cl.append(ul);
+    }
+  }
+  $('#boton-facil').addEventListener('click', () => { facil = !facil; try { localStorage.setItem('grecia-facil', facil ? '1' : '0'); } catch (e) { /* nada */ } pintar(); });
+  const fl = $('#fuentes-lista');
+  for (const f of Object.values(D.FUENTES)) fl.append(el('li', {}, f.url ? el('a', { href: f.url, target: '_blank', rel: 'noopener', text: f.cita }) : f.cita));
+  pintar();
+})();

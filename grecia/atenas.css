@@ -1,0 +1,40 @@
+/* Página «Atenas clásica: la ciudad y su gobierno» */
+.parrafo{max-width:80ch;margin:0 0 16px}
+.esquema{background:var(--blanco);border:1px solid var(--linea);border-radius:16px;padding:18px;margin:0 0 20px}
+.esq-base{background:var(--azul);color:#fff;border-radius:12px;padding:10px 16px;text-align:center;margin-bottom:26px;position:relative}
+.esq-base span{display:block;font-size:.85rem;color:#c9cdea}
+.esq-base::after{content:'';position:absolute;left:50%;bottom:-18px;border:9px solid transparent;border-top-color:var(--azul);transform:translateX(-50%)}
+.esq-fila{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.esq-caja{border:2px solid var(--azul);border-radius:12px;padding:10px 8px;text-align:center;background:#f4f6fb}
+.esq-caja i{display:block;font-style:normal;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rosa)}
+.esq-caja b{display:block;line-height:1.2;margin:2px 0}
+.esq-caja span{display:block;font-size:.82rem;color:var(--texto-2)}
+.esq-caja.voto{border-color:var(--naranja);background:#fff6ec}
+.tarjetas-inst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tarjeta-inst{background:var(--blanco);border:1px solid var(--linea);border-top:4px solid var(--rosa);border-radius:14px;padding:14px 16px}
+.tarjeta-inst h3{font-size:1.05rem;margin:0 0 6px}
+.tarjeta-inst p{margin:6px 0 0;font-size:.93rem}
+.inst-dato{color:var(--texto-2)}
+.cita-fuentes{font-size:.75rem!important;color:var(--texto-2);margin-top:8px!important}
+.aviso-excluidos{background:#fff4e0;border-left:5px solid var(--naranja);border-radius:12px;padding:14px 18px;margin-top:18px}
+.aviso-excluidos h3{margin:0 0 4px;font-size:1.05rem}
+.aviso-excluidos p{margin:4px 0 0}
+.linea-tiempo{list-style:none;margin:0 0 18px;padding:0 0 0 22px;border-left:4px solid var(--azul)}
+.linea-tiempo li{position:relative;background:var(--blanco);border:1px solid var(--linea);border-radius:12px;padding:12px 16px;margin:0 0 10px}
+.linea-tiempo li::before{content:'';position:absolute;left:-33px;top:16px;width:14px;height:14px;border-radius:50%;background:var(--rosa);border:3px solid #fff;box-shadow:0 0 0 1px var(--azul)}
+.linea-tiempo .cuando{display:block;font-size:.8rem;font-weight:700;color:var(--rosa)}
+.linea-tiempo p{margin:4px 0 0;font-size:.93rem}
+.glosario{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:.92rem}
+.glosario li{background:#f4f6fb;border-radius:10px;padding:8px 12px}
+.zona-titulo{font-size:1.05rem;margin:18px 0 8px}
+.lista-lugares-atenas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lista-lugares-atenas li{background:var(--blanco);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}
+.lista-lugares-atenas a{text-decoration:none;color:var(--azul)}
+.lista-lugares-atenas a:hover b{text-decoration:underline}
+.lista-lugares-atenas .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--rosa);color:#fff;font-weight:700;font-size:.8rem;margin-right:8px}
+.lista-lugares-atenas p{margin:6px 0 0;font-size:.9rem;color:var(--texto-2)}
+.lista-lugares-atenas .nivel{display:inline-block;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid #c5c9dc;background:#f4f6fb;white-space:nowrap}
+.nivel.medido{border-color:#1b7f4b;color:#14603a}.nivel.documentado{border-color:#2456a6;color:#1c437f}.nivel.hipotesis{border-color:#b36b00;color:#8a5200}
+.boton-3d{margin-top:16px}
+@media (max-width:900px){.tarjetas-inst{grid-template-columns:repeat(2,minmax(0,1fr))}.esq-fila{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.tarjetas-inst,.lista-lugares-atenas,.glosario{grid-template-columns:1fr}}

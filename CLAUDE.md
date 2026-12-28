@@ -47,6 +47,15 @@ claros y cercanos, con rigor histórico.
   `grecia/grecia.css` (no comparte nada con Egipto). Imágenes en `img/grecia/mapa/` (relieve y `zona-*` con los territorios;
   guiones en `grecia/mapa-herramientas/`). En la unidad 7 de `contenidos.js` son cinco materiales con tipo `"mapa"` («Mapa»);
   el mapa de Egipto sigue como «Actividad» por decisión del profesor. Los nombres se colocan solos para no pisarse.
+- `atenas.html` + `grecia/atenas.js`, `grecia/atenas.css` — 1.º ESO: «Atenas clásica: la ciudad y su gobierno» (instituciones, formas de
+  gobierno en orden cronológico y lista de lugares). Todos los textos salen de `materiales/1eso/atenas-clasica/src/datos.js`.
+- `materiales/1eso/atenas-clasica/` — reconstrucción 3D de Atenas hacia 400 a. C. (mismo sistema que la Gran Pirámide, espacio de nombres
+  `window.ATENAS`). Origen en el Partenón, x al este, z al sur, y sobre el nivel del mar; `V.geo(lat, lon)` pasa coordenadas a metros.
+  Relieve real en `assets/relieve.bin` (`herramientas/relieve.py`); la meseta de la Acrópolis y su muro son aproximados (`terreno.js`).
+  Edificios en `src/escena/edificios.js` (`templo`, `estoa`, `sala`), cada uno con las medidas publicadas; fichas, instituciones y fuentes en
+  `src/datos.js` (nivel Medido / Documentado / Hipótesis y campo `modelo`: qué es supuesto). Las casas son hipótesis. No hay muralla,
+  esculturas ni personas: no se añaden sin fuente. Las fuentes son artículos de Wikipedia en inglés (ver `CREDITOS.md`): pendiente contrastar
+  con las publicaciones de la excavación del Ágora (ASCSA).
 - `mesopotamia.html` — 1.º ESO: pirámide social de Mesopotamia (ilustración IA con logo en `img/mesopotamia/`).
 - `materiales/1eso/gran-piramide/` — reconstrucción 3D de la Gran Pirámide (three.js r147 local),
   usa los datos de `egipto/piramide-datos.js` (ver Notas). Fotos propias para comparar en `img/egipto/`.
