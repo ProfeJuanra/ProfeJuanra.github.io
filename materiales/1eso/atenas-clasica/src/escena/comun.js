@@ -52,7 +52,7 @@ window.ATENAS = window.ATENAS || {};
   // Sillería labrada: hiladas y bloques dibujados en el material, con el color y el tamaño de bloque que se pidan
   const cache = {};
   V.matSillar = function (op) {
-    const o = Object.assign({ color: [0.62, 0.52, 0.37], alto: 0.9, ancho: 1.6, junta: 0.018, relieve: 1, rug: 0.92, vario: 0.22, corta: false }, op), k = JSON.stringify(o); if (cache[k]) return cache[k];
+    const o = Object.assign({ color: [0.62, 0.52, 0.37], alto: 0.9, ancho: 1.6, junta: 0.018, relieve: 1, rug: 0.92, vario: 0.22, corta: false, chorreo: 0 }, op), k = JSON.stringify(o); if (cache[k]) return cache[k];
     const m = new THREE.MeshStandardMaterial({ roughness: o.rug, side: o.doble ? THREE.DoubleSide : THREE.FrontSide }), f = v => Number(v).toFixed(4);
     return cache[k] = V.parchear(m, 'sillar' + k, V.MW_V, [
       ['#include <common>', '#include <common>\n' + V.GLSL_PIEDRA + '\nvec3 relS; uniform float uCorte;'],
@@ -70,6 +70,9 @@ window.ATENAS = window.ATENAS || {};
         mm = mix(mm, mm * vec3(0.78, 0.80, 0.85), (1.0 - smoothstep(0.0, 0.03, v1)) * 0.5 * (1.0 - lejos));
         mm = mix(mm, mm * vec3(1.0, 0.89, 0.70), smoothstep(0.42, 0.8, texture2D(tRu, vMw.xz / 23.0 + vMw.y / 17.0).b) * 0.3);
         diffuseColor.rgb = mm * (0.84 + 0.16 * ao1);` : ''}
+        ${o.chorreo ? `// chorreones de humedad y pátina en los paramentos verticales
+        float ch = texture2D(tRu, vec2(q.x / 1.9, q.y / 27.0)).g * texture2D(tRu, vec2(q.x / 7.0, q.y / 61.0) + 0.3).r;
+        diffuseColor.rgb *= 1.0 - ${f(o.chorreo)} * smoothstep(0.22, 0.5, ch) * step(abs(nw.y), 0.75);` : ''}
         diffuseColor.rgb *= 0.74 - 0.53 * j; relS *= ${f(o.relieve)} * (1.0 - lejos);`],
       ['#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(relS, 0.0)).xyz * 1.5);'],
     ], U);

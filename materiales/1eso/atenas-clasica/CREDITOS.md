@@ -50,3 +50,7 @@ forma supuesta. three.js r147 (licencia MIT), copia local en `src/vendor/`.
 Una imagen por lugar («Así está hoy» o «Reconstrucción ideal»), de Wikimedia Commons, con licencia libre (CC0, CC BY, CC BY-SA o dominio
 público). El autor, la licencia y el enlace al original están en `src/datos.js` (apartado `FOTOS`) y se muestran en cada ficha. Solo se han
 reducido de tamaño, sin recortar. Archivos en `img/grecia/atenas/`. Sin foto libre localizada: Altar de los Doce Dioses y Dipilón.
+
+## Hierba y muros
+La hierba cercana (`src/escena/vegetacion.js`, solo en calidad alta) crece en las laderas de la Acrópolis, en la Pnyx y fuera del caserío; es
+relleno. Los muros de sillería llevan más relieve, variación de color y chorreones de humedad (`chorreo` en `matSillar`).

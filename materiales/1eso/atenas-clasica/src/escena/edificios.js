@@ -116,9 +116,9 @@
     const baja = ctx.calidad === 'baja', G = V.gEdificios = new THREE.Group(); G.name = 'edificios'; ctx.scene.add(G);
     const MAT = {
       marmol: V.matSillar({ color: [0.86, 0.84, 0.79], alto: 0.52, ancho: 1.35, junta: 0.005, vario: 0.05, relieve: 0.3, rug: 0.55, marmol: true }),
-      caliza: V.matSillar({ color: [0.70, 0.62, 0.47], alto: 0.48, ancho: 1.2, junta: 0.012, vario: 0.16, relieve: 0.8 }),
-      podio: V.matSillar({ color: [0.58, 0.52, 0.41], alto: 0.55, ancho: 1.3, junta: 0.016, vario: 0.22, relieve: 1.2 }),
-      muro: V.matSillar({ color: [0.63, 0.56, 0.43], alto: 0.6, ancho: 1.5, junta: 0.016, vario: 0.2, relieve: 1.1 }),
+      caliza: V.matSillar({ color: [0.70, 0.62, 0.47], alto: 0.48, ancho: 1.2, junta: 0.012, vario: 0.24, relieve: 1.1, chorreo: 0.22 }),
+      podio: V.matSillar({ color: [0.58, 0.52, 0.41], alto: 0.55, ancho: 1.3, junta: 0.018, vario: 0.32, relieve: 1.7, chorreo: 0.3 }),
+      muro: V.matSillar({ color: [0.63, 0.56, 0.43], alto: 0.56, ancho: 1.35, junta: 0.02, vario: 0.34, relieve: 1.8, chorreo: 0.34 }),
       teja: V.matTeja(baja),
       tejaMarmol: V.matSillar({ color: [0.84, 0.82, 0.77], alto: 0.75, ancho: 0.62, junta: 0.03, vario: 0.08, relieve: 0.5, rug: 0.6, doble: true, marmol: true }),
       madera: V.matSillar({ color: [0.34, 0.24, 0.15], alto: 0.22, ancho: 3, junta: 0.012, vario: 0.3, relieve: 0.8, doble: true }),
