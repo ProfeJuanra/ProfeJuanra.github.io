@@ -33,7 +33,7 @@ Plutarco; Pausanias). **Esas obras no se han consultado directamente.**
 - **Aproximado:** el contorno de la meseta de la Acrópolis, su muro, el recorrido de la Vía Panatenaica, las medidas
   del Erecteion y de los Propíleos, y la posición del Buleuterio Nuevo y de la Tholos.
 - **Supuesto:** alzados y cubiertas de estoas y salas, el teatro de madera, la altura del Odeón, la tribuna de la Pnyx,
-  los campos de alrededor y **todas las casas**.
+  los campos de alrededor, **todas las casas** y **los olivos fuera del caserío** (hipótesis).
 - **Por analogía:** el friso pintado (triglifos azules, filetes rojos) de todos los edificios dóricos.
 - **No se ha dibujado:** esculturas, casetones pintados, alas de la Estoa Real, muralla y puertas, edificio de los tribunales, Estrategeion, personas.
 
@@ -42,15 +42,15 @@ Terrain Tiles (Mapzen; datos abiertos en AWS), a partir de SRTM y otros modelos 
 
 ## Texturas y programas
 Texturas de caliza y arena: las mismas de la Gran Pirámide (Poly Haven, CC0). Teja curva de barro (`clay_roof_tiles_02`), enlucido de
-barro (`clay_plaster`) y grava de caliza (`stadium_limestone_gravel_floor`): Poly Haven, CC0. El mármol (veteado y pátina) y el friso
-pintado son procedimentales. Las casas llevan zócalo de piedra, enlucido y puerta de madera: materiales documentados (Camp y Dinsmoor 1984),
-forma supuesta. three.js r147 (licencia MIT), copia local en `src/vendor/`.
+barro (`clay_plaster`) y grava de caliza (`stadium_limestone_gravel_floor`): Poly Haven, CC0. El mármol (veteado y pátina), el friso
+pintado y la madera de puertas, contraventanas y vigas de las casas son procedimentales. Las casas llevan zócalo de piedra, enlucido, cubierta de teja y carpintería de madera: materiales documentados (Camp y Dinsmoor 1984), forma supuesta. three.js r147 (licencia MIT), copia local en `src/vendor/`.
 
 ## Fotografías de las fichas
 Una imagen por lugar («Así está hoy» o «Reconstrucción ideal»), de Wikimedia Commons, con licencia libre (CC0, CC BY, CC BY-SA o dominio
 público). El autor, la licencia y el enlace al original están en `src/datos.js` (apartado `FOTOS`) y se muestran en cada ficha. Solo se han
 reducido de tamaño, sin recortar. Archivos en `img/grecia/atenas/`. Sin foto libre localizada: Altar de los Doce Dioses y Dipilón.
 
-## Hierba y muros
-La hierba cercana (`src/escena/vegetacion.js`, solo en calidad alta) crece en las laderas de la Acrópolis, en la Pnyx y fuera del caserío; es
-relleno. Los muros de sillería llevan más relieve, variación de color y chorreones de humedad (`chorreo` en `matSillar`).
+## Vegetación y muros
+- **Hierba y matorral bajo cercanos** (`src/escena/vegetacion.js`, solo en calidad alta): gramíneas agrupadas y matas de monte bajo mediterráneo (textura en `<canvas>`) en las laderas de la Acrópolis, en la Pnyx y fuera del caserío; son relleno.
+- **Olivos fuera del caserío** (`src/escena/vegetacion.js`, solo en calidad alta): **hipótesis**. Aunque el olivo era un cultivo característico del Ática antigua, su ubicación exacta, número y densidad no corresponden a datos arqueológicos concretos; se colocan únicamente fuera del caserío para ambientar el paisaje agrícola. Su geometría y sus texturas (corteza y hojas en `<canvas>`) son procedimentales, sin imágenes externas.
+- **Muros de sillería:** llevan más relieve, variación de color y chorreones de humedad (`chorreo` en `matSillar`).

@@ -124,7 +124,9 @@
       madera: V.matSillar({ color: [0.34, 0.24, 0.15], alto: 0.22, ancho: 3, junta: 0.012, vario: 0.3, relieve: 0.8, doble: true }),
       eleusis: V.matSillar({ color: [0.20, 0.22, 0.27], alto: 0.55, ancho: 1.4, junta: 0.006, vario: 0.08, relieve: 0.3, rug: 0.6 }),
       bronce: new THREE.MeshStandardMaterial({ color: 0x8a6a36, roughness: 0.45, metalness: 0.75 }),
-      casa: V.matCasa(),
+      casa: V.matCasa(baja, false),
+      casaFronton: V.matCasa(baja, true),
+      tejaCasa: V.matTeja(baja, 4.6),
     };
     const R = V.GIRO_ACRO, A = (u, v) => V.acro(u, v), E = V.EDIFICIOS = {};
     const anota = (id, o, extra) => { E[id] = Object.assign({ x: o.x, z: o.z, y: o.alto || o.y }, extra); return o; };
@@ -270,10 +272,168 @@
           if (ocup(px, pz)) continue;
           const y0 = V.altura(px, pz), p1 = Math.abs(V.altura(px + 6, pz) - y0) + Math.abs(V.altura(px, pz + 6) - y0); if (p1 > 3.4) continue;
           libre.push([px, y0 - 1.6, pz, cw * (0.9 + 0.1 * u), 2.8 + v * v * 3.4 + 1.6, cl * (0.86 + 0.14 * v), ang + (u < 0.5 ? 0 : Math.PI / 2) * 0, u]); } }
-      const cuerpo = new THREE.BoxGeometry(1, 1, 1); cuerpo.translate(0, 0.5, 0); const cub = dosAguas(1.06, 1.08, 1, 20); cub.scale(1, 1, 1);
-      const mc = new THREE.InstancedMesh(cuerpo.toNonIndexed(), MAT.casa, libre.length), mt = new THREE.InstancedMesh(cub, MAT.teja, libre.length), o3 = new THREE.Object3D(), col = new THREE.Color();
-      libre.forEach((c, i) => { o3.position.set(c[0], c[1], c[2]); o3.rotation.y = c[6]; o3.scale.set(c[3], c[4], c[5]); o3.updateMatrix(); mc.setMatrixAt(i, o3.matrix); mc.setColorAt(i, col.setScalar(0.82 + 0.36 * c[7]));
-        o3.scale.set(c[3], c[5] * 0.55, c[5]); o3.position.y = c[1] + c[4] - c[5] * 0.55; o3.updateMatrix(); mt.setMatrixAt(i, o3.matrix); });
-      for (const m of [mc, mt]) { m.castShadow = !baja; m.receiveShadow = true; m.frustumCulled = false; G.add(m); } V.NCASAS = libre.length; }
+      // Cubierta de casa limpia con espesor real en aleros (sin franjas flotantes) y cumbrera en calidad alta
+      function tejadoCasa(conCumbrera) {
+        const a = 0.545, b = 0.56, t = 0.085, P = [];
+        const tri = (...v) => P.push(...v);
+        const quad = (A, B, C, D) => { tri(...A, ...B, ...C, ...A, ...C, ...D); };
+        // Faldones superiores (alero en y=0, cumbrera en y=1)
+        quad([-a, 0, b], [a, 0, b], [a, 1, 0], [-a, 1, 0]);
+        quad([a, 0, -b], [-a, 0, -b], [-a, 1, 0], [a, 1, 0]);
+        // Cara inferior (sofitos)
+        quad([a, -t, b], [-a, -t, b], [-a, 1 - t, 0], [a, 1 - t, 0]);
+        quad([-a, -t, -b], [a, -t, -b], [a, 1 - t, 0], [-a, 1 - t, 0]);
+        // Cantos frontales del alero
+        quad([-a, -t, b], [a, -t, b], [a, 0, b], [-a, 0, b]);
+        quad([a, -t, -b], [-a, -t, -b], [-a, 0, -b], [a, 0, -b]);
+        // Cantos laterales en hastiales
+        for (const s of [-1, 1]) {
+          if (s > 0) {
+            quad([a, -t, b], [a, 0, b], [a, 1, 0], [a, 1 - t, 0]);
+            quad([a, 1 - t, 0], [a, 1, 0], [a, 0, -b], [a, -t, -b]);
+          } else {
+            quad([-a, 0, b], [-a, -t, b], [-a, 1 - t, 0], [-a, 1, 0]);
+            quad([-a, 1, 0], [-a, 1 - t, 0], [-a, -t, -b], [-a, 0, -b]);
+          }
+        }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals();
+        if (!conCumbrera) return g;
+        const cum = caja(a * 2.01, 0.11, 0.085, 0, 0.96, 0).toNonIndexed();
+        return V.unir([g, cum]);
+      }
+      // Frontones de adobe enlucido (cierran los triángulos laterales bajo la cubierta sin estirar tejas)
+      function frontonCasa() {
+        const P = [
+          0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 1, 0,
+          -0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 1, 0,
+        ];
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
+      }
+
+      const cuerpo = new THREE.BoxGeometry(1, 1, 1); cuerpo.translate(0, 0.5, 0);
+      const cub = tejadoCasa(!baja), frt = frontonCasa();
+      const mc = new THREE.InstancedMesh(cuerpo.toNonIndexed(), MAT.casa, libre.length);
+      const mg = new THREE.InstancedMesh(frt, MAT.casaFronton, libre.length);
+      const mt = new THREE.InstancedMesh(cub, MAT.tejaCasa, libre.length);
+      const o3 = new THREE.Object3D(), col = new THREE.Color();
+      libre.forEach((c, i) => {
+        const hTej = c[5] * 0.22;
+        o3.position.set(c[0], c[1], c[2]); o3.rotation.set(0, c[6], 0); o3.scale.set(c[3], c[4], c[5]); o3.updateMatrix();
+        mc.setMatrixAt(i, o3.matrix);
+        // Variación natural del enlucido y de la teja de barro cocido entre viviendas
+        const fC = 0.86 + 0.28 * c[7], h2 = V.hash(i * 1.37, c[0] * 0.11);
+        mc.setColorAt(i, col.setRGB(fC * (0.98 + 0.06 * h2), fC * (0.97 + 0.04 * (1 - h2)), fC * (0.94 + 0.06 * (1 - h2))));
+        o3.position.set(c[0], c[1] + c[4], c[2]); o3.scale.set(c[3], hTej, c[5]); o3.updateMatrix();
+        mg.setMatrixAt(i, o3.matrix); mg.setColorAt(i, col);
+        mt.setMatrixAt(i, o3.matrix);
+        const ft = 0.78 + 0.36 * h2;
+        mt.setColorAt(i, col.setRGB(ft * (1.03 - 0.12 * c[7]), ft * (0.93 + 0.10 * c[7]), ft * (0.86 + 0.10 * c[7])));
+      });
+      for (const m of [mc, mg, mt]) { m.castShadow = !baja; m.receiveShadow = true; m.frustumCulled = false; G.add(m); }
+      V.NCASAS = libre.length;
+
+      // Relieve arquitectónico 3D en las casas cercanas (solo en calidad alta): zócalo saliente, puerta retranqueada
+      // con dintel y jambas de madera, ventanas altas con contraventanas y vigas salientes bajo el alero.
+      if (!baja) {
+        const texMad = (() => {
+          const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), rr = V.semilla(617);
+          g.fillStyle = '#4c3624'; g.fillRect(0, 0, 128, 128);
+          for (let x = 0; x < 128; x += 22) { g.fillStyle = 'rgba(20,12,6,0.55)'; g.fillRect(x, 0, 2, 128); }
+          for (let i = 0; i < 160; i++) { g.strokeStyle = rr() < 0.5 ? 'rgba(26,16,9,0.45)' : 'rgba(105,78,54,0.32)'; g.lineWidth = 1 + rr() * 2; g.beginPath(); const x = rr() * 128; g.moveTo(x, 0); g.lineTo(x + (rr() - 0.5) * 4, 128); g.stroke(); }
+          const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = V.anisotropia || 4; return t;
+        })();
+        const matMadC = new THREE.MeshStandardMaterial({ map: texMad, bumpMap: texMad, bumpScale: 0.02, roughness: 0.88 });
+        const matOsc = new THREE.MeshStandardMaterial({ color: 0x1a130e, roughness: 1 });
+        const unirUV = gs => {
+          const L = gs.map(g => g.index ? g.toNonIndexed() : g); let n = 0; L.forEach(g => { n += g.attributes.position.count; });
+          const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let k = 0;
+          L.forEach(g => { P.set(g.attributes.position.array, k * 3); N.set(g.attributes.normal.array, k * 3); if (g.attributes.uv) U.set(g.attributes.uv.array, k * 2); k += g.attributes.position.count; });
+          const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.BufferAttribute(P, 3)); r.setAttribute('normal', new THREE.BufferAttribute(N, 3)); r.setAttribute('uv', new THREE.BufferAttribute(U, 2)); return r;
+        };
+        // Geometrías en metros reales (sin deformación): puerta con marco/dintel, ventana alta con contraventanas, vigas
+        const geoPuerta = unirUV([
+          caja(0.14, 2.02, 0.16, -0.58, 0, 0.06), caja(0.14, 2.02, 0.16, 0.58, 0, 0.06),   // jambas
+          caja(1.50, 0.20, 0.22, 0, 2.00, 0.08),                                             // dintel saliente
+          caja(1.04, 1.96, 0.05, 0, 0.04, 0.025),                                            // hoja de madera
+          caja(0.96, 0.09, 0.04, 0, 0.52, 0.06), caja(0.96, 0.09, 0.04, 0, 1.52, 0.06),     // travesaños
+        ]);
+        const geoPuertaOsc = V.unir([caja(1.16, 2.00, 0.03, 0, 0.02, 0.008), caja(1.42, 0.08, 0.12, 0, 1.94, 0.06)]);
+        const geoVentMad = unirUV([
+          caja(0.86, 0.11, 0.17, 0, 0.66, 0.07), caja(0.80, 0.09, 0.15, 0, -0.07, 0.06),    // dintel y alféizar
+          caja(0.09, 0.66, 0.13, -0.34, 0, 0.05), caja(0.09, 0.66, 0.13, 0.34, 0, 0.05),    // jambas
+          caja(0.28, 0.60, 0.04, -0.50, 0.03, 0.055), caja(0.28, 0.60, 0.04, 0.50, 0.03, 0.055), // contraventanas abiertas
+        ]);
+        const geoVentOsc = caja(0.62, 0.64, 0.04, 0, 0.01, 0.015).toNonIndexed();
+        const geoVigas = unirUV((() => {
+          const gs = [];
+          for (let k = -2; k <= 2; k++) for (const s of [-1, 1]) gs.push(caja(0.020, 0.14, 0.055, k * 0.205, -0.14, s * 0.52));
+          return gs;
+        })());
+        const geoZoc = new THREE.BoxGeometry(1, 1, 1); geoZoc.translate(0, 0.5, 0);
+
+        const NCH = Math.min(libre.length, 550);
+        const mkDet = (g, m, n, nom, som) => { const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.castShadow = som; o.receiveShadow = true; o.name = nom; G.add(o); return o; };
+        const mZoc = mkDet(geoZoc.toNonIndexed(), MAT.podio, NCH, 'casas-zocalo', false);
+        const mPM = mkDet(geoPuerta, matMadC, NCH, 'casas-puerta-mad', true);
+        const mPO = mkDet(geoPuertaOsc, matOsc, NCH, 'casas-puerta-osc', false);
+        const mVM = mkDet(geoVentMad, matMadC, NCH * 2, 'casas-vent-mad', false);
+        const mVO = mkDet(geoVentOsc, matOsc, NCH * 2, 'casas-vent-osc', false);
+        const mVg = mkDet(geoVigas, matMadC, NCH, 'casas-vigas', false);
+
+        // Precalcula datos geométricos de cada casa para ordenar por distancia con mínimo coste
+        const casasD = libre.map((c, idx) => ({ c, idx, d: 0, h2: V.hash(idx * 2.13, c[2] * 0.17) }));
+        const ultC = new THREE.Vector3(1e9, 0, 0);
+        const ponLocal = (c, lx, ly, lz, giroExtra, sx, sy, sz) => {
+          const ang = c[6], ca = Math.cos(ang), sa = Math.sin(ang);
+          o3.position.set(c[0] + lx * ca + lz * sa, ly, c[2] - lx * sa + lz * ca);
+          o3.rotation.set(0, ang + (giroExtra || 0), 0);
+          o3.scale.set(sx || 1, sy || 1, sz || 1);
+          o3.updateMatrix();
+          return o3.matrix;
+        };
+        ctx.antesDeDibujar.push(() => {
+          const cam = ctx.camera.position;
+          if (cam.distanceToSquared(ultC) < 400) return;
+          ultC.copy(cam);
+          const cerc = [];
+          for (const it of casasD) {
+            const d = Math.hypot(it.c[0] - cam.x, it.c[2] - cam.z);
+            if (d < 245) { it.d = d; cerc.push(it); }
+          }
+          cerc.sort((a, b) => a.d - b.d);
+          const nc = Math.min(cerc.length, NCH);
+          let nv = 0;
+          for (let i = 0; i < nc; i++) {
+            const { c, h2 } = cerc[i], Wx = c[3], Htot = c[4], Dz = c[5], yG = c[1] + 1.6, yE = c[1] + Htot;
+            // Zócalo de piedra 3D ligeramente saliente (1,6 m enterrado + 0,55 m vistos)
+            o3.position.set(c[0], c[1], c[2]); o3.rotation.set(0, c[6], 0); o3.scale.set(Wx + 0.14, 2.15, Dz + 0.14); o3.updateMatrix();
+            mZoc.setMatrixAt(i, o3.matrix);
+            // Vigas salientes bajo los aleros delantero y trasero
+            o3.position.set(c[0], yE, c[2]); o3.scale.set(Wx, 1, Dz); o3.updateMatrix();
+            mVg.setMatrixAt(i, o3.matrix);
+            // Puerta retranqueada con dintel y jambas en la fachada (+Z), librando el resalte del zócalo
+            const az = (c[0] * 0.137 + c[2] * 0.291) % 1;
+            const pxP = ((az < 0 ? az + 1 : az) - 0.5) * Wx * 0.45;
+            const mP = ponLocal(c, pxP, yG, Dz * 0.5 + 0.06, 0, 1, 1, 1);
+            mPM.setMatrixAt(i, mP); mPO.setMatrixAt(i, mP);
+            // 1 o 2 ventanas altas pequeñas con contraventanas (típicas de las casas clásicas hacia la calle)
+            const yV = yE - 0.96;
+            if (yV > yG + 1.95) {
+              const vx1 = pxP > 0 ? -Wx * 0.27 : Wx * 0.27;
+              const mV1 = ponLocal(c, vx1, yV, Dz * 0.5, 0, 1, 1, 1);
+              mVM.setMatrixAt(nv, mV1); mVO.setMatrixAt(nv, mV1); nv++;
+              if (Htot > 5.2 && nv < NCH * 2) {
+                const vx2 = h2 > 0.5 ? -vx1 * 0.85 : 0;
+                const mV2 = ponLocal(c, vx2, yV, -Dz * 0.5, Math.PI, 1, 1, 1);
+                mVM.setMatrixAt(nv, mV2); mVO.setMatrixAt(nv, mV2); nv++;
+              }
+            }
+          }
+          mZoc.count = mVg.count = mPM.count = mPO.count = nc;
+          mVM.count = mVO.count = nv;
+          for (const m of [mZoc, mVg, mPM, mPO, mVM, mVO]) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
+        });
+      }
+    }
   };
 })(window.ATENAS);

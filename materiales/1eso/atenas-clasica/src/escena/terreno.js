@@ -58,33 +58,55 @@
   }
 
   V.construirTerreno = function (ctx) {
-    const baja = ctx.calidad === 'baja', T = 'assets/texturas/', f = v => v.toFixed(3);
-    const unif = Object.assign({ tAr: { value: V.textura(T + 'arena.webp', { color: true, medio: 'rgb(172,172,172)' }) }, tArr: { value: V.textura(T + 'arena-r.webp', { medio: 'rgb(128,128,220)' }) } }, V.uPiedra);
+    const baja = ctx.calidad === 'baja', T = 'assets/texturas/', su = baja ? '-p' : '';
+    const unif = Object.assign({
+      tAr: { value: V.textura(T + 'arena.webp', { color: true, medio: 'rgb(172,172,172)' }) },
+      tArr: { value: V.textura(T + 'arena-r.webp', { medio: 'rgb(128,128,220)' }) },
+      tGr: { value: V.textura(T + 'grava' + su + '.webp', { color: true, medio: 'rgb(170,155,130)' }) },
+      tGrn: { value: V.textura(T + 'grava-n' + su + '.webp', { medio: 'rgb(128,128,255)' }) },
+    }, V.uPiedra);
     const mat = new THREE.MeshStandardMaterial({ roughness: 1 });
-    // Tierra clara y pedregosa del Ática, roca caliza donde hay pendiente y matorral ralo fuera del caserío
+    // Tierra clara y pedregosa del Ática (ocres, grava caliza y tierra rojiza), roca estratificada en pendientes y campos fuera del caserío
     V.parchear(mat, 'terreno', V.MW_V, [
-      ['#include <common>', '#include <common>\n' + V.GLSL_PIEDRA + '\nuniform sampler2D tAr, tArr; vec3 relS;'],
+      ['#include <common>', '#include <common>\n' + V.GLSL_PIEDRA + '\nuniform sampler2D tAr, tArr, tGr, tGrn; vec3 relS; float rugS;'],
       ['#include <color_fragment>', `#include <color_fragment>
         vec3 nw = normalize(cross(dFdx(vMw), dFdy(vMw))); float lej = vViewPosition.z, a1;
         vec2 gi = mat2(0.80, 0.60, -0.60, 0.80) * vMw.xz; vec3 g0 = texture2D(tRu, vMw.xz / 6.3).rgb, g1 = texture2D(tRu, vMw.xz / 31.0).rgb, g2 = texture2D(tRu, gi / 173.0 + 0.3).rgb, g3 = texture2D(tRu, vMw.xz / 1190.0 + 0.7).rgb;
-        vec3 ar = texture2D(tAr, vMw.xz / 2.4).rgb / 0.42, arL = texture2D(tAr, gi / 17.0 + 0.4).rgb / 0.42; ar = mix(ar, arL, smoothstep(12.0, 70.0, lej) * 0.7);
-        vec3 ra = texture2D(tArr, vMw.xz / 2.4).rgb; relS = vec3(ra.r - 0.5, 0.0, ra.g - 0.5) * (1.0 - smoothstep(20.0, 90.0, lej));
-        vec3 c = vec3(0.52, 0.43, 0.30) * mix(vec3(1.0), ar, 0.8) * (0.66 + 0.34 * ra.b) * (0.82 + 0.20 * g1.r + 0.16 * g2.g);
-        // matorral y hierba seca en manchas, lejos del centro
-        float campo = smoothstep(520.0, 900.0, length(vMw.xz - vec2(-190.0, -260.0)) + (g2.r - 0.5) * 260.0), mata = smoothstep(0.46, 0.66, g1.g * 0.55 + g0.r * 0.45) * (0.35 + 0.65 * campo);
-        c = mix(c, mix(vec3(0.20, 0.22, 0.10), vec3(0.33, 0.31, 0.15), g0.b) * (0.6 + 0.8 * g0.g) * ar, mata * 0.75);
-        // campos fuera de la ciudad: parcelas de rastrojo, barbecho y olivar (supuesto), en el llano
-        vec2 pc = gi / 140.0 + (g2.rg - 0.5) * 0.5, ic = floor(pc), fc = fract(pc); float tp = h2(ic), bd = smoothstep(0.0, 0.05, min(min(fc.x, 1.0 - fc.x), min(fc.y, 1.0 - fc.y)));
-        vec3 cp = tp < 0.4 ? vec3(0.58, 0.50, 0.28) : tp < 0.7 ? vec3(0.44, 0.36, 0.25) : vec3(0.30, 0.33, 0.18);
-        if (tp >= 0.7) cp = mix(vec3(0.47, 0.40, 0.27), vec3(0.17, 0.21, 0.12), smoothstep(0.55, 0.75, texture2D(tRu, gi / 9.0).r) * (1.0 - smoothstep(500.0, 1400.0, lej)) + 0.35 * smoothstep(500.0, 1400.0, lej));
-        c = mix(c, cp * mix(vec3(1.0), ar, 0.6) * (0.8 + 0.4 * g1.r), campo * (0.35 + 0.65 * bd) * smoothstep(0.93, 0.985, nw.y) * 0.85);
+        vec3 ar = texture2D(tAr, vMw.xz / 2.4).rgb / 0.42, arL = texture2D(tAr, gi / 17.0 + 0.4).rgb / 0.42; ar = mix(ar, arL, smoothstep(14.0, 85.0, lej) * 0.68);
+        vec3 grC = texture2D(tGr, vMw.xz / 3.4).rgb / 0.56, grN = texture2D(tGrn, vMw.xz / 3.4).rgb * 2.0 - 1.0;
+        vec3 ra = texture2D(tArr, vMw.xz / 2.4).rgb;
+        float cerca = 1.0 - smoothstep(22.0, 120.0, lej);
+        float pedregal = smoothstep(0.30, 0.72, g0.g * 0.6 + g1.r * 0.4);
+        relS = mix(vec3(ra.r - 0.5, 0.0, ra.g - 0.5), vec3(grN.x, 0.0, grN.y) * 0.68, pedregal * 0.68) * cerca;
+        // Suelo base del Ática: mezcla de tierra caliza clara y tierra ocre-rojiza (terra rossa) con grava fina
+        vec3 baseTierra = mix(vec3(0.55, 0.45, 0.31), vec3(0.51, 0.37, 0.25), smoothstep(0.35, 0.78, g2.b * 0.6 + g1.r * 0.4));
+        vec3 c = baseTierra * mix(vec3(1.0), ar, 0.72) * mix(vec3(1.0), clamp(grC, 0.65, 1.35), pedregal * 0.58 * cerca) * (0.68 + 0.32 * ra.b) * (0.82 + 0.18 * g1.r + 0.16 * g2.g);
+        // Tierra apisonada y más polvorienta dentro del caserío y caminos
+        float campo = smoothstep(520.0, 900.0, length(vMw.xz - vec2(-190.0, -260.0)) + (g2.r - 0.5) * 260.0);
+        c = mix(c * vec3(1.04, 1.00, 0.94), c, campo);
+        // Matorral seco y hierba rala en manchas orgánicas
+        float mata = smoothstep(0.47, 0.68, g1.g * 0.52 + g0.r * 0.48) * (0.28 + 0.72 * campo);
+        c = mix(c, mix(vec3(0.24, 0.25, 0.13), vec3(0.39, 0.35, 0.19), g0.b) * (0.68 + 0.64 * g0.g) * mix(vec3(1.0), ar, 0.65), mata * 0.60);
+        // Campos fuera de la ciudad: parcelas de rastrojo, barbecho labrado y tierra de olivar (supuesto)
+        vec2 pc = gi / 140.0 + (g2.rg - 0.5) * 0.5, ic = floor(pc), fc = fract(pc); float tp = h2(ic), bd = smoothstep(0.0, 0.055, min(min(fc.x, 1.0 - fc.x), min(fc.y, 1.0 - fc.y)));
+        float surco = 0.94 + 0.06 * sin(gi.x * 2.2 + g0.r * 2.0) * cerca;
+        vec3 cp = tp < 0.4 ? vec3(0.59, 0.50, 0.29) * surco : tp < 0.7 ? vec3(0.46, 0.36, 0.24) * surco : vec3(0.46, 0.39, 0.26);
+        ${baja ? `if (tp >= 0.7) cp = mix(vec3(0.47, 0.40, 0.27), vec3(0.20, 0.24, 0.14), smoothstep(0.55, 0.75, texture2D(tRu, gi / 9.0).r) * (1.0 - smoothstep(500.0, 1400.0, lej)) + 0.35 * smoothstep(500.0, 1400.0, lej));`
+               : `if (tp >= 0.7) { float lejosOliv = smoothstep(1550.0, 2250.0, length(vMw.xz - vec2(-230.0, -230.0))); cp = mix(mix(vec3(0.49, 0.40, 0.27), vec3(0.35, 0.33, 0.20), smoothstep(0.44, 0.78, g0.g * 0.6 + g1.b * 0.4) * 0.48) * surco, vec3(0.25, 0.28, 0.17), lejosOliv * 0.45); }`}
+        c = mix(c, cp * mix(vec3(1.0), ar, 0.55) * (0.82 + 0.36 * g1.r), campo * (0.35 + 0.65 * bd) * smoothstep(0.93, 0.985, nw.y) * 0.84);
         c *= mix(vec3(1.0), vec3(0.93, 0.90, 0.82), smoothstep(0.4, 0.7, g3.g));
-        // roca caliza gris azulada donde el terreno se empina
-        vec3 rr; vec3 pr = ${baja ? 'piedra1' : 'piedra3'}(vMw, nw, 5.5, rr, a1);
-        float ro = smoothstep(0.975, 0.86, nw.y + (g1.g - 0.5) * 0.10 + (g0.r - 0.5) * 0.05);
-        vec3 cr = vec3(0.50, 0.47, 0.42) * mix(vec3(1.0), pr, 0.8) * (0.66 + 0.5 * g1.b) * (0.62 + 0.38 * a1); c = mix(c, cr, ro); relS = mix(relS, rr * 1.8, ro * (1.0 - smoothstep(60.0, 260.0, lej)));
-        c *= mix(1.0, 0.78 + 0.44 * g3.r, smoothstep(300.0, 2500.0, lej)); diffuseColor.rgb = c * 0.78;`],
-      ['#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(relS, 0.0)).xyz * 1.3);'],
+        // Roca caliza gris azulada y ocre estratificada en escarpes y laderas (Acrópolis, Areópago, colinas)
+        vec3 rr; vec3 pr = ${baja ? 'piedra1' : 'piedra3'}(vMw, nw, 5.2, rr, a1);
+        float ro = smoothstep(0.972, 0.85, nw.y + (g1.g - 0.5) * 0.11 + (g0.r - 0.5) * 0.06);
+        float estrato = 0.85 + 0.15 * sin(vMw.y * 0.95 + g1.r * 4.5 + g0.g * 1.4);
+        vec3 tonoRoca = mix(vec3(0.48, 0.45, 0.40), vec3(0.57, 0.50, 0.39), smoothstep(0.35, 0.75, g1.r));
+        vec3 cr = tonoRoca * mix(vec3(1.0), pr, 0.85) * estrato * (0.64 + 0.52 * g1.b) * (0.58 + 0.42 * a1);
+        c = mix(c, cr, ro);
+        relS = mix(relS, rr * 2.15, ro * (1.0 - smoothstep(80.0, 320.0, lej)));
+        rugS = mix(0.97, 0.84, ro);
+        c *= mix(1.0, 0.78 + 0.44 * g3.r, smoothstep(300.0, 2500.0, lej)); diffuseColor.rgb = c * 0.79;`],
+      ['#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor *= rugS;'],
+      ['#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(relS, 0.0)).xyz * 1.45);'],
     ], unif);
     const C = R ? R.cerca : { x0: -1000, z0: -1000, paso: 50, nx: 41, nz: 41 }, x1 = C.x0 + (C.nx - 1) * C.paso, z1 = C.z0 + (C.nz - 1) * C.paso, g = new THREE.Group();
     // malla de 5 m cerca (en calidad baja, solo alrededor de la Acrópolis; el resto a 10 m) y de 80 m hasta el horizonte
