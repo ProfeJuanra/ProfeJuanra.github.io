@@ -30,7 +30,7 @@
   V.dAcro = (x, z) => dAcro(...V.enAcro(x, z));
   // La meseta sube de los Propíleos (unos 143 m) al Partenón (unos 153 m). Cotas redondeadas.
   V.cotaAcro = u => 143 + 10 * V.paso(-150, -25, u);
-  const ANCHO_MURO = V.ANCHO_MURO = 6;
+  const ANCHO_MURO = V.ANCHO_MURO = 8;   // más ancho que la diagonal de la malla (7,1 m): así el terreno nunca asoma por fuera del muro
   // Altura vista del muro: más alto al sur que al norte y casi nada en la subida del oeste, donde están los Propíleos (supuesto)
   V.altoMuro = (u, v) => 1.2 + (7 + 6 * V.paso(-40, 40, v)) * V.paso(-172, -128, u);
 
@@ -44,7 +44,7 @@
       if (d < 0.5) return m;
       // bajo el muro el terreno baja hasta su pie; fuera, la ladera enlaza con el relieve real (más despacio en la subida del oeste)
       const pie = m - V.altoMuro(u, v), k = V.paso(ANCHO_MURO, 60 + 70 * V.paso(-110, -170, u), d);
-      if (d < ANCHO_MURO) return m + (pie - m) * V.paso(0.5, ANCHO_MURO - 0.5, d);
+      if (d < ANCHO_MURO) return pie;   // bajo el muro, el terreno cae de golpe hasta su pie
       h = pie + (h - pie) * k;
     }
     return h + 0.5 * V.fbm(x / 23, z / 23) + 0.18 * V.fbm(x / 5.3, z / 5.3);
