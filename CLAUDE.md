@@ -53,7 +53,8 @@ claros y cercanos, con rigor histórico.
   `window.ATENAS`). Origen en el Partenón, x al este, z al sur, y sobre el nivel del mar; `V.geo(lat, lon)` pasa coordenadas a metros.
   Relieve real en `assets/relieve.bin` (`herramientas/relieve.py`); la meseta de la Acrópolis y su muro son aproximados (`terreno.js`).
   Edificios en `src/escena/edificios.js` (`templo`, `estoa`, `sala`), cada uno con las medidas publicadas; fichas, instituciones y fuentes en
-  `src/datos.js` (nivel Medido / Documentado / Hipótesis y campo `modelo`: qué es supuesto). Las casas son hipótesis. No hay muralla,
+  `src/datos.js` (nivel Medido / Documentado / Hipótesis y campo `modelo`: qué es supuesto). Materiales en `comun.js`: `matSillar` (con `marmol: true` para el mármol), `V.matTeja` (teja tendida según la
+  pendiente; usa la normal de la malla, no derivadas) y `V.matCasa`. Las casas son hipótesis. No hay muralla,
   esculturas ni personas: no se añaden sin fuente. El Ágora está contrastada con la excavación (ASCSA: Camp 2003, Camp y Dinsmoor 1984, agathe.gr, que
   pide la cookie `lang=en`); el friso dórico pintado (`friso()`) sigue su restauración. La Pnyx (segundo periodo, 404/403 a. C.) sigue su memoria de
   excavación (Hesperia 1932) y la Acrópolis las fichas de YSMA y varios artículos de Hesperia (PDF en abierto en ascsa.edu.gr). Solo quedan

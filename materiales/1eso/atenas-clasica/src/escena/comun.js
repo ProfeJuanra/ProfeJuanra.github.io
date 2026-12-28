@@ -64,9 +64,54 @@ window.ATENAS = window.ATENAS || {};
         float lj = ${f(o.junta)}, j = max(clamp((lj + px.x * 0.5 - dj.x) / px.x, 0.0, 1.0) * min(1.0, 2.0 * lj / px.x), clamp((lj + px.y * 0.5 - dj.y) / px.y, 0.0, 1.0) * min(1.0, 2.0 * lj / px.y));
         float lejos = smoothstep(0.35, 1.2, max(px.x, px.y)); vec3 rr = texture2D(tRu, q / 19.0).rgb;
         diffuseColor.rgb = vec3(${o.color.map(f).join(',')}) * mix(vec3(1.0), c3, 0.75) * (1.0 + ${f(o.vario)} * mix(id - 0.5, 0.0, lejos)) * (0.84 + 0.32 * rr.r) * (0.6 + 0.4 * ao1);
+        ${o.marmol ? `// Mármol del Pentélico: blanco, de grano fino, con vetas grises muy tenues y una pátina melada desigual
+        float vn = texture2D(tRu, q / 3.1 + id * 5.0).g, v1 = abs(fract(dot(vMw, vec3(0.31, 0.22, 0.27)) * 0.9 + vn * 1.7 + id * 3.0) - 0.5), gr = texture2D(tRu, q * 2.3).r;
+        vec3 mm = vec3(${o.color.map(f).join(',')}) * (0.90 + 0.10 * rr.g + 0.06 * (gr - 0.5) * (1.0 - lejos)) * (1.0 + ${f(o.vario)} * mix(id - 0.5, 0.0, lejos));
+        mm = mix(mm, mm * vec3(0.78, 0.80, 0.85), (1.0 - smoothstep(0.0, 0.03, v1)) * 0.5 * (1.0 - lejos));
+        mm = mix(mm, mm * vec3(1.0, 0.89, 0.70), smoothstep(0.42, 0.8, texture2D(tRu, vMw.xz / 23.0 + vMw.y / 17.0).b) * 0.3);
+        diffuseColor.rgb = mm * (0.84 + 0.16 * ao1);` : ''}
         diffuseColor.rgb *= 0.74 - 0.53 * j; relS *= ${f(o.relieve)} * (1.0 - lejos);`],
       ['#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(relS, 0.0)).xyz * 1.5);'],
     ], U);
+  };
+  // Teja curva de barro (foto CC0 de Poly Haven), tendida según la pendiente de cada faldón, sea cual sea su orientación
+  V.matTeja = function (baja) {
+    const su = baja ? '-p' : '', m = new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide });
+    return V.parchear(m, 'teja', V.MW_V, [
+      ['#include <common>', '#include <common>\nvarying vec3 vMw; uniform sampler2D tTe, tTen, tRu; vec3 relS;'],
+      ['#include <color_fragment>', `#include <color_fragment>
+        // la normal sale de la malla y no de derivadas: lejos del origen estas no tienen precisión para orientar la teja
+        vec3 nw = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); if (nw.y < 0.0) nw = -nw;
+        vec2 hd = length(nw.xz) > 0.02 ? normalize(nw.xz) : vec2(1.0, 0.0); vec3 tU = vec3(-hd.y, 0.0, hd.x), tV = normalize(cross(tU, nw));
+        vec2 uvT = vec2(dot(vMw, tU), dot(vMw, tV)) / 13.0; float lej = smoothstep(70.0, 260.0, vViewPosition.z), g = texture2D(tRu, vMw.xz / 41.0).r;
+        vec3 ct = texture2D(tTe, uvT).rgb; ct = mix(ct, vec3(0.36, 0.17, 0.09), lej * 0.8);
+        ct = mix(vec3(dot(ct, vec3(0.333))), ct, 0.72) * vec3(1.0, 0.90, 0.80);   // barro más apagado que el de la foto
+        diffuseColor.rgb = ct * (0.80 + 0.34 * g);
+        vec3 nt = texture2D(tTen, uvT).xyz * 2.0 - 1.0; relS = (tU * nt.x + tV * nt.y) * (1.0 - lej);`],
+      ['#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(relS, 0.0)).xyz * 1.1);'],
+    ], { tTe: { value: V.textura(T + 'teja' + su + '.webp', { color: true, medio: 'rgb(150,90,60)' }) }, tTen: { value: V.textura(T + 'teja-n' + su + '.webp', { medio: 'rgb(128,128,255)' }) }, tRu: U.tRu });
+  };
+  // Casas (hipótesis): adobe enlucido sobre zócalo de piedra, con una puerta de madera. Cada casa es una copia de un cubo.
+  V.matCasa = function () {
+    const m = new THREE.MeshStandardMaterial({ roughness: 1 });
+    return V.parchear(m, 'casa', V.MW_V.concat([['#include <common>', '#include <common>\nvarying vec3 vLoc, vMed; varying float vAz;'], ['#include <fog_vertex>', `#include <fog_vertex>
+        #ifdef USE_INSTANCING
+        vec3 esc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vLoc = position * esc; vMed = esc * 0.5; vAz = fract(instanceMatrix[3].x * 0.137 + instanceMatrix[3].z * 0.291);
+        #endif`]]), [
+      ['#include <common>', '#include <common>\n' + V.GLSL_PIEDRA + '\nuniform sampler2D tEn; varying vec3 vLoc, vMed; varying float vAz; vec3 relS;'],
+      ['#include <color_fragment>', `#include <color_fragment>
+        vec3 nw = normalize(cross(dFdx(vMw), dFdy(vMw))); float h = vLoc.y - 1.6, a1; vec2 q = plano(vMw, nw);
+        float en = dot(texture2D(tEn, q / 3.4).rgb, vec3(0.333)) / 0.085, g = texture2D(tRu, q / 7.0).r, g2 = texture2D(tRu, vec2(q.x / 2.1, q.y / 19.0)).g;
+        vec3 tono = mix(vec3(0.60, 0.47, 0.32), vec3(0.74, 0.66, 0.52), vAz);          // del adobe visto al enlucido de cal
+        vec3 c = tono * clamp(en, 0.6, 1.4) * (0.86 + 0.26 * g) * (1.0 - 0.22 * smoothstep(0.55, 0.9, g2) * smoothstep(0.0, 2.5, h));
+        c *= 0.72 + 0.28 * smoothstep(0.0, 1.1, h);                                         // salpicaduras y humedad junto al suelo
+        vec3 rr; vec3 pz = piedra1(vMw, nw, 1.4, rr, a1); float zoc = 1.0 - smoothstep(0.42, 0.50, h + (g - 0.5) * 0.12);
+        c = mix(c, vec3(0.46, 0.43, 0.38) * pz * (0.6 + 0.4 * a1), zoc); relS = rr * zoc * 1.5;
+        float px = vLoc.x - (vAz - 0.5) * vMed.x, puerta = step(vMed.z - 0.03, vLoc.z) * step(abs(px), 0.5) * step(h, 1.85) * step(0.0, h);
+        c = mix(c, vec3(0.16, 0.10, 0.06) * (0.7 + 0.6 * texture2D(tRu, vec2(px * 3.0, h / 5.0)).r), puerta);
+        diffuseColor.rgb = c;`],
+      ['#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(relS, 0.0)).xyz * 1.2);'],
+    ], Object.assign({ tEn: { value: V.textura(T + 'enlucido.webp', { color: true, medio: 'rgb(85,70,45)' }) } }, U));
   };
   // Copias con dos niveles de detalle: «nombre» cerca de la cámara y «nombreb» (muy ligera) lejos
   const o3 = new THREE.Object3D();

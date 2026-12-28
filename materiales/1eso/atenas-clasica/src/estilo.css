@@ -120,3 +120,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dato-fuentes a{color:inherit}
 .dato-cab{border-radius:10px 10px 0 0}
 .dato-cab + .dato-fuentes{padding-top:2px}
+
+.panel-foto img{aspect-ratio:auto;object-fit:cover;max-height:230px}
+.panel-foto figcaption b{color:var(--tinta)}

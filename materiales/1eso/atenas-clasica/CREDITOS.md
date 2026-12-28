@@ -41,4 +41,7 @@ Plutarco; Pausanias). **Esas obras no se han consultado directamente.**
 Terrain Tiles (Mapzen; datos abiertos en AWS), a partir de SRTM y otros modelos de elevaciones. Ver `herramientas/relieve.py`.
 
 ## Texturas y programas
-Texturas de caliza y arena: las mismas de la Gran Pirámide (Poly Haven, CC0). three.js r147 (licencia MIT), copia local en `src/vendor/`.
+Texturas de caliza y arena: las mismas de la Gran Pirámide (Poly Haven, CC0). Teja curva de barro (`clay_roof_tiles_02`), enlucido de
+barro (`clay_plaster`) y grava de caliza (`stadium_limestone_gravel_floor`): Poly Haven, CC0. El mármol (veteado y pátina) y el friso
+pintado son procedimentales. Las casas llevan zócalo de piedra, enlucido y puerta de madera: materiales documentados (Camp y Dinsmoor 1984),
+forma supuesta. three.js r147 (licencia MIT), copia local en `src/vendor/`.

@@ -22,7 +22,7 @@
     g.computeVertexNormals(); return g;
   }
   // Cubierta piramidal o cónica
-  const piramide = (w, d, y, h, lados) => { const g = new THREE.ConeGeometry(0.5, 1, lados || 4, 1, false, (lados || 4) === 4 ? Math.PI / 4 : 0); g.scale(lados ? w : w * Math.SQRT2, h, lados ? d : d * Math.SQRT2); g.translate(0, y + h / 2, 0); return g.toNonIndexed(); };
+  const piramide = (w, d, y, h, lados) => { const g = new THREE.ConeGeometry(0.5, 1, lados || 4, 1, false, (lados || 4) === 4 ? Math.PI / 4 : 0); g.scale(lados ? w : w * Math.SQRT2, h, lados ? d : d * Math.SQRT2); g.translate(0, y + h / 2, 0); const q = g.toNonIndexed(); q.computeVertexNormals(); return q; };
   const poner = (g, x, y, z, giro) => { if (giro) g.rotateY(giro); g.translate(x, y, z); return g; };
 
   // ---------- Columnas (una malla repetida por orden) ----------
@@ -115,16 +115,16 @@
   V.construirEdificios = function (ctx) {
     const baja = ctx.calidad === 'baja', G = V.gEdificios = new THREE.Group(); G.name = 'edificios'; ctx.scene.add(G);
     const MAT = {
-      marmol: V.matSillar({ color: [0.80, 0.77, 0.70], alto: 0.52, ancho: 1.35, junta: 0.006, vario: 0.07, relieve: 0.35, rug: 0.7 }),
+      marmol: V.matSillar({ color: [0.86, 0.84, 0.79], alto: 0.52, ancho: 1.35, junta: 0.005, vario: 0.05, relieve: 0.3, rug: 0.55, marmol: true }),
       caliza: V.matSillar({ color: [0.70, 0.62, 0.47], alto: 0.48, ancho: 1.2, junta: 0.012, vario: 0.16, relieve: 0.8 }),
       podio: V.matSillar({ color: [0.58, 0.52, 0.41], alto: 0.55, ancho: 1.3, junta: 0.016, vario: 0.22, relieve: 1.2 }),
       muro: V.matSillar({ color: [0.63, 0.56, 0.43], alto: 0.6, ancho: 1.5, junta: 0.016, vario: 0.2, relieve: 1.1 }),
-      teja: V.matSillar({ color: [0.56, 0.30, 0.19], alto: 0.42, ancho: 0.28, junta: 0.03, vario: 0.35, relieve: 0.9, rug: 0.95, doble: true }),
-      tejaMarmol: V.matSillar({ color: [0.78, 0.76, 0.71], alto: 0.6, ancho: 0.7, junta: 0.02, vario: 0.1, relieve: 0.5, doble: true }),
+      teja: V.matTeja(baja),
+      tejaMarmol: V.matSillar({ color: [0.84, 0.82, 0.77], alto: 0.75, ancho: 0.62, junta: 0.03, vario: 0.08, relieve: 0.5, rug: 0.6, doble: true, marmol: true }),
       madera: V.matSillar({ color: [0.34, 0.24, 0.15], alto: 0.22, ancho: 3, junta: 0.012, vario: 0.3, relieve: 0.8, doble: true }),
       eleusis: V.matSillar({ color: [0.20, 0.22, 0.27], alto: 0.55, ancho: 1.4, junta: 0.006, vario: 0.08, relieve: 0.3, rug: 0.6 }),
       bronce: new THREE.MeshStandardMaterial({ color: 0x8a6a36, roughness: 0.45, metalness: 0.75 }),
-      casa: V.matSillar({ color: [0.72, 0.64, 0.50], alto: 60, ancho: 60, junta: 0, vario: 0, relieve: 0.7 }),
+      casa: V.matCasa(),
     };
     const R = V.GIRO_ACRO, A = (u, v) => V.acro(u, v), E = V.EDIFICIOS = {};
     const anota = (id, o, extra) => { E[id] = Object.assign({ x: o.x, z: o.z, y: o.alto || o.y }, extra); return o; };
@@ -205,7 +205,7 @@
     // Buleuterio Viejo (23,5 × 23,8 m), Buleuterio Nuevo (17,5 × 22,5 m, finales del siglo V) y Tholos. Sitio aproximado, en el lado oeste.
     { const [x, z] = V.geo(37.975214, 23.722077); anota('buleuterio', sala({ x, z, giro: 0, L: 23.5, W: 23.8, H: 7, cuatro: true, cumbre: 4.5 }));
       anota('buleuterioNuevo', sala({ x: x - 27, z: z + 2, giro: Math.PI / 2, L: 22.5, W: 17.5, H: 7.5, pend: 15 })); V.XB = [x, z]; }
-    { const x = V.XB[0] - 3, z = V.XB[1] + 30, y = V.altura(x, z), o = obra(x, z, 0, y), r = 9.15, mu = new THREE.CylinderGeometry(r, r, 5.2, 36); mu.translate(0, 2.6, 0); o.a('caliza', mu); const te = new THREE.ConeGeometry(r + 0.5, 4.2, 36); te.translate(0, 7.3, 0); o.a('teja', te); o.alto = y + 8; anota('tholos', o); }
+    { const x = V.XB[0] - 3, z = V.XB[1] + 30, y = V.altura(x, z), o = obra(x, z, 0, y), r = 9.15, mu = new THREE.CylinderGeometry(r, r, 5.2, 36); mu.translate(0, 2.6, 0); o.a('caliza', mu); const te = new THREE.ConeGeometry(r + 0.5, 4.2, 36); te.translate(0, 7.3, 0); const tq = te.toNonIndexed(); tq.computeVertexNormals(); o.a('teja', tq); o.alto = y + 8; anota('tholos', o); }
     // Estrategeion (identificación dudosa): solo se señala el lugar que da la fuente
     { const [x, z] = V.geo(37.974690, 23.721632); E.estrategeion = { x, z, y: V.altura(x, z) + 6 }; }
     // Estoa Sur I (finales del siglo V): 80,45 × 14,89 m; 45 columnas dóricas delante y quince salas al fondo. Abierta al norte.
@@ -246,10 +246,10 @@
 
     // ---------- Vía Panatenaica: del Dipilón al pie de la Acrópolis, cruzando el Ágora en diagonal ----------
     { const pts = [V.geo(37.97833, 23.71889), [-520, -640], [-372, -540], [-300, -420], [-250, -330], V.geo(37.97349, 23.72489), [-175, -150], [-196, -66], A(-176, -8)].map(p => new THREE.Vector3(p[0], 0, p[1]));
-      const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), n = 220, P = [], I = [], an = 5;
-      for (let i = 0; i <= n; i++) { const p = cur.getPoint(i / n), t = cur.getTangent(i / n), nx = -t.z, nz = t.x, l = Math.hypot(nx, nz) || 1; for (const s of [-1, 1]) { const x = p.x + nx / l * an * s, z = p.z + nz / l * an * s; P.push(x, V.altura(x, z) + 0.22, z); } if (i < n) I.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xb6a27c, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })); m.receiveShadow = true; G.add(m); V.VIA = cur; }
+      const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), n = 220, P = [], I = [], an = 5, UVv = [], su = baja ? '-p' : '';
+      for (let i = 0; i <= n; i++) { const p = cur.getPoint(i / n), t = cur.getTangent(i / n), nx = -t.z, nz = t.x, l = Math.hypot(nx, nz) || 1; for (const s of [-1, 1]) { const x = p.x + nx / l * an * s, z = p.z + nz / l * an * s; P.push(x, V.altura(x, z) + 0.22, z); UVv.push(x / 3.2, z / 3.2); } if (i < n) I.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UVv, 2)); g.setIndex(I); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xe8dcc4, map: V.textura('assets/texturas/grava' + su + '.webp', { color: true, medio: 'rgb(170,155,130)' }), normalMap: V.textura('assets/texturas/grava-n' + su + '.webp', { medio: 'rgb(128,128,255)' }), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })); m.receiveShadow = true; G.add(m); V.VIA = cur; }
 
     // ---------- Caserío (hipótesis): casas de adobe con cubierta de teja, donde no hay edificios ni espacios públicos ----------
     { const r = V.semilla(403), libre = [], ocup = (x, z) => {
