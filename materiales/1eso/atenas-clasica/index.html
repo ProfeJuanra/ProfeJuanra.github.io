@@ -56,6 +56,7 @@
   <p class="num" id="panel-num" aria-hidden="true"></p>
   <h2 id="panel-titulo" tabindex="-1"></h2>
   <p id="panel-nivel" class="nivel"></p>
+  <div id="panel-video" hidden></div>
   <figure id="panel-foto" class="panel-foto" hidden></figure>
   <p id="panel-texto"></p>
   <div id="panel-inst" class="panel-inst" hidden></div>
@@ -70,6 +71,7 @@
     <li><b>Acercar y alejar:</b> rueda del ratón, pellizco con dos dedos, flechas ↑ ↓ o los botones ＋ －.</li>
     <li><b>Desplazar:</b> botón derecho del ratón o arrastre con dos dedos.</li>
     <li><b>Números:</b> pulsa un número del modelo o de la lista para leer su ficha. Cada ficha dice qué está medido, qué está documentado y qué es una suposición.</li>
+    <li><b>▶:</b> los lugares con esta señal tienen un vídeo en su ficha.</li>
     <li><b>Ciudad / Acrópolis / Ágora / Pnyx:</b> lleva la cámara a cada zona.</li>
     <li><b>Hora:</b> mueve el sol de la mañana a la tarde.</li>
   </ul>
@@ -80,7 +82,7 @@
 (function () {
   var v = Date.now();
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'src/estilo.css?v=' + v; document.head.appendChild(css);
-  ['src/vendor/three.min.js', 'src/vendor/OrbitControls.js', 'src/datos.js', 'src/escena/comun.js', 'src/escena/modelos.js', 'src/escena/luz.js', 'src/escena/terreno.js', 'src/escena/edificios.js', 'src/escena/vegetacion.js', 'src/escena/imagen.js', 'src/escena.js', 'src/main.js'].forEach(function (s) {
+  ['src/vendor/three.min.js', 'src/vendor/OrbitControls.js', 'src/datos.js', 'src/videos.js', 'src/escena/comun.js', 'src/escena/modelos.js', 'src/escena/luz.js', 'src/escena/terreno.js', 'src/escena/edificios.js', 'src/escena/vegetacion.js', 'src/escena/imagen.js', 'src/escena.js', 'src/main.js'].forEach(function (s) {
     document.write('<script src="' + s + (s.indexOf('vendor') < 0 ? '?v=' + v : '') + '"><\/script>');
   });
 })();

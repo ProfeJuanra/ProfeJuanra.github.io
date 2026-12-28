@@ -61,6 +61,8 @@ claros y cercanos, con rigor histórico.
   pide la cookie `lang=en`); el friso dórico pintado (`friso()`) sigue su restauración. La Pnyx (segundo periodo, 404/403 a. C.) sigue su memoria de
   excavación (Hesperia 1932) y la Acrópolis las fichas de YSMA y varios artículos de Hesperia (PDF en abierto en ascsa.edu.gr). Solo quedan
   de Wikipedia en inglés las medidas en planta de algunos templos y las instituciones (ver `CREDITOS.md`).
+  Vídeos de cinco lugares (Partenón, Ágora, Pnyx, teatro y casas): textos en `src/videos.js` y archivos en `videos/<id>.mp4`, `.vtt` y `.webp`; se abren
+  desde la ficha del 3D, `texto.html` y `atenas.html` (`figuraVideoAtenas`). Son de Project Genie: la marca «Genie 4» no se tapa y el aviso de IA va siempre debajo.
 - `esparta.html` + `grecia/esparta.js` (estilos en `grecia/atenas.css`) y `materiales/1eso/esparta-clasica/` — 1.º ESO: Esparta hacia 450-400 a. C.,
   con el mismo sistema que Atenas (espacio de nombres `window.ESPARTA`, datos en `src/datos.js`, que además lleva `SOCIEDAD`, `NOTA_MODELO` y
   `NOTA_FUENTES`). Se conserva muy poco: solo se levantan el Meneleo, el gran altar, el templo de Ortia y un volumen para Atenea Calcieco; no hay

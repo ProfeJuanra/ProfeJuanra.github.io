@@ -126,3 +126,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .panel-foto{margin:8px 0 10px}
 .panel-foto img{max-height:190px;width:100%}
 .panel-foto img{object-fit:contain;background:#eef1f8}
+
+/* Vídeos de los lugares */
+.ficha-video{margin:10px 0 0}
+.ficha-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0d1033;border-radius:8px}
+.ficha-video figcaption{font-size:.82rem;margin-top:6px}
+.ficha-video .aviso-ia{display:block;margin-top:3px;font-size:.75rem;color:var(--suave)}
+.marca.con-video::after{content:'▶';position:absolute;right:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--rosa-osc);border:2px solid #fff;color:#fff;font-size:.5rem;line-height:14px;text-align:center}
+.tiene-video{margin-left:auto;flex:none;font-size:.68rem;font-weight:700;color:var(--rosa-osc);background:#fff0f5;border:1px solid #f3a5c0;border-radius:999px;padding:0 7px}

@@ -50,3 +50,5 @@
 .esq-base.esq-abajo::after{bottom:auto;top:-18px;border-top-color:transparent;border-bottom-color:var(--azul)}
 @media (max-width:900px){.esq-fila.esq-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .foto-lugar img{object-fit:contain;background:#eef1f8}
+
+.ver-video{display:inline-block;margin-left:6px;font-size:.8rem;font-weight:700}
