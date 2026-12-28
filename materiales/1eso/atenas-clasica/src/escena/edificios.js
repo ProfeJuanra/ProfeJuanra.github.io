@@ -174,12 +174,12 @@
       for (const s of [-1, 1]) for (let i = 0; i < 4; i++) o.col('jonica', s * 3.7, 0.8, -2.25 + i * 1.5, 0.53, 4.2, s > 0 ? 0 : Math.PI);
       anota('nike', o, { y: y + 9 }); }
     // Atenea Prómacos: bronce de Fidias, unos 9 m con su base de 1,5 m. Se representa solo el volumen.
-    { const [x, z] = V.geo(37.97167, 23.72583), y = V.altura(x, z), o = obra(x, z, R + Math.PI, y); o.a('marmol', caja(5.2, 1.5, 5.2, 0, 0, 0));
+    { const [x, z] = V.geo(37.97167, 23.72583), y = V.altura(x, z), o = obra(x, z, R + Math.PI, y); o.a('marmol', caja(5.26, 1.5, 5.26, 0, 0, 0));
       const cu = new THREE.CylinderGeometry(0.62, 1.05, 5.6, 14); cu.translate(0, 4.3, 0); o.a('bronce', cu); const ca = new THREE.SphereGeometry(0.52, 14, 10); ca.translate(0, 7.55, 0); o.a('bronce', ca);
       const la = new THREE.CylinderGeometry(0.06, 0.07, 8.2, 6); la.translate(1.25, 5.6, 0.2); o.a('bronce', la); const es = new THREE.CylinderGeometry(1.0, 1.0, 0.12, 18); es.rotateZ(Math.PI / 2); es.translate(-1.1, 4.0, 0.2); o.a('bronce', es);
       anota('promacos', o, { y: y + 10 }); }
     // Santuario de Ártemis Brauronia: pórtico de unos 38 × 6,8 m ante el muro sur, con dos alas de 9,3 m
-    { const [x0, z0] = V.geo(37.9715, 23.7255), [u] = V.enAcro(x0, z0), [x, z] = A(u, 30); const o = estoa({ x, z, giro: R + Math.PI, L: 38, W: 6.8, n: 10, D: 0.75, Hc: 4.4 }); for (const s of [-1, 1]) o.a('caliza', caja(6.8, 5.4, 9.3, s * 15.6, 0.1, 6.4)); anota('brauronion', o); }
+    { const [x0, z0] = V.geo(37.9715, 23.7255), [u] = V.enAcro(x0, z0), [x, z] = A(u, 30); const o = estoa({ x, z, giro: R + Math.PI, L: 38, W: 6.8, n: 10, D: 0.69, Hc: 4.55 }); for (const s of [-1, 1]) o.a('caliza', caja(6.8, 5.4, 9.3, s * 15.6, 0.1, 6.4)); anota('brauronion', o); }
 
     // ================= LADERA SUR =================
     // Odeón de Pericles (hacia 435 a. C.): cimientos de 62,40 × 68,60 m; cubierta piramidal sobre 90 pilares. Alturas supuestas.
@@ -212,8 +212,24 @@
     { const [x, z] = V.geo(37.9744, 23.7231); anota('estoaSur', estoa({ x, z, giro: 0, L: 80.45, W: 14.89, n: 45, D: 0.53, Hc: 4.0, interior: 22, fondo: 5.2 })); }
 
     // ================= PNYX Y AREÓPAGO =================
-    // Pnyx: la tribuna (bema) tallada en la roca y un muro de contención curvo. La forma del graderío del siglo V no se conoce bien.
-    { const [x, z] = V.geo(37.971667, 23.719444), y = V.altura(x, z), o = obra(x, z, 0.5, y); o.a('podio', caja(9, 1.1, 6, 0, 0.2, 0)); o.a('podio', caja(4, 1.0, 3, 0, 1.3, 0)); for (let i = 0; i < 3; i++) o.a('podio', caja(5 - i, 0.3, 0.5, 0, 0.3 + i * 0.3, -3.4 + i * 0.4)); E.pnyx = { x, z, y: y + 8 }; }
+    // Pnyx, segundo periodo (404/403 a. C., Kourouniotes y Thompson 1932): el auditorio se invierte. Un muro de contención curvo, escalonado,
+    // sostiene al norte un terraplén; la asamblea mira ladera arriba, hacia la tribuna. Superficie: unos 2600 m² (radio de unos 41 m si fuera
+    // un semicírculo). El alto del muro, la forma exacta y el lugar de la tribuna son supuestos (los excavadores la sitúan «arbitrariamente»).
+    { const [x, z] = V.geo(37.971667, 23.719444), y = V.altura(x, z), Rp = 41, P = [], tri = (a, b, c) => P.push(...a, ...b, ...c), quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
+      // dirección ladera abajo (hacia la ciudad)
+      let gx = V.altura(x - 25, z) - V.altura(x + 25, z), gz = V.altura(x, z - 25) - V.altura(x, z + 25); const gl = Math.hypot(gx, gz) || 1; gx /= gl; gz /= gl;
+      const n = 28, borde = [], yb = y + 0.6, T = [];
+      for (let k = 0; k <= n; k++) { const a = -Math.PI / 2 + k / n * Math.PI, dx = Math.cos(a) * gx - Math.sin(a) * gz, dz = Math.sin(a) * gx + Math.cos(a) * gz, px = x + dx * Rp, pz = z + dz * Rp, suelo = V.altura(px, pz); borde.push([px, pz, suelo, Math.max(suelo + 0.6, yb + 1.2 * Math.cos(a)), dx, dz]); }
+      for (let k = 0; k < n; k++) { const a = borde[k], b = borde[k + 1];
+        T.push(x, yb, z, b[0], b[3], b[1], a[0], a[3], a[1]);                                                   // suelo del auditorio (terraplén)
+        for (let e = 0; e < 3; e++) { const r0 = 1 + e * 0.022, r1 = 1 + (e + 1) * 0.022, q = (v, r) => [x + (v[0] - x) * r, z + (v[1] - z) * r], h0 = e => a[2] - 1 + (a[3] - a[2] + 1) * (1 - e / 3), h1 = e => b[2] - 1 + (b[3] - b[2] + 1) * (1 - e / 3);
+          const A0 = q(a, r0), B0 = q(b, r0), A1 = q(a, r1), B1 = q(b, r1);
+          quad([A0[0], h0(e), A0[1]], [B0[0], h1(e), B0[1]], [B1[0], h1(e), B1[1]], [A1[0], h0(e), A1[1]]);          // huella del escalón
+          quad([A1[0], h0(e), A1[1]], [B1[0], h1(e), B1[1]], [B1[0], h1(e + 1) - (e === 2 ? 3 : 0), B1[1]], [A1[0], h0(e + 1) - (e === 2 ? 3 : 0), A1[1]]); } }   // contrahuella
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, V.matSillar({ color: [0.56, 0.53, 0.47], alto: 0.6, ancho: 1.6, junta: 0.016, vario: 0.2, relieve: 1.1, doble: true })); m.castShadow = m.receiveShadow = true; G.add(m);
+      { const gt = new THREE.BufferGeometry(); gt.setAttribute('position', new THREE.Float32BufferAttribute(T, 3)); gt.computeVertexNormals(); const mt = new THREE.Mesh(gt, new THREE.MeshStandardMaterial({ color: 0x8f7a58, roughness: 1, side: THREE.DoubleSide })); mt.receiveShadow = true; G.add(mt); }
+      const o = obra(x - gx * 6, z - gz * 6, Math.atan2(gx, gz), yb - 0.2); o.a('podio', caja(6, 1.0, 4, 0, 0, 0)); o.a('podio', caja(3, 0.9, 2.4, 0, 1.0, 0)); E.pnyx = { x, z, y: y + 9 }; }
     { const [x, z] = V.geo(37.97222, 23.72361); E.areopago = { x, z, y: V.altura(x, z) + 8 }; }
 
     // ---------- Mallas ----------

@@ -55,8 +55,9 @@ claros y cercanos, con rigor histórico.
   Edificios en `src/escena/edificios.js` (`templo`, `estoa`, `sala`), cada uno con las medidas publicadas; fichas, instituciones y fuentes en
   `src/datos.js` (nivel Medido / Documentado / Hipótesis y campo `modelo`: qué es supuesto). Las casas son hipótesis. No hay muralla,
   esculturas ni personas: no se añaden sin fuente. El Ágora está contrastada con la excavación (ASCSA: Camp 2003, Camp y Dinsmoor 1984, agathe.gr, que
-  pide la cookie `lang=en`); el friso dórico pintado (`friso()`) sigue su restauración. Acrópolis, Pnyx e instituciones: Wikipedia en inglés,
-  pendiente de contrastar con bibliografía especializada (ver `CREDITOS.md`).
+  pide la cookie `lang=en`); el friso dórico pintado (`friso()`) sigue su restauración. La Pnyx (segundo periodo, 404/403 a. C.) sigue su memoria de
+  excavación (Hesperia 1932) y la Acrópolis las fichas de YSMA y varios artículos de Hesperia (PDF en abierto en ascsa.edu.gr). Solo quedan
+  de Wikipedia en inglés las medidas en planta de algunos templos y las instituciones (ver `CREDITOS.md`).
 - `mesopotamia.html` — 1.º ESO: pirámide social de Mesopotamia (ilustración IA con logo en `img/mesopotamia/`).
 - `materiales/1eso/gran-piramide/` — reconstrucción 3D de la Gran Pirámide (three.js r147 local),
   usa los datos de `egipto/piramide-datos.js` (ver Notas). Fotos propias para comparar en `img/egipto/`.

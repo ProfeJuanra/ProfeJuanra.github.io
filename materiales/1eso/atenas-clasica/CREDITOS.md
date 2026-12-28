@@ -10,7 +10,18 @@ De ahí salen las fechas y funciones de los edificios del Ágora, el color del f
 Estoa Media, fig. 39 de la guía, descrita y no copiada) y que el Estrategeion es de función incierta. Discrepancia
 anotada: la guía da dieciséis salas a la Estoa Sur I y Wikipedia quince.
 
-**Resto (Acrópolis, ladera sur, Pnyx, instituciones) y medidas en planta:** artículos de **Wikipedia en inglés** que se
+**Pnyx (memoria de excavación):** Kourouniotes, K. y Thompson, H. A. (1932), «The Pnyx in Athens», *Hesperia* 1; Rotroff, S. I. y
+Camp, J. McK. (1996), «The Date of the Third Period of the Pnyx», *Hesperia* 65. De ahí salen los tres periodos, las superficies
+(2400 y 2600 m²), el aforo de unos 5000 y que en 400 a. C. estaba en uso el segundo periodo, que es el que se modela.
+
+**Acrópolis:** fichas de monumentos del Servicio de Restauración de los Monumentos de la Acrópolis (YSMA, ysma.gr): fechas,
+arquitectos, descripción, muros (740 m, 29 000 m²). Estudios en *Hesperia*: Stevens (1936, patio de entrada, Brauronion), Raubitschek y
+Stevens (1946, pedestal de la Prómacos, 5,26 m), Rhodes y Dobbins (1979, Brauronion: revisan a Stevens), La Follette (1986, la Calcoteca es
+de los años 370 a. C. y por eso no se dibuja), Townsend (1986, escena del teatro), Harrison (1988, restos de color del Hefestión).
+Discrepancias anotadas: el muro sur se fecha tras el Eurimedonte (466 a. C. según YSMA; Wikipedia daba 468); el Erecteion, 421-406 a. C.
+según YSMA.
+
+**Resto (instituciones) y medidas en planta del Partenón, Erecteion, Atenea Niké, Hefestión y Odeón:** artículos de **Wikipedia en inglés** que se
 enumeran en `src/datos.js` (apartado `FUENTES`), consultados el 28 de diciembre de 2026 (texto con licencia CC BY-SA 4.0;
 aquí solo se usan datos, redactados de nuevo). Esos artículos recogen, entre otras, las publicaciones de la excavación
 del Ágora (T. L. Shear Jr., *Hesperia* 53, 1984, para la Estoa Pecile), U. Knigge (1988) para el Cerámico,
