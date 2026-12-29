@@ -41,7 +41,7 @@ const WEB = {
 // Para no marcar ninguna, deja las comillas vacías: "".
 const AHORA = {
   "1eso": "7. Grecia",
-  "historia-espana": "",
+  "historia-espana": "Construcción del Estado liberal",
 };
 
 // Reconstrucciones en 3D de lugares históricos (página «reconstrucciones.html»).
