@@ -71,7 +71,15 @@
   });
 
   // ---- Materiales: apartado general y unidades ----
-  const NOMBRE_TIPO = { pdf: 'PDF', presentacion: 'Presentación', video: 'Vídeo', actividad: 'Actividad', mapa: 'Mapa', enlace: 'Enlace', imagen: 'Imagen' };
+  const NOMBRE_TIPO = { pdf: 'PDF', presentacion: 'Presentación', video: 'Vídeo', actividad: 'Actividad', mapa: 'Mapa', '3d': '3D', enlace: 'Enlace', imagen: 'Imagen' };
+  // Nombre de cada grupo cuando una unidad tiene muchos materiales y se ordenan por tipo
+  const NOMBRE_GRUPO = { pdf: 'Apuntes y documentos', presentacion: 'Presentaciones', video: 'Vídeos', actividad: 'Actividades', mapa: 'Mapas', '3d': 'Reconstrucciones en 3D', enlace: 'Enlaces', imagen: 'Imágenes' };
+  const AGRUPAR_DESDE = 6;
+  // Texto sin tildes ni mayúsculas, para el buscador y para los enlaces a cada unidad
+  const llano = (t) => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const etiquetaTipo = (tipo) => el('span', { class: 'tipo t-' + tipo + ' ' + tipo }, NOMBRE_TIPO[tipo] || tipo);
+  const busca = (m, tipo) => llano([m.titulo, m.descripcion, NOMBRE_TIPO[tipo], NOMBRE_GRUPO[tipo]].join(' '));
+  const pestanaNueva = () => el('span', { class: 'oculto' }, ' (se abre en una pestaña nueva)');
 
   // Imágenes para ver dentro de la web (tipo "imagen"): se abren en un visor, sin
   // enlace al archivo ni botón de descarga, y sin menú contextual ni arrastre.
@@ -106,19 +114,19 @@
       for (const m of conVista) {
         const tipo = (m.tipo || 'enlace').toLowerCase();
         const info = el('div', { class: 'info' },
-          el('span', { class: 'tipo ' + tipo }, NOMBRE_TIPO[tipo] || tipo),
+          etiquetaTipo(tipo),
           el('h3', {}, m.titulo || 'Material'));
         if (m.descripcion) info.append(el('p', {}, m.descripcion));
         if (esPrivado(m.enlace)) info.append(candado());
         if (tipo === 'imagen') {
           info.append(el('span', { class: 'abrir' }, 'Ver la imagen ⤢'));
-          const boton = el('button', { class: 'ficha', type: 'button' }, el('img', { src: m.vista, alt: '', loading: 'lazy', draggable: 'false' }), info);
+          const boton = el('button', { class: 'ficha', type: 'button', 'data-busca': busca(m, tipo) }, el('img', { src: m.vista, alt: '', loading: 'lazy', draggable: 'false' }), info);
           boton.addEventListener('click', () => verImagen(m));
           rejilla.append(boton);
           continue;
         }
-        info.append(el('span', { class: 'abrir' }, esPrivado(m.enlace) ? 'Abrir en Classroom →' : 'Abrir →'));
-        rejilla.append(el('a', { class: 'ficha', href: m.enlace || '#', target: '_blank', rel: 'noopener' },
+        info.append(el('span', { class: 'abrir' }, esPrivado(m.enlace) ? 'Abrir en Classroom →' : 'Abrir →', pestanaNueva()));
+        rejilla.append(el('a', { class: 'ficha', href: m.enlace || '#', target: '_blank', rel: 'noopener', 'data-busca': busca(m, tipo) },
           el('img', { src: m.vista, alt: '', loading: 'lazy' }), info));
       }
       destino.append(rejilla);
@@ -129,16 +137,29 @@
         const tipo = (m.tipo || 'enlace').toLowerCase();
         const a = tipo === 'imagen'
           ? el('button', { type: 'button', class: 'material-boton' },
-              el('span', { class: 'tipo ' + tipo }, NOMBRE_TIPO[tipo]), el('span', { class: 'nombre' }, m.titulo || 'Imagen'))
+              etiquetaTipo(tipo), el('span', { class: 'nombre' }, m.titulo || 'Imagen'))
           : el('a', { href: m.enlace || '#', target: '_blank', rel: 'noopener' },
-              el('span', { class: 'tipo ' + tipo }, NOMBRE_TIPO[tipo] || tipo),
-              el('span', { class: 'nombre' }, m.titulo || 'Material'));
+              etiquetaTipo(tipo),
+              el('span', { class: 'nombre' }, m.titulo || 'Material', pestanaNueva()));
+        a.setAttribute('data-busca', busca(m, tipo));
         if (tipo === 'imagen') a.addEventListener('click', () => verImagen(m));
         if (esPrivado(m.enlace)) a.append(candado());
         lista.append(el('li', {}, a));
       }
       destino.append(lista);
     }
+  }
+
+  // Unidades con muchos materiales: se ordenan por tipo (Mapas, Vídeos, Actividades…), cada grupo con su título
+  function pintarAgrupados(mats, destino) {
+    const grupos = new Map();
+    for (const m of mats) { const t = (m.tipo || 'enlace').toLowerCase(); if (!grupos.has(t)) grupos.set(t, []); grupos.get(t).push(m); }
+    if (mats.length < AGRUPAR_DESDE || grupos.size < 2) { pintarMateriales(mats, destino); return; }
+    grupos.forEach((lista, t) => {
+      const g = el('div', { class: 'grupo' }, el('h3', { class: 'grupo-titulo' }, NOMBRE_GRUPO[t] || NOMBRE_TIPO[t] || t, el('span', {}, ' · ' + lista.length)));
+      pintarMateriales(lista, g);
+      destino.append(g);
+    });
   }
 
   // Aviso de «Solo alumnos», una vez por página, antes del primer material privado
@@ -160,12 +181,25 @@
   });
 
   // Unidades o bloques, cada uno desplegable con sus materiales
+  const AHORA_ = (typeof AHORA !== 'undefined' && AHORA) || {};
+  const nombreCorto = (t) => (t || '').replace(/^\s*\d+\.\s*/, '');
+  const ancla = (t) => llano(nombreCorto(t)).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const esAhora = (clave, u) => { const a = llano(AHORA_[clave]).trim(); return !!a && llano(u.titulo).startsWith(a); };
+  const cuantos = (u) => (u.materiales || []).length + (u.apartados || []).reduce((n, a) => n + (a.materiales || []).length, 0);
+
   document.querySelectorAll('[data-unidades]').forEach(caja => {
-    const unidades = MATERIAS[caja.dataset.unidades] || [];
+    const clave = caja.dataset.unidades;
+    const unidades = MATERIAS[clave] || [];
     aviso(caja, unidades.flatMap(u => [...(u.materiales || []), ...(u.apartados || []).flatMap(a => a.materiales || [])]));
-    unidades.forEach(u => {
-      const det = el('details', { class: 'unidad' });
+    const dets = [];
+    let total = 0;
+    unidades.forEach((u, i) => {
+      const n = cuantos(u); total += n;
+      const ahora = esAhora(clave, u);
+      const det = el('details', { class: 'unidad' + (n ? '' : ' sin-materiales') + (ahora ? ' ahora' : ''), id: ancla(u.titulo) || 'u' + (i + 1) });
       const sum = el('summary', {}, el('span', { class: 't' }, u.titulo));
+      if (ahora) sum.append(el('span', { class: 'pastilla aqui' }, 'Estamos aquí'));
+      sum.append(el('span', { class: 'pastilla ' + (n ? 'cuenta' : 'pronto') }, n ? n + (n === 1 ? ' material' : ' materiales') : 'Próximamente'));
       if (u.bloque) sum.append(el('small', {}, u.bloque));
       const dentro = el('div', { class: 'dentro' });
       const mats = u.materiales || [];
@@ -181,11 +215,72 @@
       } else if (mats.length === 0) {
         dentro.append(el('p', { class: 'vacio' }, 'Los materiales de esta unidad aparecerán aquí muy pronto.'));
       } else {
-        pintarMateriales(mats, dentro);
+        pintarAgrupados(mats, dentro);
       }
       det.append(sum, dentro);
+      if (ahora) det.open = true;
       caja.append(det);
+      dets.push(det);
     });
+
+    // Enlace directo a una unidad: 1eso.html#grecia (o #u7) la abre y baja hasta ella
+    const irAUnidad = (mover) => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (!h) return;
+      const num = /^u(\d+)$/.exec(h);
+      const det = dets.find(d => d.id === h) || (num && dets[num[1] - 1]);
+      if (!det) return;
+      det.open = true;
+      if (mover) setTimeout(() => det.scrollIntoView({ block: 'start' }), 60);
+    };
+    irAUnidad(true);
+    window.addEventListener('hashchange', () => irAUnidad(true));
+    // Al abrir una unidad, su enlace queda en la barra de direcciones, listo para copiar
+    let listo = false; setTimeout(() => { listo = true; }, 400);   // la que se abre sola al cargar no cuenta
+    dets.forEach(det => det.addEventListener('toggle', () => {
+      if (listo && det.open && !caja.classList.contains('buscando')) history.replaceState(null, '', '#' + det.id);
+    }));
+
+    // Buscador de materiales (solo cuando hay bastantes)
+    if (total >= 5) {
+      const campo = el('input', { type: 'search', class: 'buscador-campo', placeholder: 'Busca un material: mapa, vídeo, 3D…', 'aria-label': 'Buscar materiales', autocomplete: 'off' });
+      const estado = el('p', { class: 'buscador-estado', 'aria-live': 'polite' });
+      caja.before(el('div', { class: 'buscador' }, campo, estado));
+      let abiertasAntes = null;
+      campo.addEventListener('input', () => {
+        const q = llano(campo.value).trim().split(/\s+/).filter(Boolean);
+        const buscando = q.length > 0;
+        if (buscando && !abiertasAntes) abiertasAntes = dets.map(d => d.open);
+        caja.classList.toggle('buscando', buscando);
+        let hallados = 0;
+        dets.forEach((det, i) => {
+          let aqui = 0;
+          det.querySelectorAll('[data-busca]').forEach(x => {
+            const ok = !buscando || q.every(p => x.dataset.busca.includes(p));
+            (x.closest('li') || x).hidden = !ok;
+            if (ok) aqui++;
+          });
+          det.querySelectorAll('.grupo, .apartado, .fichas, .materiales').forEach(g => { g.hidden = buscando && !g.querySelector('[data-busca]:not([hidden]), li:not([hidden]) [data-busca]'); });
+          det.hidden = buscando && !aqui;
+          if (buscando) det.open = aqui > 0; else if (abiertasAntes) det.open = abiertasAntes[i];
+          if (buscando) hallados += aqui;
+        });
+        if (!buscando) abiertasAntes = null;
+        estado.textContent = !buscando ? '' : hallados ? (hallados === 1 ? '1 material encontrado.' : hallados + ' materiales encontrados.') : 'No hay ningún material con esas palabras.';
+      });
+    }
+  });
+
+  // Portada: en la tarjeta de cada curso, acceso directo a la unidad que se está dando
+  document.querySelectorAll('a.curso[href]').forEach(a => {
+    const clave = a.getAttribute('href').replace(/\.html.*$/, '');
+    const u = (typeof MATERIAS !== 'undefined' && MATERIAS[clave] || []).find(x => esAhora(clave, x));
+    if (!u) return;
+    a.href = clave + '.html#' + ancla(u.titulo);
+    const p = a.querySelector('.pastilla.ahora');
+    if (p) p.textContent = 'Ahora: ' + nombreCorto(u.titulo);
+    const ir = a.querySelector('.ir');
+    if (ir) ir.textContent = 'Ir a la unidad →';
   });
 
   // ---- Presentaciones de Canva: se ven en la propia web, sin descargar ----
@@ -284,6 +379,19 @@
           el('span', { class: 'reco-desc' }, r.descripcion),
           el('span', { class: 'ir' }, fuera ? 'Abrir en una pestaña nueva ↗' : 'Entrar en la reconstrucción →')));
       if (fuera) { a.target = '_blank'; a.rel = 'noopener'; }
+      caja.append(a);
+    });
+  });
+
+  // Portada: fila con todas las reconstrucciones (imagen y título)
+  document.querySelectorAll('[data-reconstrucciones-fila]').forEach(caja => {
+    const lista = (typeof RECONSTRUCCIONES !== 'undefined' && RECONSTRUCCIONES) || [];
+    lista.forEach(r => {
+      const url = WEB[r.enlace] || r.enlace;
+      const a = el('a', { class: 'reco-mini', href: url },
+        el('img', { src: r.vista, alt: '', loading: 'lazy', width: 900, height: 506 }),
+        el('span', { class: 'reco-mini-texto' }, el('b', {}, r.corto || r.titulo), el('small', {}, r.curso)));
+      if (esExterno(url)) { a.target = '_blank'; a.rel = 'noopener'; }
       caja.append(a);
     });
   });

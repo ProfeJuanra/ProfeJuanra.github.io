@@ -8,8 +8,9 @@
 
       { tipo: "pdf", titulo: "Apuntes de la unidad", enlace: "materiales/1eso/u1-apuntes.pdf" },
 
-  · tipo: "pdf", "presentacion", "video", "actividad", "mapa", "enlace" o "imagen"
+  · tipo: "pdf", "presentacion", "video", "actividad", "mapa", "3d", "enlace" o "imagen"
            ("imagen" se ve dentro de la web, en grande, sin botón de descarga)
+           Si una unidad tiene seis materiales o más, la web los ordena sola por tipo.
   · titulo: lo que verán tus alumnos
   · enlace: o un archivo subido a la carpeta «materiales»
             o una dirección de internet (YouTube, Drive, Genially…) que empiece por https://
@@ -32,6 +33,15 @@ const WEB = {
   // Tu canal de YouTube
   youtube: "https://www.youtube.com/@juanramonmarcosbarbado",
   instagram: "https://www.instagram.com/juan_barbado/",
+};
+
+// LO QUE ESTAMOS DANDO AHORA. Escribe entre las comillas el principio del título de la
+// unidad (por ejemplo "7. Grecia" o "La Restauración"). Esa unidad aparece abierta y
+// marcada con «Estamos aquí», y la portada lleva directamente a ella.
+// Para no marcar ninguna, deja las comillas vacías: "".
+const AHORA = {
+  "1eso": "7. Grecia",
+  "historia-espana": "",
 };
 
 // Reconstrucciones en 3D de lugares históricos (página «reconstrucciones.html»).
@@ -65,7 +75,7 @@ const RECONSTRUCCIONES = [
   { titulo: "Navalmoral de la Mata hacia 1850",
     lugar: "Navalmoral de la Mata (Cáceres)", epoca: "Siglo XIX · hacia 1850",
     descripcion: "Recorre las calles de la villa a mediados del siglo XIX.",
-    curso: "Historia de Navalmoral", vista: "img/tarjeta-navalmoral.png",
+    curso: "Historia de Navalmoral", vista: "img/materiales/navalmoral-1850.jpg",
     enlace: "paseoNavalmoral" },
 ];
 
@@ -242,11 +252,11 @@ const MATERIAS = {
         alt: "Mapa conceptual de la Prehistoria en tres columnas. Paleolítico: vida nómada; caza, pesca y recolección; herramientas de piedra tallada; dominio del fuego; pinturas rupestres. Neolítico: vida sedentaria; agricultura y ganadería; herramientas de piedra pulida; aldeas; cerámica y tejidos. Edad de los Metales: cobre, bronce y hierro; mejores armas y herramientas; comercio; ciudades; diferencias sociales. Conclusión: de la supervivencia nómada a las primeras sociedades sedentarias.",
         vista: "img/materiales/prehistoria-mapa-conceptual-mini.jpg",
         enlace: "img/materiales/prehistoria-mapa-conceptual.jpg" },
-      { tipo: "actividad", titulo: "Reconstrucción 3D: el poblado de la Isla de Valdecañas",
+      { tipo: "3d", titulo: "Reconstrucción 3D: el poblado de la Isla de Valdecañas",
         descripcion: "Pasea por un poblado del Neolítico final – Calcolítico inicial en el Campo Arañuelo.",
         vista: "img/materiales/poblado-valdecanas.jpg",
         enlace: "materiales/1eso/poblado-valdecanas/index.html" },
-      { tipo: "actividad", titulo: "Reconstrucción 3D: el dolmen de La Moína II",
+      { tipo: "3d", titulo: "Reconstrucción 3D: el dolmen de La Moína II",
         descripcion: "Descubre cómo se construyó, se usó y se cerró un dolmen de Jaraíz de la Vera, y entra en su cámara.",
         vista: "img/materiales/dolmen-moina-ii.jpg",
         enlace: "materiales/1eso/dolmen-moina-ii/index.html" },
@@ -298,7 +308,7 @@ const MATERIAS = {
         descripcion: "Las instituciones de la democracia ateniense y las formas de gobierno de la ciudad, con el lugar donde se reunía cada una.",
         vista: "img/materiales/atenas-gobierno.jpg",
         enlace: "atenas.html" },
-      { tipo: "actividad", titulo: "Atenas clásica en 3D",
+      { tipo: "3d", titulo: "Atenas clásica en 3D",
         descripcion: "Recorre la Acrópolis, el Ágora y la Pnyx hacia el año 400 a. C. sobre el relieve real, con la ficha y las fuentes de cada edificio.",
         vista: "img/materiales/atenas-3d.jpg",
         enlace: "materiales/1eso/atenas-clasica/index.html" },
@@ -306,7 +316,7 @@ const MATERIAS = {
         descripcion: "Dos reyes, Gerusía, éforos y asamblea; espartiatas, periecos e ilotas; y la historia de la gran rival de Atenas.",
         vista: "img/materiales/esparta-gobierno.jpg",
         enlace: "esparta.html" },
-      { tipo: "actividad", titulo: "Esparta clásica en 3D",
+      { tipo: "3d", titulo: "Esparta clásica en 3D",
         descripcion: "El valle del Eurotas con las aldeas de Esparta, el santuario de Ártemis Ortia y el Meneleo, sobre el relieve real y con las fuentes de cada dato.",
         vista: "img/materiales/esparta-3d.jpg",
         enlace: "materiales/1eso/esparta-clasica/index.html" },

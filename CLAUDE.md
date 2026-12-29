@@ -20,6 +20,10 @@ claros y cercanos, con rigor histórico.
 - `comun.js` — partes comunes de todas las páginas: menú (`MENU`), pie y pintado de
   unidades, materiales, galería y reconstrucciones a partir de `contenidos.js`.
   Cada página indica dónde está con `<body data-pagina="...">`.
+  Las unidades (`[data-unidades]`) muestran cuántos materiales tienen o «Próximamente», llevan un `id` sacado del título
+  (`1eso.html#grecia`, también `#u7`), se ordenan por tipo desde seis materiales y tienen buscador desde cinco. `AHORA` (en
+  `contenidos.js`) marca la unidad que se está dando: sale abierta con «Estamos aquí» y la portada enlaza a ella. El tipo
+  `"3d"` es para las reconstrucciones. Las miniaturas de las fichas llevan `alt=""` a propósito: el título va al lado.
 - `evaluacion.js` — criterios de evaluación por asignatura (competencia, criterio,
   acciones, indicadores, actividades, técnicas e instrumentos). **Se genera a partir
   de los documentos Word del profesor**; no se edita a mano: si cambian los Word,

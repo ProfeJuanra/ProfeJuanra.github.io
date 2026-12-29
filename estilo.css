@@ -292,3 +292,62 @@ button.ficha{font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer
 .visor-imagen img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff}
 .materiales .material-boton{display:flex;align-items:center;gap:10px;width:100%;font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;padding:8px 10px;border-radius:10px;background:var(--gris)}
 .materiales .material-boton:hover{background:#e3e7f3}
+
+/* ---------- Mejoras de uso: unidades, buscador, tipos y portada ---------- */
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Cabecera de las páginas interiores: más baja en pantallas grandes */
+body:not([data-pagina="inicio"]) .cabecera img{max-height:210px;object-fit:cover}
+/* Unidades: cuántos materiales hay, cuáles están vacías y cuál se está dando */
+.unidad summary{flex-wrap:wrap;row-gap:4px}
+.unidad{scroll-margin-top:76px}
+.pastilla.cuenta{background:#e6f4ee;color:#17694a}
+.pastilla.aqui{background:var(--rosa);color:#fff}
+.unidad.sin-materiales{background:transparent;border-style:dashed}
+.unidad.sin-materiales summary .t{color:var(--texto-3);font-weight:500}
+.unidad.sin-materiales summary::before{border-color:#b3b8d0}
+.unidad.ahora{border:2px solid var(--rosa);box-shadow:0 10px 28px -18px rgba(255,26,104,.6)}
+.grupo{margin-top:6px}
+.grupo+.grupo{margin-top:18px}
+.grupo-titulo{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-2);margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--linea)}
+.grupo-titulo span{color:var(--texto-3);font-weight:500}
+/* Buscador de materiales */
+.buscador{margin:0 0 12px}
+.buscador-campo{width:100%;max-width:520px;font:inherit;font-size:.95rem;padding:10px 16px;border:1px solid var(--linea);border-radius:999px;background:#fff;color:var(--texto)}
+.buscador-campo:focus{outline:3px solid var(--rosa);outline-offset:1px;border-color:var(--rosa)}
+.buscador-estado{margin:6px 4px 0;font-size:.88rem;color:var(--texto-2);min-height:1.2em}
+.buscador-estado:empty{display:none}
+.unidades [hidden]{display:none!important}
+/* Tipos de material: un icono delante de cada etiqueta */
+.tipo::before{margin-right:5px;font-weight:400}
+.tipo.t-mapa::before{content:'🗺️'}.tipo.t-video::before{content:'▶'}.tipo.t-pdf::before{content:'📄'}.tipo.t-presentacion::before{content:'🖥️'}
+.tipo.t-actividad::before{content:'✏️'}.tipo.t-3d::before{content:'🧊'}.tipo.t-enlace::before{content:'🔗'}.tipo.t-imagen::before{content:'🖼️'}
+.tipo.\33 d{background:#4636b8}
+/* Portada: fila de reconstrucciones */
+.recos-fila{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.reco-mini{position:relative;display:block;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;background:var(--azul);aspect-ratio:3/4;box-shadow:0 10px 26px -16px rgba(13,16,51,.6);transition:transform .2s}
+.reco-mini:hover{transform:translateY(-3px)}
+.reco-mini img{width:100%;height:100%;object-fit:cover}
+.reco-mini-texto{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;background:linear-gradient(transparent,rgba(13,16,51,.92) 62%);display:flex;flex-direction:column;gap:2px}
+.reco-mini b{font-size:.86rem;font-weight:600;line-height:1.2}
+.reco-mini small{font-size:.68rem;color:#c9cdea}
+.mas-3d{margin:12px 0 0}
+.mas-3d a{text-decoration:none}
+.mas-3d a:hover{text-decoration:underline}
+@media (max-width:900px){.recos-fila{grid-template-columns:repeat(3,minmax(0,1fr))}.reco-mini{aspect-ratio:4/3}}
+@media (max-width:520px){
+  .recos-fila{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Fichas compactas en el móvil: imagen pequeña a la izquierda y texto a la derecha */
+  .unidad .dentro{padding:0 12px 14px}
+  .unidad .fichas{grid-template-columns:1fr;gap:8px}
+  .unidad .ficha{flex-direction:row;align-items:stretch;text-align:left}
+  .unidad .ficha img{width:104px;min-height:88px;height:auto;aspect-ratio:auto;flex:none;border-bottom:0;border-right:1px solid var(--linea);object-position:center}
+  .unidad .ficha .info{padding:9px 11px;gap:4px;min-width:0}
+  .unidad .ficha h3{font-size:.92rem}
+  .unidad .ficha p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.8rem}
+  .unidad .ficha .abrir{display:none}
+  .unidad .tipo{min-width:0}
+  /* Título de la unidad a todo el ancho y las etiquetas debajo */
+  .unidad summary{position:relative;padding:12px 14px 12px 36px;gap:4px 8px}
+  .unidad summary::before{position:absolute;left:15px;top:19px}
+  .unidad summary .t{flex:1 1 100%}
+}
