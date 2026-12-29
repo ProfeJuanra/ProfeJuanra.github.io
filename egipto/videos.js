@@ -3,8 +3,8 @@
   ======================
   Cada vídeo aparece en la ficha de su lugar y el mapa y la lista lo señalan con ▶.
   Para añadir otro lugar:
-  1. Sube tres archivos a la carpeta egipto/videos/ con el id del enclave (el de enclaves.js):
-     menfis.mp4 (el vídeo), menfis.vtt (los subtítulos) y menfis.webp (la imagen de portada).
+  1. Sube dos archivos a la carpeta egipto/videos/ con el id del enclave (el de enclaves.js):
+     menfis.mp4 (el vídeo, con los subtítulos ya dentro de la imagen) y menfis.webp (la imagen de portada).
   2. Copia una de las líneas de abajo y cambia el texto. Si el id lleva guion, escríbelo entre comillas.
   · titulo: qué se ve en el vídeo
   · dura: duración aproximada

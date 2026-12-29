@@ -234,8 +234,8 @@
       if (!figuras[e.id]) {
         const ruta = 'egipto/videos/' + e.id;
         const video = el('video', { controls: '', playsinline: '', preload: 'none', poster: ruta + '.webp', width: '1280', height: '720', 'aria-label': `Vídeo de ${e.nombre}: ${v.titulo}` },
-          el('source', { src: ruta + '.mp4', type: 'video/mp4' }),
-          el('track', { kind: 'subtitles', srclang: 'es', label: 'Español', src: ruta + '.vtt', default: '' }));
+          // Los subtítulos van dentro de la imagen: así se ven en todos los navegadores. «?v=» obliga a cargar la versión nueva.
+          el('source', { src: ruta + '.mp4?v=2', type: 'video/mp4' }));
         figuras[e.id] = el('figure', { class: 'ficha-video' }, video,
           el('figcaption', {}, el('b', { text: v.titulo }), ` (${v.dura}) `,
             el('span', { class: 'aviso-ia', text: 'Recreación hecha con inteligencia artificial (Project Genie, de Google) a partir de fuentes históricas. ' + v.supuesto })));

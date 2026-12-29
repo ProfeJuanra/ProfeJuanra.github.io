@@ -3,8 +3,8 @@
   ===============================
   Cada vídeo aparece en la ficha de su lugar; el número del modelo y la lista lo señalan con ▶.
   Para añadir otro lugar:
-  1. Sube tres archivos a materiales/1eso/atenas-clasica/videos/ con el id del lugar (el de datos.js):
-     tholos.mp4 (el vídeo), tholos.vtt (los subtítulos) y tholos.webp (la imagen de portada).
+  1. Sube dos archivos a materiales/1eso/atenas-clasica/videos/ con el id del lugar (el de datos.js):
+     tholos.mp4 (el vídeo, con los subtítulos ya dentro de la imagen) y tholos.webp (la imagen de portada).
   2. Copia una de las líneas de abajo y cambia el texto.
   · titulo: qué se ve en el vídeo
   · dura: duración aproximada
@@ -26,8 +26,8 @@ window.figuraVideoAtenas = function (p, base) {
   const ruta = base + 'videos/' + p.id;
   return el('figure', { class: 'ficha-video' },
     el('video', { controls: '', playsinline: '', preload: 'none', poster: ruta + '.webp', width: '1280', height: '720', 'aria-label': 'Vídeo de ' + p.titulo + ': ' + v.titulo },
-      el('source', { src: ruta + '.mp4', type: 'video/mp4' }),
-      el('track', { kind: 'subtitles', srclang: 'es', label: 'Español', src: ruta + '.vtt', default: '' })),
+      // Los subtítulos van dentro de la imagen: así se ven en todos los navegadores. «?v=» obliga a cargar la versión nueva.
+      el('source', { src: ruta + '.mp4?v=2', type: 'video/mp4' })),
     el('figcaption', {}, el('b', {}, v.titulo), ' (' + v.dura + ') ',
       el('span', { class: 'aviso-ia' }, 'Recreación hecha con inteligencia artificial (Project Genie, de Google) a partir de fuentes históricas. ' + v.supuesto)));
 };

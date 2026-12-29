@@ -40,7 +40,8 @@ claros y cercanos, con rigor histórico.
   `mapa-geo.js`, dibujo en `mapa.js`) sobre bases de relieve real `img/egipto/mapa/*.webp` (guiones en
   `egipto/mapa-herramientas/`), ficha de datos de la Gran Pirámide (`piramide-datos.js`, con nivel
   Medido/Estimación/Documentado y fuentes), «Reto del escriba» y lectura fácil. Sin GoatCounter.
-  Vídeos de los lugares: `egipto/videos.js` (textos) y `egipto/videos/<id>.mp4`, `.vtt` (subtítulos) y `.webp` (portada).
+  Vídeos de los lugares: `egipto/videos.js` (textos) y `egipto/videos/<id>.mp4` (con los subtítulos dentro de la imagen) y `.webp` (portada); los `.vtt` se guardan
+  solo como texto y la web no los usa. El sonido son grabaciones reales de ambiente con licencia CC0 (viento, aves, agua y olas).
   Son recreaciones hechas con Project Genie: la marca «Genie 4» no se tapa ni se recorta y el aviso de IA va siempre debajo.
 - `grecia.html` + `grecia/` — 1.º ESO: cinco mapas de la antigua Grecia (`?mapa=bronce`, `oscura`, `arcaica`, `clasica`,
   `helenistica`). Textos, lugares, rutas y fuentes en `grecia/etapas.js`; dibujo en `grecia/mapa.js`; estilos propios en
@@ -61,7 +62,7 @@ claros y cercanos, con rigor histórico.
   pide la cookie `lang=en`); el friso dórico pintado (`friso()`) sigue su restauración. La Pnyx (segundo periodo, 404/403 a. C.) sigue su memoria de
   excavación (Hesperia 1932) y la Acrópolis las fichas de YSMA y varios artículos de Hesperia (PDF en abierto en ascsa.edu.gr). Solo quedan
   de Wikipedia en inglés las medidas en planta de algunos templos y las instituciones (ver `CREDITOS.md`).
-  Vídeos de cinco lugares (Partenón, Ágora, Pnyx, teatro y casas): textos en `src/videos.js` y archivos en `videos/<id>.mp4`, `.vtt` y `.webp`; se abren
+  Vídeos de cinco lugares (Partenón, Ágora, Pnyx, teatro y casas): textos en `src/videos.js` y archivos en `videos/<id>.mp4` (subtítulos dentro de la imagen; el `.vtt` ya no se usa) y `.webp`; se abren
   desde la ficha del 3D, `texto.html` y `atenas.html` (`figuraVideoAtenas`). Son de Project Genie: la marca «Genie 4» no se tapa y el aviso de IA va siempre debajo.
 - `esparta.html` + `grecia/esparta.js` (estilos en `grecia/atenas.css`) y `materiales/1eso/esparta-clasica/` — 1.º ESO: Esparta hacia 450-400 a. C.,
   con el mismo sistema que Atenas (espacio de nombres `window.ESPARTA`, datos en `src/datos.js`, que además lleva `SOCIEDAD`, `NOTA_MODELO` y
