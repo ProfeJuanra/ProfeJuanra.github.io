@@ -43,7 +43,8 @@
       const ul = el('ul', { class: 'lista-lugares-atenas' });
       for (const p of D.PUNTOS.filter(x => x.zona === z)) {
         ul.append(el('li', {}, el('a', { href: enlace(p.id) }, el('span', { class: 'n', text: String(p.n) }), el('b', { text: p.titulo })), ' ',
-          el('span', { class: 'nivel ' + NIVEL[p.nivel][1], text: NIVEL[p.nivel][0] + ' ' + p.nivel }), foto(p), el('p', { text: facil ? p.facil : p.texto })));
+          el('span', { class: 'nivel ' + NIVEL[p.nivel][1], text: NIVEL[p.nivel][0] + ' ' + p.nivel }),
+          window.VIDEOS_ESPARTA[p.id] ? el('a', { class: 'ver-video', href: enlace(p.id), text: '▶ Ver el vídeo en su ficha' }) : null, foto(p), el('p', { text: facil ? p.facil : p.texto })));
       }
       cl.append(ul);
     }

@@ -28,6 +28,8 @@
   figure{margin:10px 0 0}
   figure img{max-width:100%;height:auto;border-radius:8px;display:block}
   figcaption{font-size:.78rem;color:var(--suave);margin-top:4px}
+  .ficha-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--azul);border-radius:8px}
+  .aviso-ia{display:block;margin-top:3px}
   .inst{background:#f4f6fb;border-radius:10px;padding:8px 12px}
   ol.fuentes{font-size:.9rem;color:var(--suave);padding-left:22px}
 </style>
@@ -49,6 +51,7 @@
   <ol class="fuentes" id="fuentes"></ol>
 </main>
 <script src="src/datos.js"></script>
+<script src="src/videos.js"></script>
 <script>
 (function () {
   'use strict';
@@ -64,6 +67,7 @@
       if (x.zona !== zona) { zona = x.zona; var h = document.createElement('h3'); h.textContent = D.ZONAS[zona]; c.append(h); }
       var a = document.createElement('article'), t = document.createElement('h3'); t.textContent = x.n + '. ' + x.titulo; a.append(t);
       var n = document.createElement('span'); n.className = 'nivel'; n.textContent = x.nivel; a.append(n);
+      var fv = window.figuraVideoEsparta(x, ''); if (fv) a.append(fv);
       var fo = D.FOTOS && D.FOTOS[x.id];
       if (fo) { var fg = document.createElement('figure'), im = document.createElement('img'), fc = document.createElement('figcaption'), lk = document.createElement('a');
         im.src = '../../../img/grecia/esparta/' + x.id + '-mini.jpg'; im.alt = fo.alt; im.width = fo.w; im.height = fo.h; im.loading = 'lazy'; im.style.maxWidth = Math.round(fo.w * 1.4) + 'px';

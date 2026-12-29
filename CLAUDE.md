@@ -70,6 +70,8 @@ claros y cercanos, con rigor histórico.
   muralla ni teatro porque son posteriores. Restos según el *Annual of the British School at Athens* (vols. 12-16 y 26, texto en
   `archive.org/stream/…_djvu.txt`); instituciones según Wikipedia en inglés. El cauce del Eurotas (`RIO` en `terreno.js`) es aproximado; el agua, las playas de grava, los cañaverales y la hierba cercana
   (`vegetacion.js`, solo en calidad alta la hierba) son procedimentales. `FOTOS` admite el tipo `objeto` («Hallazgo»).
+  Vídeos de cinco lugares (aldeas, Ortia, Eurotas, Meneleo y Taigeto): textos en `src/videos.js` y archivos en `videos/<id>.mp4` (subtítulos dentro de la imagen) y `.webp`; se abren
+  desde la ficha del 3D y `texto.html` (`figuraVideoEsparta`), y `esparta.html` enlaza a la ficha. Son de Project Genie: la marca «Genie 4» no se tapa y el aviso de IA va siempre debajo.
 - `mesopotamia.html` — 1.º ESO: pirámide social de Mesopotamia (ilustración IA con logo en `img/mesopotamia/`).
 - `materiales/1eso/gran-piramide/` — reconstrucción 3D de la Gran Pirámide (three.js r147 local),
   usa los datos de `egipto/piramide-datos.js` (ver Notas). Fotos propias para comparar en `img/egipto/`.

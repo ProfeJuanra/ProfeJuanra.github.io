@@ -136,9 +136,9 @@
   // ---------- Puntos de información ----------
   const marcasCaja = $('#marcas');
   const visible = () => true;
-  const marcas = {};
+  const marcas = {}, VIDEOS = window.VIDEOS_ESPARTA || {}, figuras = {};
   for (const p of window.PUNTOS) {
-    const b = el('button', { type: 'button', class: 'marca', 'aria-label': p.n + '. ' + p.titulo, title: p.titulo, text: String(p.n) });
+    const b = el('button', { type: 'button', class: 'marca' + (VIDEOS[p.id] ? ' con-video' : ''), 'aria-label': p.n + '. ' + p.titulo + (VIDEOS[p.id] ? ', con vídeo' : ''), title: p.titulo, text: String(p.n) });
     b.addEventListener('click', () => abrirPunto(p.id, true));
     marcas[p.id] = b; marcasCaja.append(b);
   }
@@ -174,7 +174,8 @@
     ol.textContent = ''; let z = '';
     for (const p of window.PUNTOS) {
       if (p.zona !== z) { z = p.zona; ol.append(el('li', { class: 'zona', text: D.ZONAS[z] })); }
-      const b = el('button', { type: 'button', 'data-id': p.id }, el('span', { class: 'n', text: String(p.n) }), el('span', { text: p.titulo }));
+      const b = el('button', { type: 'button', 'data-id': p.id }, el('span', { class: 'n', text: String(p.n) }), el('span', { text: p.titulo }),
+        VIDEOS[p.id] ? el('span', { class: 'tiene-video', title: 'Tiene vídeo' }, el('span', { 'aria-hidden': 'true', text: '▶' }), el('span', { class: 'vh', text: 'Con vídeo' })) : null);
       b.addEventListener('click', () => { abrirPunto(p.id, true); acercar(p); });
       ol.append(el('li', {}, b));
     }
@@ -196,6 +197,10 @@
     const nivel = $('#panel-nivel');
     nivel.className = 'nivel ' + nv[1]; nivel.textContent = nv[0] + ' ' + p.nivel;
     $('#panel-texto').textContent = facil ? p.facil : p.texto;
+    // Vídeo del lugar (src/videos.js). Se guarda para que no vuelva al principio al cambiar de lectura
+    const cv = $('#panel-video'), fv = VIDEOS[id] ? figuras[id] || (figuras[id] = window.figuraVideoEsparta(p, '')) : null;
+    if (cv.firstChild !== fv) { pararVideo(); cv.textContent = ''; if (fv) cv.append(fv); }
+    cv.hidden = !fv;
     // Fotografía del lugar hoy o, si no queda nada, una reconstrucción ideal (Wikimedia Commons, licencias libres)
     const fig = $('#panel-foto'), fo = D.FOTOS && D.FOTOS[p.id]; fig.textContent = ''; fig.hidden = !fo;
     if (fo) {
@@ -212,8 +217,9 @@
     panel.hidden = false;
     if (mover) $('#panel-titulo').focus({ preventScroll: true });
   }
+  function pararVideo() { const v = $('#panel-video video'); if (v) v.pause(); }
   $('#panel-cerrar').addEventListener('click', () => {
-    panel.hidden = true;
+    pararVideo(); panel.hidden = true;
     if (abierto && marcas[abierto]) { marcas[abierto].classList.remove('activa'); }
     abierto = null;
   });
