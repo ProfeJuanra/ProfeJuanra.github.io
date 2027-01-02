@@ -204,9 +204,9 @@ function ESCENAS() {
   }
   // --- Fuente de los Caños
   { const l = LM.canos, F = frame(l.cx, l.cz, l.rot);
-    const q = F.p(3.1, -0.5); p_('aguadora', q, hacia(q, F.p(0, 0.6)), { lleva: ['spine_01', 'cantaro', [0.335, 0.69, 0.06], [0, 0, -0.3]] });
-    const v = F.p(4.3, -1.7); p_('vecina', v, hacia(v, q)); o_('cantaro', local(v, 0, 0.45, 0.2), 1);
-    o_('cantaro', F.p(0.7, -0.97), 2, { y: 0.7 });
+    const q = F.p(1.75, -0.75); p_('aguadora', q, hacia(q, F.p(0, 0.6)), { lleva: ['spine_01', 'cantaro', [0.335, 0.69, 0.06], [0, 0, -0.3]] });
+    const v = F.p(3.0, -1.9); p_('vecina', v, hacia(v, q)); o_('cantaro', local(v, 0, 0.45, 0.2), 1);
+    o_('cantaro', F.p(0.55, -0.4), 2, { y: 0.8 });
   }
   // --- Pilar redondo (Madoz: «un hermoso pilar redondo donde beben los ganados»)
   { const l = LM.pilar, c = [l.cx, l.cz], en = (a, d) => [c[0] + Math.cos(a) * d, c[1] + Math.sin(a) * d];
@@ -217,7 +217,7 @@ function ESCENAS() {
   // --- Plaza de la Constitución y soportal del ayuntamiento
   { const l = LM.ayto, F = frame(l.cx, l.cz, l.rot);
     const a = F.p(-2.6, -9.2), b = F.p(-3.9, -8.5); p_('vecino', a, hacia(a, b), { mov: 3.3 }); p_('anciano', b, hacia(b, a));
-    const s = F.p(-9.4, -3.05), rs = hacia(F.p(0, 0), F.p(0, -1)); o_('poyo', s, rs, { y: -0.1, sol: 0.5 }); p_('sentado', local(s, rs, 0, 0.02), rs);
+    const s = F.p(2.9, -3.55), rs = hacia(F.p(0, 0), F.p(0, -1)); o_('poyo', s, rs, { y: -0.1, sol: 0.5 }); p_('sentado', local(s, rs, 0, 0.02), rs);
     const n = F.p(-7, -17); p_('nino', n, 2.2); gallinas(F.p(4, -13), 4, 2.5);
   }
   // --- Casa de postas (Madoz: «casa de postas con su parada de 16 caballos»)

@@ -8,6 +8,14 @@
 - **Calles** (hipótesis): los machones de mampostería de las tapias largas, las esquinas de sillería de la casa de postas y los poyos, cántaros, cestos y haces de leña junto a algunas puertas.
 - **Sierra de Gredos**: el perfil es un dibujo, no el real. Su altura aparente (3-4 grados sobre el horizonte) es un cálculo aproximado.
 
+## Estudios locales (Coloquios Histórico-Culturales del Campo Arañuelo)
+- **Casa de Ayuntamiento y cárcel**: J. F. Gómez Medinabeitia, «Las Casas Consistoriales moralas», *XXIV Coloquios Histórico-Culturales del Campo Arañuelo* (2017), pp. 30-35 y láminas de la p. 42. De ahí salen las medidas del proyecto de 1772 (60 pies de fachada con la cárcel incluida, 16,70 m; 12,53 m de fondo; 5,85 m a las esquinas y unos 10 m a la cumbrera), los cuatro vanos rectos entre cinco columnas, el corredor de madera, el orden de los huecos del portal y las ventanas del lado oeste. Es el proyecto: la obra pudo variar, y Madoz habla de «4 arcos». Las láminas no se reproducen. **Hipótesis**: el escudo, las puertas del corredor, el dintel de piedra, la altura de cada planta y la casa que cierra el lado este.
+- **Fuente de los Tres Caños**: P. Fraile y F. Quijada, «Aquellas fuentes de Navalmoral», *VI Coloquios* (1999): estaba en la esquina de Joaquín Alcalde con Julián Marcos antes de su traslado a la plaza de Rafael Medina, y tuvo un friso con carátulas romanas, hoy perdido (no se dibuja). Su forma se ha tomado de una fotografía del siglo XX aportada por el profesor, con las medidas estimadas a ojo; la fotografía no se reproduce.
+- **Pilar y charcas**: su sitio exacto no se conoce. Se han puesto junto a la fuente (`AGUAS_JUNTAS` en `index.html`) porque Madoz dice que el agua pasaba de una a otro «mediante una corta cañería».
+- **Llano del Pilar**: nombre que aparece en actas de 1849 (C. Zamora, *XIII Coloquios*, 2006); «plaza de Vázquez» es de 1917 (*VI Coloquios*).
+- **Torre de San Andrés**: realzada como atalaya en las guerras carlistas; la fecha varía según el tomo (primera guerra, hacia 1836-1839, en los *X* y *XIX Coloquios*; 1854 en el *VI*).
+- Estos datos proceden de la lectura de esos estudios hecha por el profesor; las páginas son las que él ha indicado.
+
 ## Vecinos, ganado y objetos (`vida.js`, `modelos/`)
 - **Son una hipótesis** (escenografía): ninguna figura representa a una persona concreta, y sus rostros, edades, gestos, colores de la ropa y sitio exacto son inventados.
 - **Qué hacen y dónde** sí sale de Madoz: el ganado bebe en el pilar redondo, la ropa se lava en las charcas, hay casa de postas con parada de 16 caballos y una fábrica de curtidos. Del ganado dice que «se mantienen ganado lanar, cabrío, de cerda, sobre 170 yuntas de bueyes, 400 vacas, 420 caballerías menores» (esta cita se tomó de la transcripción de diccionariomadoz.com: conviene cotejarla con el original).
